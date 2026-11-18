@@ -1437,7 +1437,7 @@ func (mr *ModelRouter) callAnthropic(ctx context.Context, provider *models.Model
 		maxTokens = int(mt)
 	}
 	if req.MaxTokens != nil && *req.MaxTokens > 0 {
-		maxTokens = *req.MaxTokens // the caller's limit (the executor's budget headroom, a replay's ceiling)
+		maxTokens = mr.clampOutput("anthropic", model, *req.MaxTokens) // the caller's limit (the executor's budget headroom, a replay's ceiling), within what the model can produce
 	}
 
 	// Anthropic Messages API requires system messages as a top-level "system"

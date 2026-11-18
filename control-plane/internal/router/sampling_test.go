@@ -98,3 +98,29 @@ func TestGeminiGetsGenerationSettings(t *testing.T) {
 		t.Errorf("gemini: %v", got)
 	}
 }
+
+// A limit derived from a budget (the executor's and the gateway's headroom) can be larger than the model can produce. The provider
+// answers such a request with a 400 ("max_tokens: 119479 > 64000"), so the router keeps it inside the catalog's output limit, and
+// never raises a smaller one.
+func TestAnOutputLimitIsKeptInsideWhatTheModelCanProduce(t *testing.T) {
+	big, small := 119479, 500
+	cat := fakeCatalog{"claude-haiku-4-5": {MaxOutputTokens: 64000}, "gpt-4o": {MaxOutputTokens: 16384}, "gemini-2.5-flash": {MaxOutputTokens: 65536}}
+	anth := `{"id":"m","content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn","usage":{"input_tokens":1,"output_tokens":1}}`
+	gem := `{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":1,"candidatesTokenCount":1,"totalTokenCount":2}}`
+	if got := send(t, "anthropic", "claude-haiku-4-5", anth, cat, models.RouteRequest{MaxTokens: &big}); got["max_tokens"] != float64(64000) {
+		t.Errorf("anthropic: %v", got["max_tokens"])
+	}
+	if got := send(t, "anthropic", "claude-haiku-4-5", anth, cat, models.RouteRequest{MaxTokens: &small}); got["max_tokens"] != float64(500) {
+		t.Errorf("a smaller limit is kept: %v", got["max_tokens"])
+	}
+	if got := send(t, "anthropic", "claude-unknown-9", anth, cat, models.RouteRequest{MaxTokens: &big}); got["max_tokens"] != float64(119479) {
+		t.Errorf("a model the catalog does not know is left alone: %v", got["max_tokens"])
+	}
+	if got := send(t, "openai", "gpt-4o", oaiOK, cat, models.RouteRequest{MaxTokens: &big}); got["max_completion_tokens"] != float64(16384) {
+		t.Errorf("openai: %v", got)
+	}
+	got := send(t, "gemini", "gemini-2.5-flash", gem, cat, models.RouteRequest{MaxTokens: &big})
+	if gc, _ := got["generationConfig"].(map[string]interface{}); gc["maxOutputTokens"] != float64(65536) {
+		t.Errorf("gemini: %v", got)
+	}
+}

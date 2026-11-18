@@ -29,12 +29,26 @@ func (mr *ModelRouter) applyOpenAIParams(oaiReq *openAIRequest, provider *models
 	if req.MaxTokens == nil {
 		return
 	}
-	n := *req.MaxTokens
+	n := mr.clampOutput(provider.Kind, model, *req.MaxTokens)
 	if mr.tokenParam(provider.Kind, model) == "max_completion_tokens" {
 		oaiReq.MaxCompletionTokens = &n
 	} else {
 		oaiReq.MaxTokens = &n
 	}
+}
+
+// clampOutput keeps an output limit inside what the model can produce, when the catalog knows it. Callers derive a limit from a
+// budget (the executor and the Pro model gateway send what is left to spend, which for a $0.60 budget on a $5 per million model is
+// ~120,000 tokens); a model that produces at most 64,000 refuses such a request ("max_tokens: 119479 > 64000") instead of
+// answering. A limit the caller set below the model's own is never raised, and a model the catalog does not know is left alone.
+func (mr *ModelRouter) clampOutput(kind, model string, n int) int {
+	if mr.catalog == nil || n <= 0 {
+		return n
+	}
+	if c := mr.catalog.Lookup(kind, model); c != nil && c.MaxOutputTokens > 0 && n > c.MaxOutputTokens {
+		return c.MaxOutputTokens
+	}
+	return n
 }
 
 // tokenParam is the name of the output-limit field the model takes: the catalog's answer, else

@@ -420,6 +420,10 @@ func (mr *ModelRouter) callGemini(ctx context.Context, provider *models.ModelPro
 		}
 		gemReq.GenerationConfig.Temperature, gemReq.GenerationConfig.TopP = req.Temperature, req.TopP
 		gemReq.GenerationConfig.StopSequences, gemReq.GenerationConfig.MaxOutputTokens = req.StopSequences, req.MaxTokens
+		if req.MaxTokens != nil {
+			n := mr.clampOutput(provider.Kind, model, *req.MaxTokens)
+			gemReq.GenerationConfig.MaxOutputTokens = &n
+		}
 	}
 
 	body, _ := json.Marshal(gemReq)

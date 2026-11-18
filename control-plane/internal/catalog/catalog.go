@@ -140,8 +140,11 @@ func (c *Catalog) Lookup(providerKind, modelName string) *models.ModelCapability
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 
-	// Try provider-qualified key first
-	if cap, ok := c.models[providerKind+"/"+modelName]; ok {
+	// Try provider-qualified key first. The key "anthropic/claude-haiku-4-5" is also the bare name of a model another
+	// provider lists under a prefixed name (deepinfra's "anthropic/claude-haiku-4-5"), and the later write wins, so an entry
+	// is taken only when it belongs to the provider asked about; otherwise a limit or a price of another provider's copy
+	// (a 200,000-token output limit for a model that stops at 64,000) would be reported.
+	if cap, ok := c.models[providerKind+"/"+modelName]; ok && (cap.ProviderKind == providerKind || providerKind == "") {
 		return cap
 	}
 	// Try just model name
