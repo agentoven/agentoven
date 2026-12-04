@@ -242,6 +242,19 @@ def test_the_builder_converts_native_ingredients_with_the_agents_model():
     assert "ingredients" not in AgentBuilder("b").to_wire()
 
 
+def test_provider_and_role_travel_in_config_never_at_the_top_level():
+    # The control plane refuses them at the top level ("ingredients[0].provider: there is no such field").
+    from agentoven import Ingredient
+    from agentoven.agents import ingredient_to_wire
+
+    native = ingredient_to_wire(Ingredient.model("claude-haiku-4-5", provider="anthropic", role="fallback"))
+    assert set(native) == {"kind", "name", "required", "config"}
+    assert native["config"] == {"provider": "anthropic", "role": "fallback", "model": "claude-haiku-4-5"}
+    as_dict = ingredient_to_wire({"kind": "tool", "name": "reader", "provider": "mcp", "role": "helper",
+                                  "config": {"provider": "kept"}})
+    assert as_dict == {"kind": "tool", "name": "reader", "config": {"provider": "kept", "role": "helper"}}
+
+
 def test_a_flow_is_judged_as_written():
     from agentoven.flow import Flow, agent
 

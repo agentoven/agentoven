@@ -30,24 +30,31 @@ def _config_dict(raw: Any) -> Dict[str, Any]:
 
 
 def ingredient_to_wire(ing: Any, model_provider: str = "", model_name: str = "") -> Dict[str, Any]:
-    """One ingredient as the control plane takes it: a dict is returned as is, a native ``Ingredient`` is
-    converted the way the native client does (``provider`` and ``protocol`` move into ``config``; a model
-    ingredient's provider and model are filled in from its name and the agent's)."""
+    """One ingredient as the control plane takes it: ``id``, ``name``, ``kind``, ``config`` and ``required``.
+    ``provider``, ``role`` and ``protocol`` move into ``config`` (the control plane refuses them at the top
+    level and reads ``config.provider``); what ``config`` already says wins. A model ingredient's provider
+    and model are filled in from its name and the agent's. A dict is taken the same way."""
     if isinstance(ing, Mapping):
-        return dict(ing)
-    kind = str(ing.kind)
-    out: Dict[str, Any] = {"kind": kind, "name": ing.name, "required": bool(ing.required)}
-    cfg: Dict[str, Any] = {}
-    if getattr(ing, "provider", None):
-        out["provider"] = ing.provider
-    if getattr(ing, "role", None):
-        out["role"] = ing.role
-    if getattr(ing, "protocol", None):
-        cfg["protocol"] = ing.protocol
-    cfg.update(_config_dict(getattr(ing, "config", None)))
+        out = dict(ing)
+        cfg = _config_dict(out.pop("config", None))
+        for key in ("provider", "role", "protocol"):
+            value = out.pop(key, None)
+            if value:
+                cfg.setdefault(key, value)
+        kind = str(out.get("kind", ""))
+        name = str(out.get("name", ""))
+    else:
+        kind = str(ing.kind)
+        name = ing.name
+        out = {"kind": kind, "name": name, "required": bool(ing.required)}
+        cfg = _config_dict(getattr(ing, "config", None))
+        for key in ("provider", "role", "protocol"):
+            value = getattr(ing, key, None)
+            if value:
+                cfg.setdefault(key, value)
     if kind == "model":
-        provider = getattr(ing, "provider", None) or model_provider
-        model = ing.name or model_name
+        provider = cfg.get("provider") or model_provider
+        model = name or model_name
         if provider:
             cfg.setdefault("provider", provider)
         if model:

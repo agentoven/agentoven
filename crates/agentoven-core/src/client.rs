@@ -7,7 +7,7 @@ use std::time::Duration;
 use reqwest::Client;
 use url::Url;
 
-use crate::agent::{Agent, AgentMode};
+use crate::agent::{Agent, AgentMode, BakeAccepted};
 use crate::recipe::Recipe;
 
 /// Pro surfaces: replay, governed datasets, signed decisions, bindings and owners.
@@ -191,6 +191,20 @@ impl AgentOvenClient {
             .as_array()
             .cloned()
             .unwrap_or_default();
+        // A model ingredient that names no provider is served by the agent's, as in the Python SDK: the
+        // control plane needs `config.provider` to resolve it.
+        if !agent.model_provider.is_empty() {
+            for ing in ingredients.iter_mut().filter(|i| i["kind"] == "model") {
+                if let Some(cfg) = ing
+                    .as_object_mut()
+                    .map(|o| o.entry("config").or_insert_with(|| serde_json::json!({})))
+                    .and_then(|c| c.as_object_mut())
+                {
+                    cfg.entry("provider")
+                        .or_insert_with(|| agent.model_provider.clone().into());
+                }
+            }
+        }
         if let Some(sp) = agent.system_prompt.as_deref().filter(|s| !s.is_empty()) {
             if !ingredients.iter().any(is_prompt_ingredient) {
                 let base = match (&existing, ingredients.is_empty()) {
@@ -262,7 +276,11 @@ impl AgentOvenClient {
     /// provider, a model, a tool, a skill, a prompt, a subagent): the error is a
     /// [`crate::ConfigurationError`] listing every problem. With [`Self::with_validation`] the client checks
     /// the stored agent (its draft applied) first and does not send the bake.
-    pub async fn bake(&self, agent: &Agent, environment: &str) -> anyhow::Result<Agent> {
+    ///
+    /// The control plane accepts the bake (`202`) and runs it in the background: the answer is a
+    /// [`BakeAccepted`] (status `baking`), not the agent. Read the agent to see whether it ended `ready` or
+    /// `burnt`.
+    pub async fn bake(&self, agent: &Agent, environment: &str) -> anyhow::Result<BakeAccepted> {
         self.precheck_agent_bake(&agent.name, None).await?;
         let url = self.url(&format!("/api/v1/agents/{}/bake", seg(&agent.name)));
         let request = self
@@ -1390,18 +1408,20 @@ impl AgentOvenClient {
     // ── Internal ─────────────────────────────────────────────
 
     /// Send a request that changes a configuration. A 422 that lists problems comes back as a
-    /// [`crate::ConfigurationError`]; any other failure status is the HTTP error it always was.
+    /// [`crate::ConfigurationError`]; any other failure status is an [`crate::ApiError`] carrying the
+    /// server's message (a guardrail without the settings its kind needs is a 400 that says which).
     async fn send_checked(
         &self,
         request: reqwest::RequestBuilder,
     ) -> anyhow::Result<reqwest::Response> {
         let resp = request.send().await?;
-        if resp.status().as_u16() == 422 {
+        let status = resp.status();
+        if status.is_client_error() || status.is_server_error() {
             let headers = resp.headers().clone();
             let text = resp.text().await.unwrap_or_default();
-            return Err(pro::failure(422, &text, &headers));
+            return Err(pro::failure(status.as_u16(), &text, &headers));
         }
-        Ok(resp.error_for_status()?)
+        Ok(resp)
     }
 
     fn url(&self, path: &str) -> Url {
@@ -1921,5 +1941,182 @@ mod register_tests {
             with_system_prompt(pending_ingredients(&agent), "hi"),
             vec![system_prompt_ingredient("hi")]
         );
+    }
+
+    // ── Shapes the control plane sends and takes ─────────────────────────
+
+    #[tokio::test]
+    async fn bake_reads_the_accepted_answer_which_is_not_the_agent() {
+        // `agentoven agent bake` printed "Bake failed: error decoding response body" though the server baked.
+        let accepted = serde_json::json!({
+            "name": "refund-bot", "version": "1.0.0", "environment": "production", "status": "baking",
+            "agent_card": "/agents/refund-bot/a2a/.well-known/agent-card.json",
+        });
+        let routes = HashMap::from([("POST /api/v1/agents/refund-bot/bake", (202, accepted))]);
+        let (base, seen) = fake_control_plane(routes).await;
+        let out = AgentOvenClient::new(&base)
+            .unwrap()
+            .bake(&agent(), "production")
+            .await
+            .unwrap();
+        assert_eq!(out.status, "baking");
+        assert_eq!(out.environment.as_deref(), Some("production"));
+        assert_eq!(
+            body_of(&seen, 0),
+            serde_json::json!({"version": "1.0.0", "environment": "production"})
+        );
+    }
+
+    #[tokio::test]
+    async fn recook_and_cool_read_their_answers() {
+        let routes = HashMap::from([
+            (
+                "POST /api/v1/agents/refund-bot/recook",
+                (
+                    202,
+                    serde_json::json!({"name": "refund-bot", "version": "1.0.1", "status": "baking", "re_cooked": true}),
+                ),
+            ),
+            (
+                "POST /api/v1/agents/refund-bot/cool",
+                (
+                    200,
+                    serde_json::json!({"name": "refund-bot", "status": "cooled"}),
+                ),
+            ),
+        ]);
+        let (base, _) = fake_control_plane(routes).await;
+        let client = AgentOvenClient::new(&base).unwrap();
+        let recooked = client
+            .recook_agent("refund-bot", serde_json::json!({}))
+            .await
+            .unwrap();
+        assert_eq!(recooked["status"], "baking");
+        let cooled = client.cool_agent("refund-bot").await.unwrap();
+        assert_eq!(cooled["status"], "cooled");
+    }
+
+    /// An agent as the control plane sends it, with the tag it writes on a burnt agent.
+    fn burnt() -> serde_json::Value {
+        serde_json::json!({
+            "id": "a1", "name": "refund-bot", "version": "1.0.0", "description": "", "framework": "custom",
+            "status": "burnt", "tags": {"error": "provider test failed", "team": "billing"},
+            "ingredients": [{"id": "i1", "name": "claude-haiku-4-5", "kind": "model", "required": true,
+                             "config": {"provider": "anthropic", "model": "claude-haiku-4-5"}}],
+            "guardrails": [{"id": "g1", "kind": "content_filter", "stage": "input", "enabled": true}],
+            "created_at": "2026-12-04T10:00:00Z", "updated_at": "2026-12-04T10:00:00Z",
+        })
+    }
+
+    #[tokio::test]
+    async fn tags_are_a_map_both_ways_and_an_agent_with_tags_is_read() {
+        // `--tag x` was refused (422 "tags: must be an object") and a burnt agent's `tags.error` broke
+        // `agent get` and `agent update`.
+        let routes = HashMap::from([
+            ("POST /api/v1/agents", (201, burnt())),
+            ("GET /api/v1/agents/burnt-bot", (200, burnt())),
+            ("PUT /api/v1/agents/burnt-bot", (200, burnt())),
+        ]);
+        let (base, seen) = fake_control_plane(routes).await;
+        let client = AgentOvenClient::new(&base).unwrap();
+        let a = Agent::builder("refund-bot")
+            .tag("nightly")
+            .tag("team=billing")
+            .build();
+        client.register(&a).await.unwrap();
+        assert_eq!(
+            body_of(&seen, 1)["tags"],
+            serde_json::json!({"nightly": "", "team": "billing"})
+        );
+
+        let got = client.get_agent("burnt-bot", None).await.unwrap();
+        assert_eq!(got.tags["error"], "provider test failed");
+        assert_eq!(got.ingredients[0].provider.as_deref(), Some("anthropic"));
+        assert!(got.guardrails[0].enabled);
+        let updated = client
+            .update_agent("burnt-bot", serde_json::json!({"description": "x"}))
+            .await
+            .unwrap();
+        assert_eq!(updated.tags["team"], "billing");
+    }
+
+    #[tokio::test]
+    async fn register_sends_ingredients_and_guardrails_in_the_shape_the_server_takes() {
+        let stored = serde_json::to_value(agent()).unwrap();
+        let routes = HashMap::from([("POST /api/v1/agents", (201, stored))]);
+        let (base, seen) = fake_control_plane(routes).await;
+        let a = Agent::builder("refund-bot")
+            .model_provider("anthropic")
+            .model_name("claude-haiku-4-5")
+            .ingredient(crate::Ingredient::model("claude-haiku-4-5").build())
+            .ingredient(
+                crate::Ingredient::model("gpt-4o")
+                    .provider("openai")
+                    .role("fallback")
+                    .build(),
+            )
+            .guardrail(crate::Guardrail::parse("pii_detection").unwrap())
+            .guardrail(crate::Guardrail::parse("max_length:output").unwrap())
+            .build();
+        AgentOvenClient::new(&base)
+            .unwrap()
+            .register(&a)
+            .await
+            .unwrap();
+        let body = body_of(&seen, 1);
+        assert_eq!(
+            body["ingredients"],
+            serde_json::json!([
+                {"kind": "model", "name": "claude-haiku-4-5", "required": true,
+                 "config": {"model": "claude-haiku-4-5", "provider": "anthropic"}},
+                {"kind": "model", "name": "gpt-4o", "required": true,
+                 "config": {"provider": "openai", "role": "fallback", "model": "gpt-4o"}},
+            ])
+        );
+        // `enabled` is always sent: the server reads a missing one as off and then never checks the rule.
+        assert_eq!(
+            body["guardrails"],
+            serde_json::json!([
+                {"kind": "pii_detection", "stage": "input", "enabled": true},
+                {"kind": "max_length", "stage": "output", "enabled": true},
+            ])
+        );
+    }
+
+    #[tokio::test]
+    async fn a_refused_write_carries_the_servers_message() {
+        let routes = HashMap::from([(
+            "POST /api/v1/agents",
+            (
+                400,
+                serde_json::json!({"error": "guardrail 1 (\"\", kind \"max_length\"): needs max_characters or max_words greater than zero"}),
+            ),
+        )]);
+        let (base, _) = fake_control_plane(routes).await;
+        let e = AgentOvenClient::new(&base)
+            .unwrap()
+            .register(&agent())
+            .await
+            .unwrap_err();
+        assert!(e.to_string().contains("needs max_characters"), "{e}");
+        assert_eq!(e.downcast_ref::<crate::ApiError>().unwrap().status, 400);
+    }
+
+    #[test]
+    fn a_guardrail_kind_or_stage_the_server_does_not_know_is_refused_here() {
+        for bad in ["content-filter:pre", "content_filter:pre", "pii:input", ""] {
+            assert!(crate::Guardrail::parse(bad).is_err(), "{bad}");
+        }
+        let g = crate::Guardrail::parse("content_filter").unwrap();
+        assert_eq!((g.stage.as_str(), g.enabled), ("input", true));
+        let g = crate::Guardrail::parse(r#"max_length:output:{"max_characters":2000}"#).unwrap();
+        assert_eq!(g.config, Some(serde_json::json!({"max_characters": 2000})));
+        assert!(crate::Guardrail::parse("max_length:output:2000").is_err());
+        assert!(crate::Guardrail::parse("max_length:output:{oops").is_err());
+        for stage in crate::GUARDRAIL_STAGES {
+            for kind in crate::GUARDRAIL_KINDS {
+                assert!(crate::Guardrail::parse(&format!("{kind}:{stage}")).is_ok());
+            }
+        }
     }
 }

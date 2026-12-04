@@ -26,7 +26,8 @@ pub struct AddArgs {
     /// Provider name (e.g., "my-openai").
     pub name: String,
     /// Provider kind: openai, azure-openai, anthropic, ollama, litellm.
-    #[arg(long, short)]
+    // No short form: `-k` is `--kitchen` on every command.
+    #[arg(long)]
     pub kind: String,
     /// API key (or set via env).
     #[arg(long)]

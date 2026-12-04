@@ -134,7 +134,7 @@ pub struct RegisterArgs {
     #[arg(long)]
     pub skill: Vec<String>,
 
-    /// Tags (repeatable).
+    /// Tag as `key=value`, or a bare `key` (repeatable).
     #[arg(long)]
     pub tag: Vec<String>,
 
@@ -142,9 +142,12 @@ pub struct RegisterArgs {
     #[arg(long)]
     pub a2a_endpoint: Option<String>,
 
-    /// Guardrail in kind:stage format (e.g., "content-filter:pre"). Repeatable.
-    #[arg(long)]
-    pub guardrail: Vec<String>,
+    /// Guardrail as `kind[:stage[:config]]`, e.g. "pii_detection" or
+    /// 'content_filter:input:{"blocked_words":["secret"]}' (the stage defaults to "input"). Kinds:
+    /// content_filter, pii_detection, topic_restriction, max_length, regex_filter, prompt_injection,
+    /// llamaguard, custom. Stages: input, output, both, retrieval, all. Repeatable.
+    #[arg(long, value_parser = parse_guardrail)]
+    pub guardrail: Vec<agentoven_core::Guardrail>,
 
     /// Provider that serves the compaction (summarizer) model; with --summary-model.
     #[arg(long)]
@@ -475,7 +478,7 @@ async fn register(args: RegisterArgs) -> anyhow::Result<()> {
                     let protocol = t.get("protocol").and_then(|v| v.as_str());
                     let mut builder = Ingredient::tool(ing_name);
                     if let Some(p) = protocol {
-                        builder = builder.provider(p);
+                        builder = builder.config(serde_json::json!({ "protocol": p }));
                     }
                     ingredients.push(builder.build());
                 }
@@ -587,18 +590,7 @@ async fn register(args: RegisterArgs) -> anyhow::Result<()> {
         }
 
         for g in &args.guardrail {
-            let parts: Vec<&str> = g.splitn(2, ':').collect();
-            let kind = parts[0].to_string();
-            let stage = if parts.len() > 1 {
-                parts[1].to_string()
-            } else {
-                "pre".to_string()
-            };
-            builder = builder.guardrail(agentoven_core::Guardrail {
-                kind,
-                stage,
-                config: None,
-            });
+            builder = builder.guardrail(g.clone());
         }
 
         let agent = builder.build();
@@ -673,6 +665,9 @@ async fn register_from_file(path: &str, validate: bool) -> anyhow::Result<()> {
             for m in models {
                 let ing_name = m["name"].as_str().unwrap_or("unknown");
                 let mut ib = Ingredient::model(ing_name);
+                if let Some(c) = m.get("config").filter(|c| c.is_object()) {
+                    ib = ib.config(c.clone());
+                }
                 if let Some(p) = m["provider"].as_str() {
                     ib = ib.provider(p);
                 }
@@ -685,9 +680,17 @@ async fn register_from_file(path: &str, validate: bool) -> anyhow::Result<()> {
         if let Some(tools) = ing.get("tools").and_then(|v| v.as_array()) {
             for t in tools {
                 let ing_name = t["name"].as_str().unwrap_or("unknown");
-                let mut ib = Ingredient::tool(ing_name);
+                let mut cfg = t
+                    .get("config")
+                    .filter(|c| c.is_object())
+                    .cloned()
+                    .unwrap_or_else(|| serde_json::json!({}));
                 if let Some(p) = t["protocol"].as_str() {
-                    ib = ib.provider(p);
+                    cfg["protocol"] = p.into();
+                }
+                let mut ib = Ingredient::tool(ing_name);
+                if cfg.as_object().is_some_and(|c| !c.is_empty()) {
+                    ib = ib.config(cfg);
                 }
                 ingredients.push(ib.build());
             }
@@ -753,6 +756,11 @@ async fn register_with(
         }
     }
     Ok(())
+}
+
+/// `--guardrail kind[:stage]`, checked against the kinds and stages the control plane knows.
+fn parse_guardrail(s: &str) -> Result<agentoven_core::Guardrail, String> {
+    agentoven_core::Guardrail::parse(s).map_err(|e| e.to_string())
 }
 
 fn parse_framework(s: &str) -> AgentFramework {
@@ -875,7 +883,18 @@ async fn get(args: GetArgs) -> anyhow::Result<()> {
                 println!("  {:<16} {}", "Skills:".bold(), agent.skills.join(", "));
             }
             if !agent.tags.is_empty() {
-                println!("  {:<16} {}", "Tags:".bold(), agent.tags.join(", "));
+                let tags: Vec<String> = agent
+                    .tags
+                    .iter()
+                    .map(|(k, v)| {
+                        if v.is_empty() {
+                            k.clone()
+                        } else {
+                            format!("{k}={v}")
+                        }
+                    })
+                    .collect();
+                println!("  {:<16} {}", "Tags:".bold(), tags.join(", "));
             }
             if let Some(ref ep) = agent.a2a_endpoint {
                 println!("  {:<16} {}", "A2A Endpoint:".bold(), ep.cyan());
@@ -883,7 +902,8 @@ async fn get(args: GetArgs) -> anyhow::Result<()> {
             if !agent.guardrails.is_empty() {
                 println!("\n  {}:", "Guardrails".bold());
                 for g in &agent.guardrails {
-                    println!("    🛡️ {} (stage: {})", g.kind.cyan(), g.stage);
+                    let off = if g.enabled { "" } else { ", disabled" };
+                    println!("    🛡️ {} (stage: {}{off})", g.kind.cyan(), g.stage);
                 }
             }
             if !agent.ingredients.is_empty() {
@@ -1054,9 +1074,14 @@ async fn bake_with(client: &AgentOvenClient, args: &BakeArgs) -> anyhow::Result<
     };
 
     match client.bake(&agent, &args.environment).await {
-        Ok(deployed) => {
+        Ok(accepted) => {
             println!("  {} Agent is now baking!", "✓".green().bold());
-            println!("  {} Status: {}", "→".dimmed(), deployed.status);
+            println!("  {} Status: {}", "→".dimmed(), accepted.status);
+            println!(
+                "  {} `agentoven agent get {}` shows when it is ready.",
+                "→".dimmed(),
+                args.name
+            );
         }
         Err(e) => {
             if let Some(refused) = refs::refused(&e) {
@@ -1282,22 +1307,17 @@ async fn test(args: TestArgs) -> anyhow::Result<()> {
             println!("  {} {}", "You:".bold(), msg);
             match client.test_agent(&args.name, msg, args.thinking).await {
                 Ok(result) => {
-                    let reply = result["reply"]
-                        .as_str()
-                        .or_else(|| result["content"].as_str())
-                        .or_else(|| result["message"].as_str());
-                    if let Some(text) = reply {
+                    if let Some(text) = test_reply(&result) {
                         println!("\n  🤖 {}:\n", "Agent".green().bold());
                         for line in text.lines() {
                             println!("    {}", line);
                         }
                     }
-                    if args.thinking {
-                        if let Some(t) = result.get("thinking").and_then(|v| v.as_str()) {
-                            println!("\n  💭 {}:", "Thinking".dimmed());
-                            for line in t.lines() {
-                                println!("    {}", line.dimmed());
-                            }
+                    let thought = test_thinking(&result);
+                    if args.thinking && !thought.is_empty() {
+                        println!("\n  💭 {}:", "Thinking".dimmed());
+                        for line in thought.lines() {
+                            println!("    {}", line.dimmed());
                         }
                     }
                 }
@@ -1599,6 +1619,30 @@ async fn versions(args: VersionsArgs) -> anyhow::Result<()> {
 
 /// An A2A client for one agent, pointed at the configured control plane and carrying the
 /// configured credential. Running an agent over A2A needs an identity, like `invoke` does.
+/// The reply in the answer of `POST /agents/{name}/test`: the control plane sends it as `response`.
+fn test_reply(result: &serde_json::Value) -> Option<&str> {
+    ["response", "reply", "content", "message"]
+        .iter()
+        .find_map(|k| result[*k].as_str())
+}
+
+/// The model's thinking in a test answer: the control plane sends `thinking_blocks` (`[{content}]`).
+fn test_thinking(result: &serde_json::Value) -> String {
+    if let Some(t) = result["thinking"].as_str() {
+        return t.to_string();
+    }
+    result["thinking_blocks"]
+        .as_array()
+        .map(|blocks| {
+            blocks
+                .iter()
+                .filter_map(|b| b["content"].as_str())
+                .collect::<Vec<_>>()
+                .join("\n")
+        })
+        .unwrap_or_default()
+}
+
 fn a2a_client_for(agent: &str) -> a2a_ao::A2AClient {
     let cfg = agentoven_core::AgentOvenConfig::load();
     let base = format!("{}/agents/{}/a2a", cfg.url.trim_end_matches('/'), agent);
@@ -1651,7 +1695,8 @@ mod tests {
             ),
             ("GET /api/v1/prompts", reply(200, json!([]))),
             ("GET /api/v1/tools", reply(200, json!([]))),
-            ("GET /api/v1/skills", reply(200, json!([]))),
+            // As the control plane answers for a kitchen without skills.
+            ("GET /api/v1/skills", reply(200, json!({"skills": null}))),
             ("GET /api/v1/agents", reply(200, json!([]))),
             ("GET /api/v1/recipes", reply(200, json!([]))),
             ("GET /api/v1/channels", reply(200, json!([]))),
@@ -1893,9 +1938,13 @@ mod tests {
             "GET /api/v1/agents/bot",
             reply(200, serde_json::to_value(&sound).unwrap()),
         ));
+        // The control plane answers a bake with 202 and a receipt, not the agent.
         routes.push((
             "POST /api/v1/agents/bot/bake",
-            reply(200, serde_json::to_value(&sound).unwrap()),
+            reply(
+                202,
+                json!({"name": "bot", "version": "0.1.0", "environment": "prod", "status": "baking"}),
+            ),
         ));
         let (client, log) = serve(routes).await;
         let args = BakeArgs {
@@ -1906,5 +1955,70 @@ mod tests {
         };
         bake_with(&client, &args).await.unwrap();
         assert_eq!(writes(&log), vec!["POST /api/v1/agents/bot/bake"]);
+    }
+
+    #[test]
+    fn the_guardrail_flag_takes_the_servers_kinds_and_stages_only() {
+        match parse(&[
+            "register",
+            "bot",
+            "--guardrail",
+            "pii_detection",
+            "--guardrail",
+            "content_filter:output",
+            "--tag",
+            "team=billing",
+        ]) {
+            AgentCommands::Register(a) => {
+                let g: Vec<_> = a
+                    .guardrail
+                    .iter()
+                    .map(|g| (g.kind.as_str(), g.stage.as_str(), g.enabled))
+                    .collect();
+                assert_eq!(
+                    g,
+                    vec![
+                        ("pii_detection", "input", true),
+                        ("content_filter", "output", true)
+                    ]
+                );
+                assert_eq!(a.tag, vec!["team=billing"]);
+            }
+            _ => panic!("not register"),
+        }
+        // The old help example: neither the kind nor the stage exists on the server.
+        for bad in ["content-filter:pre", "content_filter:post", "toxicity"] {
+            let r =
+                Cli::try_parse_from(["agentoven", "agent", "register", "bot", "--guardrail", bad]);
+            assert!(r.is_err(), "{bad} must be refused");
+        }
+    }
+
+    #[tokio::test]
+    async fn update_with_validate_reads_the_wrapped_skill_list() {
+        // It failed for every flag: "/api/v1/skills did not answer with a list (got an object)".
+        let mut routes = lists();
+        routes.push((
+            "PUT /api/v1/agents/bot",
+            reply(
+                200,
+                serde_json::to_value(Agent::builder("bot").build()).unwrap(),
+            ),
+        ));
+        let (client, log) = serve(routes).await;
+        update_with(&client, "bot", json!({"description": "new"}), true)
+            .await
+            .unwrap();
+        assert_eq!(writes(&log), vec!["PUT /api/v1/agents/bot"]);
+    }
+
+    #[test]
+    fn a_one_shot_test_prints_the_response_the_control_plane_sends() {
+        // `agent test -m` printed nothing: the answer's text is `response`, thinking is `thinking_blocks`.
+        let answer = json!({"agent": "bot", "response": "Summary: ok.", "thinking_blocks": [
+            {"content": "first"}, {"content": "second"}], "usage": {"total_tokens": 8}});
+        assert_eq!(test_reply(&answer), Some("Summary: ok."));
+        assert_eq!(test_thinking(&answer), "first\nsecond");
+        assert_eq!(test_thinking(&json!({"thinking_blocks": null})), "");
     }
 }

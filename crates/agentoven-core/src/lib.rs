@@ -46,7 +46,10 @@ pub mod telemetry;
 pub mod testing;
 
 // Re-exports
-pub use agent::{Agent, AgentBuilder, AgentMode, AgentStatus, Guardrail};
+pub use agent::{
+    Agent, AgentBuilder, AgentMode, AgentStatus, BakeAccepted, Guardrail, Tags, GUARDRAIL_KINDS,
+    GUARDRAIL_STAGES,
+};
 pub use client::controls::{
     budget_record_id, BudgetScope, BUDGET_PERIODS, BUDGET_UNITS, CACHE_MODES, LIMIT_SCOPES,
     USAGE_GROUPS,

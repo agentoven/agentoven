@@ -315,7 +315,11 @@ mod tests {
             ),
             (
                 "GET /api/v1/skills",
-                reply(200, json!([{"name": "pdf-reader", "status": "accepted"}])),
+                // As the control plane sends it: wrapped, not a bare list.
+                reply(
+                    200,
+                    json!({"skills": [{"name": "pdf-reader", "status": "accepted"}]}),
+                ),
             ),
             (
                 "GET /api/v1/agents",
@@ -398,6 +402,39 @@ mod tests {
             "scenarios and roles carry their own flag: {:?}",
             c.unknown
         );
+    }
+
+    #[tokio::test]
+    async fn the_wrapped_skill_list_is_read_and_an_empty_one_is_known_and_empty() {
+        // `agent update --validate` failed for every flag: "/api/v1/skills did not answer with a list".
+        let (client, _) = serve(vec![], &[]).await;
+        let c = Catalog::load(&client).await.unwrap();
+        assert_eq!(c.skills.len(), 1);
+        assert!(!c.unknown.contains("skill"));
+        let edit = json!({"description": "x"});
+        assert!(client
+            .validate_agent(&edit, &Options::write())
+            .await
+            .unwrap()
+            .problems
+            .is_empty());
+
+        let (client, _) = serve(
+            vec![("GET /api/v1/skills", reply(200, json!({"skills": null})))],
+            &[],
+        )
+        .await;
+        let c = Catalog::load(&client).await.unwrap();
+        assert!(c.skills.is_empty() && !c.unknown.contains("skill"));
+
+        // An object that is not the list is still an error, never an empty kitchen.
+        let (client, _) = serve(
+            vec![("GET /api/v1/skills", reply(200, json!({"items": []})))],
+            &[],
+        )
+        .await;
+        let e = Catalog::load(&client).await.unwrap_err();
+        assert!(e.to_string().contains("did not answer with a list"), "{e}");
     }
 
     #[tokio::test]
