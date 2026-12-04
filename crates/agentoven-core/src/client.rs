@@ -134,16 +134,18 @@ impl AgentOvenClient {
             .authed_request(self.http.get(item_url.clone()))
             .send()
             .await?;
-        let exists = match probe.status() {
-            // A retired agent (DELETE keeps its row) is registered again with POST, which brings it back;
-            // a PUT would edit an agent that stays retired and never answers.
+        // The stored agent, when there is one that is not retired. A retired agent (DELETE keeps its row)
+        // is registered again with POST, which brings it back; a PUT would edit an agent that stays
+        // retired and never answers.
+        let existing: Option<serde_json::Value> = match probe.status() {
             s if s.is_success() => {
                 let found: serde_json::Value = probe.json().await.unwrap_or_default();
-                found["status"].as_str() != Some("retired")
+                (found["status"].as_str() != Some("retired")).then_some(found)
             }
-            reqwest::StatusCode::NOT_FOUND => false,
+            reqwest::StatusCode::NOT_FOUND => None,
             other => anyhow::bail!("could not look up agent '{}' ({other})", agent.name),
         };
+        let exists = existing.is_some();
         let url = self.url("/api/v1/agents");
 
         // Build a minimal registration payload — only fields the server expects.
@@ -175,20 +177,31 @@ impl AgentOvenClient {
         if let Some(ref sm) = agent.summary_model {
             obj.insert("summary_model".into(), sm.clone().into());
         }
-        if let Some(ref sp) = agent.system_prompt {
-            obj.insert("system_prompt".into(), sp.clone().into());
-        }
         if let Some(mt) = agent.max_turns {
             obj.insert("max_turns".into(), mt.into());
         }
         if !agent.skills.is_empty() {
             obj.insert("skills".into(), serde_json::to_value(&agent.skills)?);
         }
-        if !agent.ingredients.is_empty() {
-            obj.insert(
-                "ingredients".into(),
-                serde_json::to_value(&agent.ingredients)?,
-            );
+        // The control plane has no `system_prompt` field (it refuses one): the system prompt is the
+        // agent's prompt ingredient. A prompt ingredient the agent declares itself wins over it, as in
+        // the Python SDK. An agent that declares no ingredients and already exists keeps the ones it
+        // has (an update replaces the whole list), with its prompt set.
+        let mut ingredients = serde_json::to_value(&agent.ingredients)?
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        if let Some(sp) = agent.system_prompt.as_deref().filter(|s| !s.is_empty()) {
+            if !ingredients.iter().any(is_prompt_ingredient) {
+                let base = match (&existing, ingredients.is_empty()) {
+                    (Some(found), true) => pending_ingredients(found),
+                    _ => ingredients,
+                };
+                ingredients = with_system_prompt(base, sp);
+            }
+        }
+        if !ingredients.is_empty() {
+            obj.insert("ingredients".into(), ingredients.into());
         }
         if !agent.tags.is_empty() {
             obj.insert("tags".into(), serde_json::to_value(&agent.tags)?);
@@ -354,6 +367,32 @@ impl AgentOvenClient {
             .send_checked(self.authed_request(self.http.put(url)).json(&updates))
             .await?;
         Ok(resp.json().await?)
+    }
+
+    /// The `ingredients` value for an edit (`update_agent`, `recook_agent`) that sets the agent's system
+    /// prompt to `text`. The control plane has no `system_prompt` field: the prompt is the agent's prompt
+    /// ingredient, and an edit's ingredient list replaces the whole list. So this reads the agent and
+    /// returns the ingredients it will run with next (its draft's, when the draft changes them) with the
+    /// prompt ingredient replaced or added. An empty `text` removes the prompt ingredient; when that
+    /// leaves no ingredients the value is `null`, which clears them (an empty list would leave them as
+    /// they are).
+    pub async fn system_prompt_ingredients(
+        &self,
+        name: &str,
+        text: &str,
+    ) -> anyhow::Result<serde_json::Value> {
+        let url = self.url(&format!("/api/v1/agents/{name}", name = seg(name)));
+        let found: serde_json::Value = self
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?
+            .json()
+            .await?;
+        let ingredients = with_system_prompt(pending_ingredients(&found), text);
+        Ok(if ingredients.is_empty() {
+            serde_json::Value::Null
+        } else {
+            ingredients.into()
+        })
     }
 
     /// Delete an agent.
@@ -1410,6 +1449,58 @@ fn signing_message(body: &str) -> String {
         .unwrap_or_else(|| body.to_string())
 }
 
+/// The name the clients give the inline prompt ingredient that carries an agent's system prompt.
+pub const SYSTEM_PROMPT_INGREDIENT: &str = "system-prompt";
+
+fn is_prompt_ingredient(ing: &serde_json::Value) -> bool {
+    ing["kind"].as_str() == Some("prompt")
+}
+
+/// The prompt ingredient that holds `text` as an agent's system prompt, written inline (`config.text`),
+/// as the dashboard and the Python SDK send it.
+pub fn system_prompt_ingredient(text: &str) -> serde_json::Value {
+    serde_json::json!({
+        "name": SYSTEM_PROMPT_INGREDIENT,
+        "kind": "prompt",
+        "config": { "text": text },
+        "required": true,
+    })
+}
+
+/// `ingredients` with the system prompt set to `text`. An agent has at most one prompt ingredient: it is
+/// replaced where it stands, or one is added at the end. An empty `text` removes it.
+pub fn with_system_prompt(
+    mut ingredients: Vec<serde_json::Value>,
+    text: &str,
+) -> Vec<serde_json::Value> {
+    let at = ingredients.iter().position(is_prompt_ingredient);
+    ingredients.retain(|i| !is_prompt_ingredient(i));
+    if !text.is_empty() {
+        let prompt = system_prompt_ingredient(text);
+        match at {
+            Some(i) => ingredients.insert(i, prompt),
+            None => ingredients.push(prompt),
+        }
+    }
+    ingredients
+}
+
+/// The ingredients an agent read from the control plane will run with next: its draft's when the draft
+/// sets them or clears them (a baked agent's edits wait in its draft), else its own.
+fn pending_ingredients(agent: &serde_json::Value) -> Vec<serde_json::Value> {
+    let draft = &agent["draft"];
+    if let Some(list) = draft["ingredients"].as_array().filter(|l| !l.is_empty()) {
+        return list.clone();
+    }
+    let cleared = draft["cleared"]
+        .as_array()
+        .is_some_and(|c| c.iter().any(|f| f.as_str() == Some("ingredients")));
+    if cleared {
+        return Vec::new();
+    }
+    agent["ingredients"].as_array().cloned().unwrap_or_default()
+}
+
 #[cfg(test)]
 mod register_tests {
     use super::*;
@@ -1670,5 +1761,165 @@ mod register_tests {
             .unwrap()
             .with_api_key("sk-SECRET");
         assert!(!format!("{c:?}").contains("SECRET"));
+    }
+
+    // ── The system prompt is the agent's prompt ingredient ──────────────
+    // The control plane refuses a top-level `system_prompt` (422 "there is no such field"), so the client
+    // never sends one: `agentoven agent register --system-prompt` failed with exactly that.
+
+    fn body_of(seen: &Seen, i: usize) -> serde_json::Value {
+        serde_json::from_str(&seen.lock().unwrap()[i].2).unwrap()
+    }
+
+    fn prompts(body: &serde_json::Value) -> Vec<serde_json::Value> {
+        body["ingredients"]
+            .as_array()
+            .map(|l| {
+                l.iter()
+                    .filter(|i| i["kind"] == "prompt")
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    #[tokio::test]
+    async fn register_sends_the_system_prompt_as_a_prompt_ingredient() {
+        let stored = serde_json::to_value(agent()).unwrap();
+        let routes = HashMap::from([("POST /api/v1/agents", (201, stored))]);
+        let (base, seen) = fake_control_plane(routes).await;
+
+        let a = Agent::builder("refund-bot")
+            .model_provider("anthropic")
+            .model_name("claude-haiku-4-5")
+            .system_prompt("You pay refunds.")
+            .build();
+        AgentOvenClient::new(&base)
+            .unwrap()
+            .register(&a)
+            .await
+            .unwrap();
+
+        let body = body_of(&seen, 1);
+        assert!(body.get("system_prompt").is_none(), "{body}");
+        assert_eq!(
+            body["ingredients"],
+            serde_json::json!([{
+                "name": "system-prompt", "kind": "prompt",
+                "config": {"text": "You pay refunds."}, "required": true,
+            }])
+        );
+    }
+
+    #[tokio::test]
+    async fn register_keeps_a_prompt_ingredient_the_agent_declares() {
+        let stored = serde_json::to_value(agent()).unwrap();
+        let routes = HashMap::from([("POST /api/v1/agents", (201, stored))]);
+        let (base, seen) = fake_control_plane(routes).await;
+
+        let a = Agent::builder("refund-bot")
+            .system_prompt("ignored")
+            .ingredient(
+                crate::Ingredient::prompt("support-v2")
+                    .config(serde_json::json!({"prompt_name": "support", "version": 2}))
+                    .build(),
+            )
+            .build();
+        AgentOvenClient::new(&base)
+            .unwrap()
+            .register(&a)
+            .await
+            .unwrap();
+
+        let p = prompts(&body_of(&seen, 1));
+        assert_eq!(p.len(), 1);
+        assert_eq!(p[0]["name"], "support-v2");
+    }
+
+    #[tokio::test]
+    async fn register_of_an_existing_agent_keeps_its_ingredients_and_replaces_its_prompt() {
+        let stored = serde_json::json!({
+            "name": "refund-bot", "status": "ready",
+            "ingredients": [
+                {"id": "1", "name": "lookup", "kind": "tool", "required": true},
+                {"id": "2", "name": "system-prompt", "kind": "prompt", "config": {"text": "old"}, "required": true},
+            ],
+        });
+        let routes = HashMap::from([
+            ("GET /api/v1/agents/refund-bot", (200, stored.clone())),
+            (
+                "PUT /api/v1/agents/refund-bot",
+                (200, serde_json::to_value(agent()).unwrap()),
+            ),
+        ]);
+        let (base, seen) = fake_control_plane(routes).await;
+
+        let a = Agent::builder("refund-bot").system_prompt("new").build();
+        AgentOvenClient::new(&base)
+            .unwrap()
+            .register(&a)
+            .await
+            .unwrap();
+
+        let body = body_of(&seen, 1);
+        let names: Vec<_> = body["ingredients"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|i| i["name"].clone())
+            .collect();
+        assert_eq!(names, vec!["lookup", "system-prompt"]); // the tool is kept, the prompt stays in place
+        assert_eq!(prompts(&body)[0]["config"]["text"], "new");
+    }
+
+    #[tokio::test]
+    async fn an_edit_of_the_system_prompt_starts_from_the_draft_and_an_empty_one_clears_it() {
+        // A baked agent: its stored ingredients are what runs, its draft holds the edits waiting for the
+        // next bake. The edit must start from the draft, or it would undo the edits waiting there.
+        let stored = serde_json::json!({
+            "name": "refund-bot", "status": "ready",
+            "ingredients": [{"name": "old-tool", "kind": "tool", "required": true}],
+            "draft": {"ingredients": [
+                {"name": "system-prompt", "kind": "prompt", "config": {"text": "draft"}, "required": true},
+                {"name": "new-tool", "kind": "tool", "required": true},
+            ]},
+        });
+        let routes = HashMap::from([("GET /api/v1/agents/refund-bot", (200, stored))]);
+        let (base, _seen) = fake_control_plane(routes).await;
+        let client = AgentOvenClient::new(&base).unwrap();
+
+        let set = client
+            .system_prompt_ingredients("refund-bot", "Be brief.")
+            .await
+            .unwrap();
+        assert_eq!(
+            set,
+            serde_json::json!([
+                {"name": "system-prompt", "kind": "prompt", "config": {"text": "Be brief."}, "required": true},
+                {"name": "new-tool", "kind": "tool", "required": true},
+            ])
+        );
+        let cleared = client
+            .system_prompt_ingredients("refund-bot", "")
+            .await
+            .unwrap();
+        assert_eq!(
+            cleared,
+            serde_json::json!([{"name": "new-tool", "kind": "tool", "required": true}])
+        );
+    }
+
+    #[test]
+    fn removing_the_only_ingredient_leaves_none_and_a_cleared_draft_is_honoured() {
+        assert!(with_system_prompt(vec![system_prompt_ingredient("x")], "").is_empty());
+        let agent = serde_json::json!({
+            "ingredients": [{"name": "t", "kind": "tool"}],
+            "draft": {"cleared": ["ingredients"]},
+        });
+        assert!(pending_ingredients(&agent).is_empty());
+        assert_eq!(
+            with_system_prompt(pending_ingredients(&agent), "hi"),
+            vec![system_prompt_ingredient("hi")]
+        );
     }
 }

@@ -122,7 +122,7 @@ pub struct RegisterArgs {
     #[arg(long)]
     pub backup_model: Option<String>,
 
-    /// System prompt / instructions.
+    /// System prompt / instructions (kept as the agent's prompt ingredient).
     #[arg(long)]
     pub system_prompt: Option<String>,
 
@@ -193,7 +193,7 @@ pub struct UpdateArgs {
     #[arg(long)]
     pub model_name: Option<String>,
 
-    /// New system prompt.
+    /// New system prompt; replaces the agent's prompt ingredient ("" removes it).
     #[arg(long)]
     pub system_prompt: Option<String>,
 
@@ -278,7 +278,7 @@ pub struct RecookArgs {
     #[arg(long)]
     pub model_name: Option<String>,
 
-    /// New system prompt.
+    /// New system prompt; replaces the agent's prompt ingredient ("" removes it).
     #[arg(long)]
     pub system_prompt: Option<String>,
 
@@ -859,11 +859,12 @@ async fn get(args: GetArgs) -> anyhow::Result<()> {
                 let bm = agent.backup_model.as_deref().unwrap_or("-");
                 println!("  {:<16} {}/{}", "Backup:".bold(), bp, bm);
             }
-            if let Some(ref sp) = agent.system_prompt {
-                let preview = if sp.len() > 60 {
-                    format!("{}...", &sp[..60])
+            if let Some(sp) = agent.system_prompt_text() {
+                // By characters: a byte slice would panic inside a multi-byte character.
+                let preview = if sp.chars().count() > 60 {
+                    format!("{}...", sp.chars().take(60).collect::<String>())
                 } else {
-                    sp.clone()
+                    sp.to_string()
                 };
                 println!("  {:<16} {}", "System Prompt:".bold(), preview.dimmed());
             }
@@ -920,6 +921,7 @@ async fn get(args: GetArgs) -> anyhow::Result<()> {
 async fn update(args: UpdateArgs) -> anyhow::Result<()> {
     println!("\n  📝 Updating agent: {}\n", args.name.bold());
 
+    let client = AgentOvenClient::from_env()?;
     let body = if let Some(ref raw) = args.json {
         serde_json::from_str(raw)?
     } else {
@@ -934,7 +936,12 @@ async fn update(args: UpdateArgs) -> anyhow::Result<()> {
             obj.insert("model_name".into(), serde_json::json!(v));
         }
         if let Some(ref v) = args.system_prompt {
-            obj.insert("system_prompt".into(), serde_json::json!(v));
+            // The system prompt is the agent's prompt ingredient; the control plane has no
+            // `system_prompt` field.
+            obj.insert(
+                "ingredients".into(),
+                client.system_prompt_ingredients(&args.name, v).await?,
+            );
         }
         if let Some(v) = args.max_turns {
             obj.insert("max_turns".into(), serde_json::json!(v));
@@ -954,7 +961,6 @@ async fn update(args: UpdateArgs) -> anyhow::Result<()> {
         serde_json::Value::Object(obj)
     };
 
-    let client = AgentOvenClient::from_env()?;
     update_with(&client, &args.name, body, args.validate).await
 }
 
@@ -1069,6 +1075,7 @@ async fn bake_with(client: &AgentOvenClient, args: &BakeArgs) -> anyhow::Result<
 async fn recook(args: RecookArgs) -> anyhow::Result<()> {
     println!("\n  🔄 Re-cooking {}...\n", args.name.bold());
 
+    let client = AgentOvenClient::from_env()?;
     let edits = if let Some(ref raw) = args.json {
         serde_json::from_str(raw)?
     } else {
@@ -1080,12 +1087,16 @@ async fn recook(args: RecookArgs) -> anyhow::Result<()> {
             obj.insert("model_name".into(), serde_json::json!(v));
         }
         if let Some(ref v) = args.system_prompt {
-            obj.insert("system_prompt".into(), serde_json::json!(v));
+            // As in `update`: the prompt is the agent's prompt ingredient. A re-cook reads its body
+            // leniently, so a `system_prompt` field would be dropped without a word.
+            obj.insert(
+                "ingredients".into(),
+                client.system_prompt_ingredients(&args.name, v).await?,
+            );
         }
         serde_json::Value::Object(obj)
     };
 
-    let client = AgentOvenClient::from_env()?;
     if args.validate {
         refs::gate(
             client

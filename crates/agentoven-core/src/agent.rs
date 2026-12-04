@@ -158,6 +158,24 @@ impl Agent {
         AgentBuilder::new(name)
     }
 
+    /// The system prompt written into the agent: `system_prompt` when it is set (an agent built here),
+    /// else the inline text of its prompt ingredient, which is where the control plane keeps it (an agent
+    /// read back). `None` for a prompt that names a stored prompt instead of carrying its text.
+    pub fn system_prompt_text(&self) -> Option<&str> {
+        if let Some(sp) = self.system_prompt.as_deref().filter(|s| !s.is_empty()) {
+            return Some(sp);
+        }
+        let cfg = self
+            .ingredients
+            .iter()
+            .find(|i| i.kind == crate::ingredient::IngredientKind::Prompt)?
+            .config
+            .as_ref()?;
+        ["text", "template"]
+            .iter()
+            .find_map(|k| cfg[*k].as_str().filter(|s| !s.is_empty()))
+    }
+
     /// Get the fully qualified name: "name@version".
     pub fn qualified_name(&self) -> String {
         format!("{}@{}", self.name, self.version)
