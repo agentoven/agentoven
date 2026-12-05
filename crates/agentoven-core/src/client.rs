@@ -205,6 +205,13 @@ impl AgentOvenClient {
                 }
             }
         }
+        // An agent has one model ingredient; a second one marked as the fallback is its backup model.
+        if let Some((provider, model)) = take_fallback_model(&mut ingredients) {
+            if agent.backup_provider.is_none() && agent.backup_model.is_none() {
+                obj.insert("backup_provider".into(), provider.into());
+                obj.insert("backup_model".into(), model.into());
+            }
+        }
         if let Some(sp) = agent.system_prompt.as_deref().filter(|s| !s.is_empty()) {
             if !ingredients.iter().any(is_prompt_ingredient) {
                 let base = match (&existing, ingredients.is_empty()) {
@@ -1469,6 +1476,43 @@ fn signing_message(body: &str) -> String {
         .unwrap_or_else(|| body.to_string())
 }
 
+/// The roles that mark a model ingredient as the agent's fallback model.
+const FALLBACK_ROLES: [&str; 2] = ["fallback", "backup"];
+
+/// Take the fallback model out of `ingredients` (in their wire shape) and return it as `(provider, model)`.
+///
+/// The control plane allows one model ingredient per agent ("an agent has one model ingredient; this is the
+/// second") and keeps the failover model in `backup_provider` / `backup_model`. The SDKs have long written a
+/// fallback as a second model ingredient with the role `fallback` (`Ingredient.model("claude-sonnet",
+/// provider="anthropic", role="fallback")`), so a client turns that into the backup fields. Only when there
+/// is more than one model ingredient, and only one that names its provider (in `config.provider`; the model
+/// is `config.model`, else its name). Anything else is left for the control plane to explain.
+pub fn take_fallback_model(ingredients: &mut Vec<serde_json::Value>) -> Option<(String, String)> {
+    let is_model = |i: &serde_json::Value| i["kind"].as_str() == Some("model");
+    if ingredients.iter().filter(|i| is_model(i)).count() < 2 {
+        return None;
+    }
+    let at = ingredients.iter().position(|i| {
+        is_model(i)
+            && i["config"]["role"]
+                .as_str()
+                .is_some_and(|r| FALLBACK_ROLES.contains(&r))
+    })?;
+    let ing = &ingredients[at];
+    let provider = ing["config"]["provider"].as_str().unwrap_or_default();
+    let model = ing["config"]["model"]
+        .as_str()
+        .filter(|m| !m.is_empty())
+        .or_else(|| ing["name"].as_str())
+        .unwrap_or_default();
+    if provider.is_empty() || model.is_empty() {
+        return None;
+    }
+    let out = (provider.to_string(), model.to_string());
+    ingredients.remove(at);
+    Some(out)
+}
+
 /// The name the clients give the inline prompt ingredient that carries an agent's system prompt.
 pub const SYSTEM_PROMPT_INGREDIENT: &str = "system-prompt";
 
@@ -2064,15 +2108,16 @@ mod register_tests {
             .await
             .unwrap();
         let body = body_of(&seen, 1);
+        // One model ingredient (the control plane allows one); the fallback is the backup model.
         assert_eq!(
             body["ingredients"],
             serde_json::json!([
                 {"kind": "model", "name": "claude-haiku-4-5", "required": true,
                  "config": {"model": "claude-haiku-4-5", "provider": "anthropic"}},
-                {"kind": "model", "name": "gpt-4o", "required": true,
-                 "config": {"provider": "openai", "role": "fallback", "model": "gpt-4o"}},
             ])
         );
+        assert_eq!(body["backup_provider"], "openai");
+        assert_eq!(body["backup_model"], "gpt-4o");
         // `enabled` is always sent: the server reads a missing one as off and then never checks the rule.
         assert_eq!(
             body["guardrails"],
@@ -2118,5 +2163,78 @@ mod register_tests {
                 assert!(crate::Guardrail::parse(&format!("{kind}:{stage}")).is_ok());
             }
         }
+    }
+
+    // ── A second model ingredient marked as the fallback is the backup model ─────────────────
+    // The control plane allows one model ingredient ("an agent has one model ingredient; this is the second").
+
+    #[tokio::test]
+    async fn register_sends_a_fallback_model_ingredient_as_the_backup_model() {
+        let stored = serde_json::to_value(agent()).unwrap();
+        let routes = HashMap::from([("POST /api/v1/agents", (201, stored))]);
+        let (base, seen) = fake_control_plane(routes).await;
+
+        let a = Agent::builder("refund-bot")
+            .ingredient(
+                crate::Ingredient::model("gpt-4o")
+                    .provider("openai")
+                    .build(),
+            )
+            .ingredient(
+                crate::Ingredient::model("claude-sonnet")
+                    .provider("anthropic")
+                    .role("fallback")
+                    .build(),
+            )
+            .build();
+        AgentOvenClient::new(&base)
+            .unwrap()
+            .register(&a)
+            .await
+            .unwrap();
+
+        let body = body_of(&seen, 1);
+        assert_eq!(body["backup_provider"], "anthropic");
+        assert_eq!(body["backup_model"], "claude-sonnet");
+        let models: Vec<_> = body["ingredients"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|i| i["kind"] == "model")
+            .map(|i| i["name"].clone())
+            .collect();
+        assert_eq!(models, vec!["gpt-4o"]);
+    }
+
+    #[test]
+    fn a_fallback_is_taken_only_beside_another_model_and_with_its_provider() {
+        let model = |name: &str, cfg: serde_json::Value| serde_json::json!({"kind": "model", "name": name, "config": cfg});
+        // Alone, a fallback-marked model is the agent's model: left alone.
+        let mut one = vec![model(
+            "m",
+            serde_json::json!({"provider": "p", "role": "fallback"}),
+        )];
+        assert_eq!(take_fallback_model(&mut one), None);
+        assert_eq!(one.len(), 1);
+        // No provider: nothing to fail over to; the control plane explains the two models.
+        let mut no_provider = vec![
+            model("a", serde_json::json!({"provider": "p"})),
+            model("b", serde_json::json!({"role": "fallback"})),
+        ];
+        assert_eq!(take_fallback_model(&mut no_provider), None);
+        assert_eq!(no_provider.len(), 2);
+        // `config.model` wins over the name; `backup` is the same role.
+        let mut two = vec![
+            model("a", serde_json::json!({"provider": "p"})),
+            model(
+                "alias",
+                serde_json::json!({"provider": "q", "model": "real", "role": "backup"}),
+            ),
+        ];
+        assert_eq!(
+            take_fallback_model(&mut two),
+            Some(("q".to_string(), "real".to_string()))
+        );
+        assert_eq!(two.len(), 1);
     }
 }

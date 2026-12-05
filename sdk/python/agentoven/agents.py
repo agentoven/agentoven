@@ -11,7 +11,7 @@ would actually be sent.
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Mapping
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 __all__ = ["AgentBuilder", "agent_to_wire", "ingredient_to_wire", "recipe_to_wire"]
 
@@ -64,6 +64,29 @@ def ingredient_to_wire(ing: Any, model_provider: str = "", model_name: str = "")
     return out
 
 
+_FALLBACK_ROLES = ("fallback", "backup")
+
+
+def take_fallback_model(ingredients: List[Dict[str, Any]]) -> Optional[Tuple[str, str]]:
+    """Take the fallback model out of ``ingredients`` (wire shape) and return ``(provider, model)``, as the native
+    client does: the control plane allows one model ingredient and keeps the failover model in ``backup_provider``
+    / ``backup_model``, so a second model ingredient with the role ``fallback`` (or ``backup``) becomes those.
+    Only when there is more than one model ingredient and the fallback names its provider; otherwise ``None`` and
+    the list is left alone."""
+    models = [i for i in ingredients if i.get("kind") == "model"]
+    if len(models) < 2:
+        return None
+    for at, ing in enumerate(ingredients):
+        cfg = ing.get("config") or {}
+        if ing.get("kind") == "model" and cfg.get("role") in _FALLBACK_ROLES:
+            provider, model = cfg.get("provider") or "", cfg.get("model") or ing.get("name") or ""
+            if not provider or not model:
+                return None
+            del ingredients[at]
+            return str(provider), str(model)
+    return None
+
+
 def agent_to_wire(agent: Any) -> Dict[str, Any]:
     """An agent as the JSON the control plane takes.
 
@@ -85,6 +108,9 @@ def agent_to_wire(agent: Any) -> Dict[str, Any]:
         v = getattr(agent, key, "")
         if v:
             body[key] = v
+    backup = take_fallback_model(body["ingredients"])
+    if backup:
+        body["backup_provider"], body["backup_model"] = backup
     prompt = getattr(agent, "system_prompt", None)
     if prompt and not any(i.get("kind") == "prompt" for i in body["ingredients"]):
         body["ingredients"].append({"name": "system-prompt", "kind": "prompt", "config": {"text": prompt}, "required": True})

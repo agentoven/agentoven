@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `agent test NAME -m TEXT` printed no reply: the answer's text is `response` and its thinking `thinking_blocks`.
   - A refused agent write (register, update, bake, recook) says why: the error is an `ApiError` with the server's message instead of "HTTP status client error (400 Bad Request)".
   - `agentoven provider add` no longer panics in a debug build (`-k` was both `--kind` and `--kitchen`; `--kind` has no short form).
+- **The SDKs register agents the control plane accepts.**
+  - Python: an ingredient with `provider=` or `role=` (`Ingredient.model("gpt-4o", provider="my-openai")`, the README's advanced example) was refused with `422 ingredients[0].provider: there is no such field`. The native client now sends `provider`, `role` and `protocol` inside `config`, where the control plane reads them; what `config` says wins.
+  - Python, Rust and the TypeScript native client: an agent has one model ingredient, so a second model ingredient with the role `fallback` (or `backup`) is sent as the backup model (`backup_provider` / `backup_model`) instead of being refused as a second model. `client::take_fallback_model` (Rust) and `agentoven.agents.take_fallback_model` (Python, also used by `validate=True`).
+  - TypeScript native `AgentOvenClient`: `registerAgent` sent only the name, version and description; it now sends `modelProvider`, `modelName`, `backupProvider`, `backupModel`, `systemPrompt`, `maxTurns`, the framework and the `ingredients` (with `provider`, `role` and `config`). `bake(name, environment?)` and `cool(name)` were stubs that returned a message and sent nothing; they now bake and cool the agent. `listAgents` fills the model, backup, system prompt and framework.
 
 ---
 

@@ -679,64 +679,51 @@ impl AgentOvenClient {
 
     /// Serialize an Agent into the control-plane JSON shape.
     fn agent_to_json(&self, agent: &Agent) -> serde_json::Value {
+        // On the wire an ingredient is `id`, `name`, `kind`, `config` and `required`: the control plane refuses
+        // `provider`, `role` and `protocol` at the top level and reads them from `config`. What the ingredient's
+        // own config says wins.
         let mut ingredients = Vec::new();
         for ing in &agent.ingredients {
+            let mut cfg = ing
+                .config
+                .as_deref()
+                .and_then(|c| serde_json::from_str::<serde_json::Value>(c).ok())
+                .and_then(|v| match v {
+                    serde_json::Value::Object(m) => Some(m),
+                    _ => None,
+                })
+                .unwrap_or_default();
+            let mut put = |key: &str, value: Option<&str>| {
+                if let Some(v) = value.filter(|v| !v.is_empty()) {
+                    cfg.entry(key.to_string())
+                        .or_insert_with(|| serde_json::json!(v));
+                }
+            };
+            put("provider", ing.provider.as_deref());
+            put("role", ing.role.as_deref());
+            put("protocol", ing.protocol.as_deref());
+            if ing.kind == IngredientKind::Model {
+                // A model ingredient names its model and provider; the agent's fill in what it leaves out.
+                put("provider", Some(agent.model_provider.as_str()));
+                let model = if ing.name.is_empty() {
+                    agent.model_name.as_str()
+                } else {
+                    ing.name.as_str()
+                };
+                put("model", Some(model));
+            }
             let mut obj = serde_json::json!({
                 "kind": ing.kind.__str__(),
                 "name": ing.name,
                 "required": ing.required,
             });
-            if let Some(ref p) = ing.provider {
-                obj["provider"] = serde_json::json!(p);
-            }
-            if let Some(ref r) = ing.role {
-                obj["role"] = serde_json::json!(r);
-            }
-            if let Some(ref p) = ing.protocol {
-                obj["config"] = serde_json::json!({ "protocol": p });
-            }
-            // Merge JSON config string if provided
-            if let Some(ref cfg_str) = ing.config {
-                if let Ok(serde_json::Value::Object(cfg_map)) =
-                    serde_json::from_str::<serde_json::Value>(cfg_str)
-                {
-                    {
-                        if let serde_json::Value::Object(ref mut map) = obj {
-                            let config_entry =
-                                map.entry("config").or_insert_with(|| serde_json::json!({}));
-                            if let serde_json::Value::Object(ref mut cm) = config_entry {
-                                for (k, v) in cfg_map {
-                                    cm.insert(k, v);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            // Auto-populate model config from top-level fields
-            if ing.kind == IngredientKind::Model {
-                let provider = ing.provider.as_deref().unwrap_or(&agent.model_provider);
-                let model = if ing.name.is_empty() {
-                    &agent.model_name
-                } else {
-                    &ing.name
-                };
-                if let serde_json::Value::Object(ref mut map) = obj {
-                    let config_map = map.entry("config").or_insert_with(|| serde_json::json!({}));
-                    if let serde_json::Value::Object(ref mut cm) = config_map {
-                        if !provider.is_empty() {
-                            cm.entry("provider")
-                                .or_insert_with(|| serde_json::json!(provider));
-                        }
-                        if !model.is_empty() {
-                            cm.entry("model")
-                                .or_insert_with(|| serde_json::json!(model));
-                        }
-                    }
-                }
+            if !cfg.is_empty() {
+                obj["config"] = serde_json::Value::Object(cfg);
             }
             ingredients.push(obj);
         }
+        // An agent has one model ingredient; a second one with the role "fallback" is its backup model.
+        let backup = agentoven_core::client::take_fallback_model(&mut ingredients);
 
         let mut body = serde_json::json!({
             "name": agent.name,
@@ -763,6 +750,10 @@ impl AgentOvenClient {
         }
         if !agent.model_name.is_empty() {
             body["model_name"] = serde_json::json!(agent.model_name);
+        }
+        if let Some((provider, model)) = backup {
+            body["backup_provider"] = serde_json::json!(provider);
+            body["backup_model"] = serde_json::json!(model);
         }
         // Convert system_prompt → prompt ingredient (backend reads ingredients, not top-level field)
         if let Some(ref sp) = agent.system_prompt {
