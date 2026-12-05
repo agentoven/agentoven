@@ -46,10 +46,7 @@ pub mod telemetry;
 pub mod testing;
 
 // Re-exports
-pub use agent::{
-    Agent, AgentBuilder, AgentMode, AgentStatus, BakeAccepted, Guardrail, Tags, GUARDRAIL_KINDS,
-    GUARDRAIL_STAGES,
-};
+pub use agent::{Agent, AgentBuilder, AgentMode, AgentStatus, Guardrail};
 pub use client::controls::{
     budget_record_id, BudgetScope, BUDGET_PERIODS, BUDGET_UNITS, CACHE_MODES, LIMIT_SCOPES,
     USAGE_GROUPS,
@@ -64,6 +61,9 @@ pub use ingredient::{Ingredient, IngredientKind};
 pub use recipe::{Recipe, Step, StepKind};
 pub use refcheck::{Catalog, ConfigurationError, Problem, Validation};
 pub use router::{ModelProvider, RoutingStrategy};
+
+// The bake receipt, the tag map and the guardrail kinds and stages the control plane knows.
+pub use agent::{BakeAccepted, Tags, GUARDRAIL_KINDS, GUARDRAIL_STAGES};
 
 // Re-export a2a-ao types for convenience
 pub use a2a_ao;
