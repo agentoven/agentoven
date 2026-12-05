@@ -438,6 +438,22 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_null_list_is_a_known_empty_one() {
+        // Pro answers `GET /api/v1/environments` with `null` for a kitchen with none (a Go nil slice), and
+        // `agent update --validate` failed there: "/api/v1/environments did not answer with a list".
+        let (client, _) = serve(
+            vec![(
+                "GET /api/v1/environments",
+                reply(200, serde_json::Value::Null),
+            )],
+            &[],
+        )
+        .await;
+        let c = Catalog::load(&client).await.unwrap();
+        assert!(c.environments.is_empty() && !c.unknown.contains("environment"));
+    }
+
+    #[tokio::test]
     async fn a_list_the_caller_may_not_read_is_unknown_never_empty() {
         let (client, _) = serve(
             vec![(

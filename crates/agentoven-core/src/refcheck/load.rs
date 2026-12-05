@@ -24,6 +24,9 @@ async fn list(client: &AgentOvenClient, path: &str) -> anyhow::Result<Option<Vec
                 _ => anyhow::bail!("{path} did not answer with a list (got an object)"),
             }
         }
+        // A Go server encodes an empty list as `null` (the Pro edition's `GET /api/v1/environments`
+        // for a kitchen with none).
+        Ok(Value::Null) => Ok(Some(Vec::new())),
         Ok(_) => anyhow::bail!("{path} did not answer with a list (got something else)"),
         Err(e) => match e.downcast_ref::<ApiError>() {
             Some(api) if api.status == 403 || api.status == 404 => Ok(None),
