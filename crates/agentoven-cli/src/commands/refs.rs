@@ -95,6 +95,36 @@ pub fn refused(err: &anyhow::Error) -> Option<anyhow::Error> {
     ))
 }
 
+/// Whether `err` is the control plane not answering at all (nothing listening, a timeout), as opposed to
+/// answering with a refusal.
+pub fn unreachable(err: &anyhow::Error) -> bool {
+    err.chain().any(|c| {
+        c.downcast_ref::<reqwest::Error>()
+            .is_some_and(|r| r.is_connect() || r.is_timeout())
+    })
+}
+
+/// End a command whose request failed: print what went wrong (every problem, for a refused configuration)
+/// and return the error that gives the command a failure exit status. A command that printed "failed" and
+/// then exited 0 let a script or a CI job carry on as if the control plane had said yes.
+pub fn failed(what: &str, err: anyhow::Error) -> anyhow::Error {
+    if let Some(r) = refused(&err) {
+        return r;
+    }
+    println!(
+        "  {} {what} failed: {}",
+        "✗".red().bold(),
+        err.to_string().dimmed()
+    );
+    if unreachable(&err) {
+        println!(
+            "  {} Is the control plane running? Set AGENTOVEN_URL or --url to where it listens.",
+            "→".dimmed()
+        );
+    }
+    anyhow::anyhow!("{what} failed")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

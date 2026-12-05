@@ -259,10 +259,8 @@ impl AgentOvenClient {
         };
         let url = self.url(&path);
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -270,10 +268,8 @@ impl AgentOvenClient {
     pub async fn list_agents(&self) -> anyhow::Result<Vec<Agent>> {
         let url = self.url("/api/v1/agents");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -304,10 +300,8 @@ impl AgentOvenClient {
     pub async fn rewarm(&self, name: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/agents/{name}/rewarm", name = seg(name)));
         let resp = self
-            .authed_request(self.http.post(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -423,10 +417,8 @@ impl AgentOvenClient {
     /// Delete an agent.
     pub async fn delete_agent(&self, name: &str) -> anyhow::Result<()> {
         let url = self.url(&format!("/api/v1/agents/{name}", name = seg(name)));
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
@@ -450,10 +442,8 @@ impl AgentOvenClient {
     pub async fn cool_agent(&self, name: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/agents/{name}/cool", name = seg(name)));
         let resp = self
-            .authed_request(self.http.post(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -462,10 +452,8 @@ impl AgentOvenClient {
     pub async fn retire_agent(&self, name: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/agents/{name}", name = seg(name)));
         let resp = self
-            .authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -478,14 +466,14 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/agents/{name}/test", name = seg(name)));
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&serde_json::json!({
-                "message": message,
-                "thinking_enabled": thinking,
-            }))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(
+                self.authed_request(self.http.post(url))
+                    .json(&serde_json::json!({
+                        "message": message,
+                        "thinking_enabled": thinking,
+                    })),
+            )
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -506,11 +494,8 @@ impl AgentOvenClient {
             body["variables"] = vars;
         }
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&body)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(&body))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -518,10 +503,8 @@ impl AgentOvenClient {
     pub async fn agent_config(&self, name: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/agents/{name}/config", name = seg(name)));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -534,10 +517,8 @@ impl AgentOvenClient {
             name = seg(name)
         ));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -545,10 +526,8 @@ impl AgentOvenClient {
     pub async fn agent_card(&self, name: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/agents/{name}/card", name = seg(name)));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -561,10 +540,8 @@ impl AgentOvenClient {
     pub async fn agent_versions(&self, name: &str) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url(&format!("/api/v1/agents/{name}/versions", name = seg(name)));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -574,10 +551,8 @@ impl AgentOvenClient {
     pub async fn list_providers(&self) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url("/api/v1/models/providers");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -588,11 +563,8 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/models/providers");
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&provider)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(&provider))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -603,10 +575,8 @@ impl AgentOvenClient {
             name = seg(name)
         ));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -621,11 +591,8 @@ impl AgentOvenClient {
             name = seg(name)
         ));
         let resp = self
-            .authed_request(self.http.put(url))
-            .json(&provider)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.put(url)).json(&provider))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -635,10 +602,8 @@ impl AgentOvenClient {
             "/api/v1/models/providers/{name}",
             name = seg(name)
         ));
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
@@ -649,10 +614,8 @@ impl AgentOvenClient {
             name = seg(name)
         ));
         let resp = self
-            .authed_request(self.http.post(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -663,10 +626,8 @@ impl AgentOvenClient {
             name = seg(name)
         ));
         let resp = self
-            .authed_request(self.http.post(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -676,10 +637,8 @@ impl AgentOvenClient {
     pub async fn list_tools(&self) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url("/api/v1/tools");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -687,11 +646,8 @@ impl AgentOvenClient {
     pub async fn add_tool(&self, tool: serde_json::Value) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/tools");
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&tool)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(&tool))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -702,11 +658,8 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/tools/bulk");
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&payload)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(&payload))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -714,10 +667,8 @@ impl AgentOvenClient {
     pub async fn get_tool(&self, name: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/tools/{name}", name = seg(name)));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -729,21 +680,16 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/tools/{name}", name = seg(name)));
         let resp = self
-            .authed_request(self.http.put(url))
-            .json(&tool)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.put(url)).json(&tool))
+            .await?;
         Ok(resp.json().await?)
     }
 
     /// Delete a tool.
     pub async fn delete_tool(&self, name: &str) -> anyhow::Result<()> {
         let url = self.url(&format!("/api/v1/tools/{name}", name = seg(name)));
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
@@ -753,10 +699,8 @@ impl AgentOvenClient {
     pub async fn list_prompts(&self) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url("/api/v1/prompts");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -764,11 +708,8 @@ impl AgentOvenClient {
     pub async fn add_prompt(&self, prompt: serde_json::Value) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/prompts");
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&prompt)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(&prompt))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -776,10 +717,8 @@ impl AgentOvenClient {
     pub async fn get_prompt(&self, name: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/prompts/{name}", name = seg(name)));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -791,21 +730,16 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/prompts/{name}", name = seg(name)));
         let resp = self
-            .authed_request(self.http.put(url))
-            .json(&prompt)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.put(url)).json(&prompt))
+            .await?;
         Ok(resp.json().await?)
     }
 
     /// Delete a prompt template.
     pub async fn delete_prompt(&self, name: &str) -> anyhow::Result<()> {
         let url = self.url(&format!("/api/v1/prompts/{name}", name = seg(name)));
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
@@ -816,10 +750,8 @@ impl AgentOvenClient {
             name = seg(name)
         ));
         let resp = self
-            .authed_request(self.http.post(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -830,10 +762,8 @@ impl AgentOvenClient {
             name = seg(name)
         ));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -843,10 +773,8 @@ impl AgentOvenClient {
     pub async fn list_kitchens(&self) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url("/api/v1/kitchens");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -854,10 +782,8 @@ impl AgentOvenClient {
     pub async fn get_kitchen(&self, id: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/kitchens/{id}", id = seg(id)));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -868,21 +794,16 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/kitchens");
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&kitchen)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(&kitchen))
+            .await?;
         Ok(resp.json().await?)
     }
 
     /// Delete a kitchen.
     pub async fn delete_kitchen(&self, id: &str) -> anyhow::Result<()> {
         let url = self.url(&format!("/api/v1/kitchens/{id}", id = seg(id)));
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
@@ -891,10 +812,8 @@ impl AgentOvenClient {
     pub async fn server_info(&self) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/info");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -902,10 +821,8 @@ impl AgentOvenClient {
     pub async fn get_settings(&self) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/settings");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -916,11 +833,8 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/settings");
         let resp = self
-            .authed_request(self.http.put(url))
-            .json(&settings)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.put(url)).json(&settings))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -933,10 +847,8 @@ impl AgentOvenClient {
             agent_name = seg(agent_name)
         ));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -947,11 +859,11 @@ impl AgentOvenClient {
             agent_name = seg(agent_name)
         ));
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&serde_json::json!({}))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(
+                self.authed_request(self.http.post(url))
+                    .json(&serde_json::json!({})),
+            )
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -967,10 +879,8 @@ impl AgentOvenClient {
             session_id = seg(session_id)
         ));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -981,10 +891,8 @@ impl AgentOvenClient {
             agent_name = seg(agent_name),
             session_id = seg(session_id)
         ));
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
@@ -1002,14 +910,14 @@ impl AgentOvenClient {
             session_id = seg(session_id)
         ));
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&serde_json::json!({
-                "message": message,
-                "thinking_enabled": thinking,
-            }))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(
+                self.authed_request(self.http.post(url))
+                    .json(&serde_json::json!({
+                        "message": message,
+                        "thinking_enabled": thinking,
+                    })),
+            )
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1019,11 +927,8 @@ impl AgentOvenClient {
     pub async fn rag_query(&self, query: serde_json::Value) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/rag/query");
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&query)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(&query))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1034,11 +939,8 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/rag/ingest");
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&request)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(&request))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1059,10 +961,8 @@ impl AgentOvenClient {
             }
         }
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1082,10 +982,8 @@ impl AgentOvenClient {
             }
         }
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1111,10 +1009,8 @@ impl AgentOvenClient {
             }
         }
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1125,10 +1021,8 @@ impl AgentOvenClient {
             trace_id = seg(trace_id)
         ));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1136,10 +1030,8 @@ impl AgentOvenClient {
     pub async fn list_trace_views(&self) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url("/api/v1/trace-views");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1152,11 +1044,11 @@ impl AgentOvenClient {
     ) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/trace-views");
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(&serde_json::json!({ "name": name, "filter": filter, "shared": shared }))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(
+                self.authed_request(self.http.post(url))
+                    .json(&serde_json::json!({ "name": name, "filter": filter, "shared": shared })),
+            )
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1166,10 +1058,8 @@ impl AgentOvenClient {
             "/api/v1/trace-views/{view_id}",
             view_id = seg(view_id)
         ));
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
@@ -1180,10 +1070,8 @@ impl AgentOvenClient {
             trace_id = seg(trace_id)
         ));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1193,10 +1081,8 @@ impl AgentOvenClient {
     pub async fn model_catalog(&self) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url("/api/v1/models/catalog");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1204,10 +1090,8 @@ impl AgentOvenClient {
     pub async fn catalog_refresh(&self) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/models/catalog/refresh");
         let resp = self
-            .authed_request(self.http.post(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1215,10 +1099,8 @@ impl AgentOvenClient {
     pub async fn model_cost(&self) -> anyhow::Result<serde_json::Value> {
         let url = self.url("/api/v1/models/cost");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1228,10 +1110,8 @@ impl AgentOvenClient {
     pub async fn get_recipe(&self, name: &str) -> anyhow::Result<serde_json::Value> {
         let url = self.url(&format!("/api/v1/recipes/{name}", name = seg(name)));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1239,20 +1119,16 @@ impl AgentOvenClient {
     pub async fn list_recipes(&self) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url("/api/v1/recipes");
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
     /// Delete a recipe.
     pub async fn delete_recipe(&self, name: &str) -> anyhow::Result<()> {
         let url = self.url(&format!("/api/v1/recipes/{name}", name = seg(name)));
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
@@ -1260,10 +1136,8 @@ impl AgentOvenClient {
     pub async fn recipe_runs(&self, name: &str) -> anyhow::Result<Vec<serde_json::Value>> {
         let url = self.url(&format!("/api/v1/recipes/{name}/runs", name = seg(name)));
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1336,10 +1210,8 @@ impl AgentOvenClient {
         url.query_pairs_mut()
             .append_pair("limit", &limit.to_string());
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1349,10 +1221,8 @@ impl AgentOvenClient {
     pub async fn raw_get<T: serde::de::DeserializeOwned>(&self, path: &str) -> anyhow::Result<T> {
         let url = self.url(path);
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1364,11 +1234,8 @@ impl AgentOvenClient {
     ) -> anyhow::Result<T> {
         let url = self.url(path);
         let resp = self
-            .authed_request(self.http.post(url))
-            .json(body)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.post(url)).json(body))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1380,11 +1247,8 @@ impl AgentOvenClient {
     ) -> anyhow::Result<T> {
         let url = self.url(path);
         let resp = self
-            .authed_request(self.http.put(url))
-            .json(body)
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.put(url)).json(body))
+            .await?;
         Ok(resp.json().await?)
     }
 
@@ -1395,20 +1259,16 @@ impl AgentOvenClient {
     pub async fn raw_get_text(&self, path: &str) -> anyhow::Result<String> {
         let url = self.url(path);
         let resp = self
-            .authed_request(self.http.get(url))
-            .send()
-            .await?
-            .error_for_status()?;
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
         Ok(resp.text().await?)
     }
 
     /// Generic DELETE.
     pub async fn raw_delete(&self, path: &str) -> anyhow::Result<()> {
         let url = self.url(path);
-        self.authed_request(self.http.delete(url))
-            .send()
-            .await?
-            .error_for_status()?;
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
         Ok(())
     }
 
