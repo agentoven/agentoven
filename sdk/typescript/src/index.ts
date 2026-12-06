@@ -16,7 +16,7 @@
  *
  * // Core OSS operations (native napi-rs)
  * const client = new AgentOvenClient();
- * const agent = createAgent('research-agent', { framework: 'langchain' });
+ * const agent = { ...createAgent('research-agent', 'Researches', 'langchain'), modelProvider: 'anthropic', modelName: 'claude-haiku-4-5', systemPrompt: 'Cite your sources.' };
  * await client.registerAgent(agent);
  * await client.bake('research-agent');
  *

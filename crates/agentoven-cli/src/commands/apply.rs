@@ -394,7 +394,7 @@ async fn apply_agent(
             for t in tools {
                 let mut ib = Ingredient::tool(&t.name);
                 if let Some(p) = &t.protocol {
-                    ib = ib.provider(p);
+                    ib = ib.config(serde_json::json!({ "protocol": p }));
                 }
                 ingredients.push(ib.build());
             }

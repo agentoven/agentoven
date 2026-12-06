@@ -31,9 +31,9 @@ async fn main() -> anyhow::Result<()> {
     let registered = client.register(&agent).await?;
     println!("Registered: {}", registered.qualified_name());
 
-    // Bake (deploy) it
-    let deployed = client.bake(&registered, "production").await?;
-    println!("Status: {:?}", deployed.status);
+    // Bake (deploy) it: the bake runs in the background, the answer says it started
+    let accepted = client.bake(&registered, "production").await?;
+    println!("Status: {}", accepted.status); // "baking"; read the agent to see it become ready
 
     Ok(())
 }

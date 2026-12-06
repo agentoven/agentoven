@@ -11,7 +11,7 @@ would actually be sent.
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Mapping
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 __all__ = ["AgentBuilder", "agent_to_wire", "ingredient_to_wire", "recipe_to_wire"]
 
@@ -30,24 +30,31 @@ def _config_dict(raw: Any) -> Dict[str, Any]:
 
 
 def ingredient_to_wire(ing: Any, model_provider: str = "", model_name: str = "") -> Dict[str, Any]:
-    """One ingredient as the control plane takes it: a dict is returned as is, a native ``Ingredient`` is
-    converted the way the native client does (``provider`` and ``protocol`` move into ``config``; a model
-    ingredient's provider and model are filled in from its name and the agent's)."""
+    """One ingredient as the control plane takes it: ``id``, ``name``, ``kind``, ``config`` and ``required``.
+    ``provider``, ``role`` and ``protocol`` move into ``config`` (the control plane refuses them at the top
+    level and reads ``config.provider``); what ``config`` already says wins. A model ingredient's provider
+    and model are filled in from its name and the agent's. A dict is taken the same way."""
     if isinstance(ing, Mapping):
-        return dict(ing)
-    kind = str(ing.kind)
-    out: Dict[str, Any] = {"kind": kind, "name": ing.name, "required": bool(ing.required)}
-    cfg: Dict[str, Any] = {}
-    if getattr(ing, "provider", None):
-        out["provider"] = ing.provider
-    if getattr(ing, "role", None):
-        out["role"] = ing.role
-    if getattr(ing, "protocol", None):
-        cfg["protocol"] = ing.protocol
-    cfg.update(_config_dict(getattr(ing, "config", None)))
+        out = dict(ing)
+        cfg = _config_dict(out.pop("config", None))
+        for key in ("provider", "role", "protocol"):
+            value = out.pop(key, None)
+            if value:
+                cfg.setdefault(key, value)
+        kind = str(out.get("kind", ""))
+        name = str(out.get("name", ""))
+    else:
+        kind = str(ing.kind)
+        name = ing.name
+        out = {"kind": kind, "name": name, "required": bool(ing.required)}
+        cfg = _config_dict(getattr(ing, "config", None))
+        for key in ("provider", "role", "protocol"):
+            value = getattr(ing, key, None)
+            if value:
+                cfg.setdefault(key, value)
     if kind == "model":
-        provider = getattr(ing, "provider", None) or model_provider
-        model = ing.name or model_name
+        provider = cfg.get("provider") or model_provider
+        model = name or model_name
         if provider:
             cfg.setdefault("provider", provider)
         if model:
@@ -55,6 +62,29 @@ def ingredient_to_wire(ing: Any, model_provider: str = "", model_name: str = "")
     if cfg:
         out["config"] = cfg
     return out
+
+
+_FALLBACK_ROLES = ("fallback", "backup")
+
+
+def take_fallback_model(ingredients: List[Dict[str, Any]]) -> Optional[Tuple[str, str]]:
+    """Take the fallback model out of ``ingredients`` (wire shape) and return ``(provider, model)``, as the native
+    client does: the control plane allows one model ingredient and keeps the failover model in ``backup_provider``
+    / ``backup_model``, so a second model ingredient with the role ``fallback`` (or ``backup``) becomes those.
+    Only when there is more than one model ingredient and the fallback names its provider; otherwise ``None`` and
+    the list is left alone."""
+    models = [i for i in ingredients if i.get("kind") == "model"]
+    if len(models) < 2:
+        return None
+    for at, ing in enumerate(ingredients):
+        cfg = ing.get("config") or {}
+        if ing.get("kind") == "model" and cfg.get("role") in _FALLBACK_ROLES:
+            provider, model = cfg.get("provider") or "", cfg.get("model") or ing.get("name") or ""
+            if not provider or not model:
+                return None
+            del ingredients[at]
+            return str(provider), str(model)
+    return None
 
 
 def agent_to_wire(agent: Any) -> Dict[str, Any]:
@@ -78,6 +108,9 @@ def agent_to_wire(agent: Any) -> Dict[str, Any]:
         v = getattr(agent, key, "")
         if v:
             body[key] = v
+    backup = take_fallback_model(body["ingredients"])
+    if backup:
+        body["backup_provider"], body["backup_model"] = backup
     prompt = getattr(agent, "system_prompt", None)
     if prompt and not any(i.get("kind") == "prompt" for i in body["ingredients"]):
         body["ingredients"].append({"name": "system-prompt", "kind": "prompt", "config": {"text": prompt}, "required": True})

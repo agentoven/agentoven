@@ -310,6 +310,31 @@ only saves the round trip. A list you may not read (403) or that your edition do
 outside Pro) is left unchecked, never treated as empty; roles have no list, so `approver_roles` is left to the server.
 The native `registerAgent` and `bake` are not pre-checked: use `createAgent`/`bakeAgent` here for that.
 
+## The native client
+
+`AgentOvenClient` (napi-rs) registers, lists, bakes and cools agents. Set the fields on the object `createAgent` returns:
+
+```ts
+import { AgentOvenClient, createAgent, IngredientKind } from '@agentoven/sdk';
+
+const client = new AgentOvenClient('http://localhost:8080', process.env.AGENTOVEN_API_KEY, 'default');
+await client.registerAgent({
+  ...createAgent('summarizer', 'Summarizes documents with citations'),
+  modelProvider: 'my-openai',
+  modelName: 'gpt-4o',
+  systemPrompt: 'You are a document summarizer.',  // kept as the agent's prompt ingredient
+  ingredients: [
+    { name: 'claude-sonnet', kind: IngredientKind.Model, required: true, provider: 'anthropic', role: 'fallback' },
+  ],
+});
+await client.bake('summarizer');   // accepted; the agent is `baking`, then `ready` (or `burnt`): read it with listAgents()
+await client.cool('summarizer');
+```
+
+An agent has one model ingredient: a second one with the role `fallback` is sent as the backup model
+(`backup_provider` / `backup_model`, which `backupProvider` / `backupModel` also set). An ingredient's `provider` and
+`role` are sent inside its `config`, where the control plane reads them.
+
 ## Timeouts, error bodies and the route contract
 
 A request gives up after 120 seconds (an invocation waits for a model): `new ProClient({ timeoutMs: 30_000 })`. A

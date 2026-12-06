@@ -15,13 +15,19 @@ use super::catalog::{AgentRef, Provider, Skill, Tool};
 async fn list(client: &AgentOvenClient, path: &str) -> anyhow::Result<Option<Vec<Value>>> {
     match client.call_json(Method::GET, path, None, None).await {
         Ok(Value::Array(items)) => Ok(Some(items)),
-        Ok(other) => anyhow::bail!(
-            "{path} did not answer with a list (got {})",
-            match other {
-                Value::Object(_) => "an object",
-                _ => "something else",
+        // Some lists come wrapped in an object named after the route: `GET /api/v1/skills` answers
+        // `{"skills": [...]}`, and `{"skills": null}` for a kitchen with none.
+        Ok(Value::Object(mut wrapped)) => {
+            match wrapped.remove(path.rsplit('/').next().unwrap_or_default()) {
+                Some(Value::Array(items)) => Ok(Some(items)),
+                Some(Value::Null) => Ok(Some(Vec::new())),
+                _ => anyhow::bail!("{path} did not answer with a list (got an object)"),
             }
-        ),
+        }
+        // A Go server encodes an empty list as `null` (the Pro edition's `GET /api/v1/environments`
+        // for a kitchen with none).
+        Ok(Value::Null) => Ok(Some(Vec::new())),
+        Ok(_) => anyhow::bail!("{path} did not answer with a list (got something else)"),
         Err(e) => match e.downcast_ref::<ApiError>() {
             Some(api) if api.status == 403 || api.status == 404 => Ok(None),
             _ => Err(e.context(format!("could not read {path} to check the configuration"))),

@@ -181,9 +181,9 @@ agent = Agent("summarizer",
     description="Summarizes documents with citations",
     ingredients=[
         Ingredient.model("gpt-4o", provider="my-openai"),
-        Ingredient.model("claude-sonnet", provider="anthropic", role="fallback"),
-        Ingredient.tool("document-reader", protocol="mcp"),
-        Ingredient.prompt("system", text="You are a document summarizer."),
+        Ingredient.model("claude-sonnet", provider="anthropic", role="fallback"),  # sent as the backup model
+        Ingredient.tool("document-reader", protocol="mcp"),  # a tool registered in the kitchen
+        Ingredient.prompt("system", text="You are a document summarizer."),  # or system_prompt=
     ],
 )
 

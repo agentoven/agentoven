@@ -33,21 +33,150 @@ impl std::fmt::Display for AgentMode {
     }
 }
 
+/// The guardrail kinds the control plane runs.
+pub const GUARDRAIL_KINDS: [&str; 8] = [
+    "content_filter",
+    "pii_detection",
+    "topic_restriction",
+    "max_length",
+    "regex_filter",
+    "prompt_injection",
+    "llamaguard",
+    "custom",
+];
+
+/// The stages a guardrail can apply at: `input` (before the model), `output` (after it), `both`,
+/// `retrieval` (on retrieved documents) and `all`.
+pub const GUARDRAIL_STAGES: [&str; 5] = ["input", "output", "both", "retrieval", "all"];
+
 /// A guardrail applied to an agent's input or output.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Guardrail {
-    /// Guardrail kind (e.g., "content-filter", "pii-detector", "token-budget").
+    /// Guardrail kind, one of [`GUARDRAIL_KINDS`] (e.g. `content_filter`, `pii_detection`).
     pub kind: String,
-    /// When to apply: "pre" (before LLM) or "post" (after LLM).
+    /// When to apply, one of [`GUARDRAIL_STAGES`]: `input` (before the model), `output` (after it), ...
     #[serde(default = "default_guardrail_stage")]
     pub stage: String,
     /// Kind-specific configuration.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub config: Option<serde_json::Value>,
+    /// Whether the rule runs. The control plane skips (and does not check) a disabled rule, and reads a
+    /// missing field as disabled, so this is always sent; a rule built here is enabled.
+    #[serde(default = "default_true")]
+    pub enabled: bool,
 }
 
 fn default_guardrail_stage() -> String {
-    "pre".into()
+    "input".into()
+}
+
+fn default_true() -> bool {
+    true
+}
+
+impl Guardrail {
+    /// An enabled guardrail of `kind` at `stage`, checked against the kinds and stages the control plane
+    /// knows (it would refuse anything else).
+    pub fn new(kind: &str, stage: &str) -> anyhow::Result<Self> {
+        let kind = kind.trim();
+        let stage = stage.trim();
+        if !GUARDRAIL_KINDS.contains(&kind) {
+            anyhow::bail!(
+                "unknown guardrail kind '{kind}' (one of: {})",
+                GUARDRAIL_KINDS.join(", ")
+            );
+        }
+        if !GUARDRAIL_STAGES.contains(&stage) {
+            anyhow::bail!(
+                "unknown guardrail stage '{stage}' (one of: {})",
+                GUARDRAIL_STAGES.join(", ")
+            );
+        }
+        Ok(Self {
+            kind: kind.into(),
+            stage: stage.into(),
+            config: None,
+            enabled: true,
+        })
+    }
+
+    /// Parse `kind[:stage[:config]]` (the CLI's `--guardrail`). The stage defaults to `input`; the config is
+    /// a JSON object with the kind's settings, e.g. `max_length:output:{"max_characters":2000}` (some kinds
+    /// need one: the control plane says which settings are missing).
+    pub fn parse(spec: &str) -> anyhow::Result<Self> {
+        let mut parts = spec.splitn(3, ':');
+        let kind = parts.next().unwrap_or_default();
+        let stage = parts
+            .next()
+            .filter(|s| !s.trim().is_empty())
+            .map(String::from)
+            .unwrap_or_else(default_guardrail_stage);
+        let mut g = Self::new(kind, &stage)?;
+        if let Some(raw) = parts.next() {
+            let config: serde_json::Value = serde_json::from_str(raw)
+                .map_err(|e| anyhow::anyhow!("guardrail config is not JSON ({e}): {raw}"))?;
+            if !config.is_object() {
+                anyhow::bail!("guardrail config must be a JSON object: {raw}");
+            }
+            g.config = Some(config);
+        }
+        Ok(g)
+    }
+}
+
+/// Tags as the control plane keeps them: `key -> value`. A list of plain tags (an older manifest or a
+/// client that sent a list) is read as keys with empty values.
+pub type Tags = std::collections::BTreeMap<String, String>;
+
+fn tags_from_map_or_list<'de, D>(d: D) -> Result<Tags, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Either {
+        Map(std::collections::BTreeMap<String, serde_json::Value>),
+        List(Vec<String>),
+    }
+    Ok(match Option::<Either>::deserialize(d)? {
+        None => Tags::new(),
+        Some(Either::List(l)) => l.into_iter().map(|t| (t, String::new())).collect(),
+        Some(Either::Map(m)) => m
+            .into_iter()
+            .map(|(k, v)| {
+                let v = match v {
+                    serde_json::Value::String(s) => s,
+                    serde_json::Value::Null => String::new(),
+                    other => other.to_string(),
+                };
+                (k, v)
+            })
+            .collect(),
+    })
+}
+
+/// Split a CLI tag `key=value` into its key and value; a bare `key` has an empty value.
+pub fn split_tag(tag: &str) -> (String, String) {
+    match tag.split_once('=') {
+        Some((k, v)) => (k.trim().to_string(), v.trim().to_string()),
+        None => (tag.trim().to_string(), String::new()),
+    }
+}
+
+/// What the control plane answers when it accepts a bake (`202`): the bake goes on in the background, so
+/// this is not the agent. Read the agent (or its `status`) to see how it ended.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BakeAccepted {
+    pub name: String,
+    #[serde(default)]
+    pub version: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub environment: Option<String>,
+    /// `baking` while the bake runs.
+    #[serde(default)]
+    pub status: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_card: Option<String>,
 }
 
 /// An Agent registered in AgentOven — a versioned, deployable AI unit.
@@ -121,9 +250,10 @@ pub struct Agent {
     #[serde(default)]
     pub ingredients: Vec<Ingredient>,
 
-    /// Tags for categorization and search.
-    #[serde(default)]
-    pub tags: Vec<String>,
+    /// Tags for categorization and search (`key -> value`). The control plane also writes its own: a
+    /// burnt agent carries `error`.
+    #[serde(default, deserialize_with = "tags_from_map_or_list")]
+    pub tags: Tags,
 
     /// Current deployment status.
     pub status: AgentStatus,
@@ -202,7 +332,7 @@ pub struct AgentBuilder {
     guardrails: Vec<Guardrail>,
     a2a_endpoint: Option<String>,
     ingredients: Vec<Ingredient>,
-    tags: Vec<String>,
+    tags: Tags,
     kitchen_id: Option<String>,
     metadata: Option<serde_json::Value>,
 }
@@ -227,7 +357,7 @@ impl AgentBuilder {
             guardrails: Vec::new(),
             a2a_endpoint: None,
             ingredients: Vec::new(),
-            tags: Vec::new(),
+            tags: Tags::new(),
             kitchen_id: None,
             metadata: None,
         }
@@ -253,8 +383,18 @@ impl AgentBuilder {
         self
     }
 
-    pub fn tag(mut self, tag: impl Into<String>) -> Self {
-        self.tags.push(tag.into());
+    /// Add a tag: `key=value`, or a bare `key` (an empty value).
+    pub fn tag(mut self, tag: impl AsRef<str>) -> Self {
+        let (k, v) = split_tag(tag.as_ref());
+        if !k.is_empty() {
+            self.tags.insert(k, v);
+        }
+        self
+    }
+
+    /// Add a tag with its value.
+    pub fn tag_value(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
+        self.tags.insert(key.into(), value.into());
         self
     }
 
@@ -442,7 +582,7 @@ mod tests {
             .framework(AgentFramework::Langchain)
             .ingredient(Ingredient::model("gpt-4o").provider("azure-openai").build())
             .tag("nlp")
-            .tag("summarization")
+            .tag("team=search")
             .build();
 
         assert_eq!(agent.name, "summarizer");
@@ -450,7 +590,13 @@ mod tests {
         assert_eq!(agent.qualified_name(), "summarizer@1.0.0");
         assert_eq!(agent.status, AgentStatus::Draft);
         assert_eq!(agent.ingredients.len(), 1);
-        assert_eq!(agent.tags, vec!["nlp", "summarization"]);
+        assert_eq!(
+            agent.tags,
+            Tags::from([
+                ("nlp".into(), String::new()),
+                ("team".into(), "search".into())
+            ])
+        );
     }
 
     #[test]
