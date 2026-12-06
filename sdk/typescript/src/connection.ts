@@ -800,54 +800,58 @@ export class RunStream implements AsyncIterable<StreamEvent> {
     let tokens: string[] = [];
     let endedAt: number | undefined;
     const held = new Set<string>();
-    for (;;) {
-      if (endedAt !== undefined && Date.now() - endedAt >= CLOSE_GRACE_MS) break;
-      if (!(await settlesWithin(next, Math.min(conn.pollIntervalMs, CLOSE_GRACE_MS)))) {
-        if (endedAt === undefined) yield* this.heldWhileOpen(sessionId, held);
-        continue;
+    try {
+      for (;;) {
+        if (endedAt !== undefined && Date.now() - endedAt >= CLOSE_GRACE_MS) break;
+        if (!(await settlesWithin(next, Math.min(conn.pollIntervalMs, CLOSE_GRACE_MS)))) {
+          if (endedAt === undefined) yield* this.heldWhileOpen(sessionId, held);
+          continue;
+        }
+        const step = await next;
+        if (step.done) break;
+        next = frames.next();
+        if (endedAt !== undefined) continue;
+        let data: Json;
+        try {
+          data = JSON.parse(step.value.data);
+        } catch {
+          continue;
+        }
+        if (!data || typeof data !== 'object') continue;
+        let type = String(data.type || step.value.event || '');
+        let toolCall: Json | undefined = data.tool_call;
+        let toolResult: Json | undefined = data.tool_result;
+        if (type === 'tool_call') toolCall = { name: data.name, arguments: data.args };
+        else if (type === 'tool_result') toolResult = { name: data.name, content: data.result };
+        type = HOSTED_FRAMES[type] ?? type;
+        if (data.trace) {
+          this.run.id = String(data.trace.trace_id || this.run.id);
+          this.run.sessionId = String(data.trace.session_id || this.run.sessionId);
+        }
+        if (PAUSE_EVENTS.includes(type)) {
+          pause = data;
+          continue;
+        }
+        let content = String(data.content || data.err || data.error || '');
+        if (type === 'turn_start') tokens = [];
+        else if (type === 'token') tokens.push(content);
+        else if (type === 'done') {
+          content = content || tokens.join(''); // a hosted agent's done frame carries no answer
+          this.run.status = 'completed';
+          this.run.output = content;
+          this.run.usage = data.trace?.usage ?? data.usage ?? {};
+          endedAt = Date.now();
+        } else if (type === 'error') {
+          this.run.status = 'failed';
+          this.run.error = content;
+          endedAt = Date.now();
+        }
+        yield event(type, { content, toolCall, toolResult, raw: data });
       }
-      const step = await next;
-      if (step.done) break;
-      next = frames.next();
-      if (endedAt !== undefined) continue;
-      let data: Json;
-      try {
-        data = JSON.parse(step.value.data);
-      } catch {
-        continue;
-      }
-      if (!data || typeof data !== 'object') continue;
-      let type = String(data.type || step.value.event || '');
-      let toolCall: Json | undefined = data.tool_call;
-      let toolResult: Json | undefined = data.tool_result;
-      if (type === 'tool_call') toolCall = { name: data.name, arguments: data.args };
-      else if (type === 'tool_result') toolResult = { name: data.name, content: data.result };
-      type = HOSTED_FRAMES[type] ?? type;
-      if (data.trace) {
-        this.run.id = String(data.trace.trace_id || this.run.id);
-        this.run.sessionId = String(data.trace.session_id || this.run.sessionId);
-      }
-      if (PAUSE_EVENTS.includes(type)) {
-        pause = data;
-        continue;
-      }
-      let content = String(data.content || data.err || data.error || '');
-      if (type === 'turn_start') tokens = [];
-      else if (type === 'token') tokens.push(content);
-      else if (type === 'done') {
-        content = content || tokens.join(''); // a hosted agent's done frame carries no answer
-        this.run.status = 'completed';
-        this.run.output = content;
-        this.run.usage = data.trace?.usage ?? data.usage ?? {};
-        endedAt = Date.now();
-      } else if (type === 'error') {
-        this.run.status = 'failed';
-        this.run.error = content;
-        endedAt = Date.now();
-      }
-      yield event(type, { content, toolCall, toolResult, raw: data });
+    } finally {
+      // A read left behind (the loop ended, or the caller left it early) ends when the request is aborted.
+      void next.catch(() => {});
     }
-    void next.catch(() => {}); // a read left behind ends when the request is aborted
     if (pause) yield* this.paused(pause);
     else if (this.run.status !== 'completed' && this.run.status !== 'failed') {
       throw new StreamInterrupted('the stream ended before the run said how it ended', this.run);
