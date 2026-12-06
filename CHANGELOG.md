@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.10.0] — 2026-12-06
+
+Connection-style SDKs and pending approvals (ADR-0045), sessions scoped to their kitchen and agent (security), tool calls of hosted agents through the control plane (ADR-0044), restart-safe recipe runs (ADR-0043), and the CLI and SDKs sending agents and providers in the shape the control plane takes.
+
 - **Security: a session id is no longer enough to read a conversation.** `/invoke`, `/invoke/stream` and `POST /tasks` loaded any `session_id` by id alone, so a caller who knew the id of another kitchen's or another agent's session got that conversation into the model's context and appended to it. Such a session now answers 404 (and the executor ignores it on every path); a session that has ended or used its `max_turns` answers 409, as the session message route already did.
 - **Connection-style SDKs and CLI (ADR-0045).** `connect(url)` then `agent(name).run|stream|session()` in Python, TypeScript and Rust: a run returns when it finishes or pauses for a person, pauses are listed and decided from the run, with `on_approval` and `on_sign` handlers; streaming, resume and held tool calls are handled inside. CLI: `connect`, `agent run`, `run status|wait|approvals`, `session open|approvals`, `approvals list|show|approve|reject|watch`. **Changed:** `session send` runs the agent with its tools (through `/invoke`), and `approvals list` lists what is waiting; Pro's announced view is `approvals list --announced`.
 - **`GET /api/v1/approvals/pending` and `GET /api/v1/runs/{runId}`.** One list of tool approvals, budget and stall pauses and recipe gates, filtered by run, session, agent or gate; and where one run stands, with its answer through the output guardrails. Decisions go to the existing routes.
