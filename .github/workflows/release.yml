@@ -173,7 +173,8 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: '0'
         run: |
-          go build -trimpath -ldflags="-s -w" \
+          go build -trimpath \
+            -ldflags="-s -w -X github.com/agentoven/agentoven/control-plane/internal/config.BuildVersion=${GITHUB_REF_NAME#v}" \
             -o ../dist/agentoven-server-${{ matrix.goos }}-${{ matrix.goarch }} \
             ./cmd/server
 

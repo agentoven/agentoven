@@ -23,7 +23,7 @@ COPY . .
 COPY --from=dashboard-builder /build/dashboard/dist ./dashboard/dist
 
 RUN CGO_ENABLED=0 GOOS=linux go build \
-    -ldflags="-s -w -X main.version=$(cat VERSION 2>/dev/null || echo 0.3.0)" \
+    -ldflags="-s -w -X github.com/agentoven/agentoven/control-plane/internal/config.BuildVersion=$(cat VERSION 2>/dev/null || echo dev)" \
     -o /agentoven-server \
     ./cmd/server
 

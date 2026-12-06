@@ -500,12 +500,12 @@ pub async fn decide(
     let run = match outcome {
         Ok(run) => run,
         Err(e) => {
+            // The SDK's error names its own setting (on_sign); here the way to sign is a flag.
             if e.downcast_ref::<SignatureRequired>().is_some() && !(signing.sign || signing.browser)
             {
-                eprintln!(
-                    "  {} This server needs a signature: add --sign (or --browser).",
-                    "✗".red().bold()
-                );
+                return Err(anyhow::anyhow!(
+                    "the decision was not applied: this server needs a signature. Add --sign (or --browser)"
+                ));
             }
             return Err(e);
         }

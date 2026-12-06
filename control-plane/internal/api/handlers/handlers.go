@@ -27,6 +27,7 @@ import (
 
 	"github.com/agentoven/agentoven/control-plane/internal/api/middleware"
 	"github.com/agentoven/agentoven/control-plane/internal/catalog"
+	"github.com/agentoven/agentoven/control-plane/internal/config"
 	"github.com/agentoven/agentoven/control-plane/internal/ctxwindow"
 	"github.com/agentoven/agentoven/control-plane/internal/executor"
 	grails "github.com/agentoven/agentoven/control-plane/internal/guardrails"
@@ -224,12 +225,17 @@ func New(s store.Store, mr *router.ModelRouter, gw *mcpgw.Gateway, wf *workflow.
 	// Journaling is on by default — it is pure additive, append-only local
 	// files (see executor.FileJournal), not the store this repo's "OSS is
 	// in-memory only" rule is about — and it is what makes an interrupted
-	// agentic loop resumable instead of lost. AGENTOVEN_JOURNAL_DIR overrides
-	// the default ~/.agentoven/journal path; set AGENTOVEN_JOURNAL_DISABLE=true
-	// to turn it off entirely.
+	// agentic loop resumable instead of lost. The journal is kept in
+	// AGENTOVEN_JOURNAL_DIR, else <data folder>/journal (AGENTOVEN_DATA_DIR,
+	// else ~/.agentoven); set AGENTOVEN_JOURNAL_DISABLE=true to turn it off
+	// entirely.
 	//
 	if os.Getenv("AGENTOVEN_JOURNAL_DISABLE") != "true" {
-		if j, err := executor.NewFileJournal(os.Getenv("AGENTOVEN_JOURNAL_DIR")); err != nil {
+		if legacy := config.LegacyJournalDir(); legacy != "" {
+			log.Warn().Str("old", legacy).Str("now", config.JournalDir()).
+				Msg("Run journals are now kept in the data folder; runs journaled in the old folder (paused ones included) are not read. Set AGENTOVEN_JOURNAL_DIR to the old folder to keep using it")
+		}
+		if j, err := executor.NewFileJournal(config.JournalDir()); err != nil {
 			log.Warn().Err(err).Msg("Failed to initialize execution journal, runs will not be resumable")
 		} else {
 			exec.SetJournal(j)

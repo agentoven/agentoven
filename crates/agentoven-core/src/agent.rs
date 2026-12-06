@@ -242,6 +242,10 @@ pub struct Agent {
     #[serde(default)]
     pub guardrails: Vec<Guardrail>,
 
+    /// Tools whose calls pause the run until a person approves or rejects them (by tool name).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub approval_tools: Vec<String>,
+
     /// A2A endpoint for external agents.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub a2a_endpoint: Option<String>,
@@ -330,6 +334,7 @@ pub struct AgentBuilder {
     max_turns: Option<u32>,
     skills: Vec<String>,
     guardrails: Vec<Guardrail>,
+    approval_tools: Vec<String>,
     a2a_endpoint: Option<String>,
     ingredients: Vec<Ingredient>,
     tags: Tags,
@@ -355,6 +360,7 @@ impl AgentBuilder {
             max_turns: None,
             skills: Vec::new(),
             guardrails: Vec::new(),
+            approval_tools: Vec::new(),
             a2a_endpoint: None,
             ingredients: Vec::new(),
             tags: Tags::new(),
@@ -468,6 +474,12 @@ impl AgentBuilder {
         self
     }
 
+    /// Make calls to this tool wait for a person's approval before they run (repeatable).
+    pub fn approval_tool(mut self, tool: impl Into<String>) -> Self {
+        self.approval_tools.push(tool.into());
+        self
+    }
+
     pub fn a2a_endpoint(mut self, endpoint: impl Into<String>) -> Self {
         self.a2a_endpoint = Some(endpoint.into());
         self
@@ -497,6 +509,7 @@ impl AgentBuilder {
             max_turns: self.max_turns,
             skills: self.skills,
             guardrails: self.guardrails,
+            approval_tools: self.approval_tools,
             a2a_endpoint: self.a2a_endpoint,
             ingredients: self.ingredients,
             tags: self.tags,
@@ -573,6 +586,26 @@ impl std::fmt::Display for AgentStatus {
 mod tests {
     use super::*;
     use crate::ingredient::Ingredient;
+
+    #[test]
+    fn approval_tools_are_sent_when_set_and_read_back() {
+        let agent = Agent::builder("refunder")
+            .approval_tool("issue_refund")
+            .approval_tool("close_account")
+            .build();
+        let wire = serde_json::to_value(&agent).unwrap();
+        assert_eq!(
+            wire["approval_tools"],
+            serde_json::json!(["issue_refund", "close_account"])
+        );
+        // None set: the field is left out, so an update built from an agent never clears the list.
+        let plain = serde_json::to_value(Agent::builder("plain").build()).unwrap();
+        assert!(plain.get("approval_tools").is_none());
+        let mut back = wire.clone();
+        back["status"] = "ready".into();
+        let read: Agent = serde_json::from_value(back).unwrap();
+        assert_eq!(read.approval_tools, vec!["issue_refund", "close_account"]);
+    }
 
     #[test]
     fn test_agent_builder() {

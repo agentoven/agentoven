@@ -75,6 +75,9 @@ pub struct AgentManifest {
     pub a2a_endpoint: Option<String>,
     #[serde(default)]
     pub skills: Option<Vec<String>>,
+    /// Tools whose calls wait for a person's approval.
+    #[serde(default)]
+    pub approval_tools: Option<Vec<String>>,
     #[serde(default)]
     pub tags: Option<Vec<String>>,
     #[serde(default)]
@@ -363,6 +366,9 @@ async fn apply_agent(
     }
     if let Some(ep) = &manifest.a2a_endpoint {
         builder = builder.a2a_endpoint(ep);
+    }
+    for t in manifest.approval_tools.iter().flatten() {
+        builder = builder.approval_tool(t);
     }
     if let Some(skills) = &manifest.skills {
         for s in skills {

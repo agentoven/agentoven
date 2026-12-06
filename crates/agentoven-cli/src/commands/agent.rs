@@ -136,6 +136,10 @@ pub struct RegisterArgs {
     #[arg(long)]
     pub skill: Vec<String>,
 
+    /// A tool whose calls wait for a person's approval before they run (repeatable).
+    #[arg(long = "approval-tool", value_name = "TOOL")]
+    pub approval_tool: Vec<String>,
+
     /// Tag as `key=value`, or a bare `key` (repeatable).
     #[arg(long)]
     pub tag: Vec<String>,
@@ -222,6 +226,18 @@ pub struct UpdateArgs {
     #[arg(long)]
     pub summary_model: Option<String>,
 
+    /// The tools whose calls wait for a person's approval (repeatable); replaces the agent's list.
+    #[arg(
+        long = "approval-tool",
+        value_name = "TOOL",
+        conflicts_with = "no_approval_tools"
+    )]
+    pub approval_tool: Vec<String>,
+
+    /// No tool waits for approval any more (clears the list).
+    #[arg(long)]
+    pub no_approval_tools: bool,
+
     /// Raw JSON update body (overrides other flags).
     #[arg(long)]
     pub json: Option<String>,
@@ -258,15 +274,14 @@ pub struct BakeArgs {
     #[arg(long, short, default_value = "production")]
     pub environment: String,
 
-    /// Bake this stored version of the agent (defaults to the agent as it is now). The agent's version
-    /// itself moves only on a bake whose configuration differs from the last bake's: the first bake keeps
-    /// the registered version (0.1.0), edits do not bump it.
+    /// Name the version this bake makes (MAJOR.MINOR.PATCH, greater than the agent's latest). Left out,
+    /// the control plane names it: the first bake keeps the registered version (0.1.0), and a bake whose
+    /// configuration differs from the last bake's moves it on. Edits alone do not bump it.
     #[arg(long, short)]
     pub version: Option<String>,
 
-    /// Check the agent against the kitchen before baking (the control plane checks it anyway). It judges the
-    /// agent as it is now, so it cannot be combined with --version.
-    #[arg(long, conflicts_with = "version")]
+    /// Check the agent against the kitchen before baking (the control plane checks it anyway).
+    #[arg(long)]
     pub validate: bool,
 }
 
@@ -526,6 +541,15 @@ async fn register(args: RegisterArgs) -> anyhow::Result<()> {
         if let Some(ep) = agent_table.get("a2a_endpoint").and_then(|v| v.as_str()) {
             builder = builder.a2a_endpoint(ep);
         }
+        for t in agent_table
+            .get("approval_tools")
+            .and_then(|v| v.as_array())
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v.as_str())
+        {
+            builder = builder.approval_tool(t);
+        }
 
         let agent = ingredients
             .into_iter()
@@ -587,6 +611,9 @@ async fn register(args: RegisterArgs) -> anyhow::Result<()> {
 
         for s in &args.skill {
             builder = builder.skill(s.as_str());
+        }
+        for t in &args.approval_tool {
+            builder = builder.approval_tool(t.as_str());
         }
         for t in &args.tag {
             builder = builder.tag(t.as_str());
@@ -659,6 +686,14 @@ async fn register_from_file(path: &str, validate: bool) -> anyhow::Result<()> {
     }
     if let Some(ep) = parsed["a2a_endpoint"].as_str() {
         builder = builder.a2a_endpoint(ep);
+    }
+    for t in parsed["approval_tools"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v.as_str())
+    {
+        builder = builder.approval_tool(t);
     }
 
     // Parse ingredients if present
@@ -865,6 +900,13 @@ async fn get(args: GetArgs) -> anyhow::Result<()> {
             if !agent.skills.is_empty() {
                 println!("  {:<16} {}", "Skills:".bold(), agent.skills.join(", "));
             }
+            if !agent.approval_tools.is_empty() {
+                println!(
+                    "  {:<16} {}",
+                    "Needs approval:".bold(),
+                    agent.approval_tools.join(", ")
+                );
+            }
             if !agent.tags.is_empty() {
                 let tags: Vec<String> = agent
                     .tags
@@ -955,6 +997,13 @@ async fn update(args: UpdateArgs) -> anyhow::Result<()> {
         if let Some(ref v) = args.summary_model {
             obj.insert("summary_model".into(), serde_json::json!(v));
         }
+        // A list replaces the agent's; an empty one clears it.
+        if args.no_approval_tools || !args.approval_tool.is_empty() {
+            obj.insert(
+                "approval_tools".into(),
+                serde_json::json!(args.approval_tool),
+            );
+        }
         serde_json::Value::Object(obj)
     };
 
@@ -1023,13 +1072,11 @@ async fn bake_with(client: &AgentOvenClient, args: &BakeArgs) -> anyhow::Result<
     if args.validate {
         refs::gate(client.validate_stored_agent(&args.name, None).await?)?;
     }
-    let version = args.version.as_deref();
-    let agent = match client.get_agent(&args.name, version).await {
-        Ok(a) => a,
-        Err(e) => return Err(refs::failed(&format!("Reading agent '{}'", args.name), e)),
-    };
-
-    match client.bake(&agent, &args.environment).await {
+    // The agent is baked as it is now (its draft applied); a --version names the version the bake makes.
+    match client
+        .bake_as(&args.name, args.version.as_deref(), &args.environment)
+        .await
+    {
         Ok(accepted) => {
             println!("  {} Agent is now baking!", "✓".green().bold());
             println!("  {} Status: {}", "→".dimmed(), accepted.status);
@@ -1665,19 +1712,16 @@ mod tests {
     }
 
     #[test]
-    fn validating_a_bake_of_an_older_version_is_refused_as_ambiguous() {
-        let err = Cli::try_parse_from([
-            "agentoven",
-            "agent",
-            "bake",
-            "bot",
-            "--validate",
-            "--version",
-            "0.1.0",
-        ])
-        .err()
-        .expect("a conflict");
-        assert!(err.to_string().contains("cannot be used with"), "{err}");
+    fn a_named_version_can_be_validated_since_it_names_the_bake_of_the_agent_as_it_is() {
+        // --version names the version the bake makes; it does not pick an older one, so --validate (which
+        // judges the agent as it is now, the thing baked) goes with it.
+        match parse(&["bake", "bot", "--validate", "--version", "1.1.0"]) {
+            AgentCommands::Bake(a) => {
+                assert!(a.validate);
+                assert_eq!(a.version.as_deref(), Some("1.1.0"));
+            }
+            _ => panic!("not bake"),
+        }
     }
 
     #[tokio::test]

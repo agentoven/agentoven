@@ -43,6 +43,8 @@ pub struct Agent {
     pub system_prompt: Option<String>,
     /// The most model turns one run may take.
     pub max_turns: Option<u32>,
+    /// Tools whose calls wait for a person's approval before they run.
+    pub approval_tools: Option<Vec<String>>,
     /// Models, tools, prompts and data the agent uses.
     pub ingredients: Option<Vec<Ingredient>>,
 }
@@ -66,6 +68,7 @@ pub fn create_agent(
         backup_model: None,
         system_prompt: None,
         max_turns: None,
+        approval_tools: None,
         ingredients: None,
     }
 }
@@ -194,6 +197,9 @@ impl AgentOvenClient {
         if let Some(t) = agent.max_turns {
             b = b.max_turns(t);
         }
+        for t in agent.approval_tools.iter().flatten() {
+            b = b.approval_tool(t);
+        }
         for ing in agent.ingredients.iter().flatten() {
             b = b.ingredient(ing.to_core());
         }
@@ -229,6 +235,7 @@ impl AgentOvenClient {
                 backup_model: a.backup_model.clone(),
                 system_prompt: a.system_prompt_text().map(String::from),
                 max_turns: a.max_turns,
+                approval_tools: Some(a.approval_tools.clone()).filter(|t| !t.is_empty()),
                 ingredients: None,
                 name: a.name,
                 description: a.description,

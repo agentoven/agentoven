@@ -184,6 +184,12 @@ impl AgentOvenClient {
         if !agent.skills.is_empty() {
             obj.insert("skills".into(), serde_json::to_value(&agent.skills)?);
         }
+        if !agent.approval_tools.is_empty() {
+            obj.insert(
+                "approval_tools".into(),
+                serde_json::to_value(&agent.approval_tools)?,
+            );
+        }
         // The control plane has no `system_prompt` field (it refuses one): the system prompt is the
         // agent's prompt ingredient. A prompt ingredient the agent declares itself wins over it, as in
         // the Python SDK. An agent that declares no ingredients and already exists keeps the ones it
@@ -284,15 +290,31 @@ impl AgentOvenClient {
     /// The control plane accepts the bake (`202`) and runs it in the background: the answer is a
     /// [`BakeAccepted`] (status `baking`), not the agent. Read the agent to see whether it ended `ready` or
     /// `burnt`.
+    ///
+    /// The agent is baked as it is now (its configuration with its draft applied) and the control plane
+    /// names the version: the first bake keeps the registered one, and a bake whose configuration differs
+    /// from the last one's moves it on. `agent.version` is not sent, since a version in a bake names the
+    /// version the bake makes ([`Self::bake_as`]).
     pub async fn bake(&self, agent: &Agent, environment: &str) -> anyhow::Result<BakeAccepted> {
-        self.precheck_agent_bake(&agent.name, None).await?;
-        let url = self.url(&format!("/api/v1/agents/{}/bake", seg(&agent.name)));
-        let request = self
-            .authed_request(self.http.post(url))
-            .json(&serde_json::json!({
-                "version": agent.version,
-                "environment": environment,
-            }));
+        self.bake_as(&agent.name, None, environment).await
+    }
+
+    /// Bake an agent under a version you name (`MAJOR.MINOR.PATCH`): a new one must be greater than every
+    /// version the agent has; the current one is accepted only when this configuration is the one it holds
+    /// (409 otherwise). `None` lets the control plane name it, as [`Self::bake`] does.
+    pub async fn bake_as(
+        &self,
+        name: &str,
+        version: Option<&str>,
+        environment: &str,
+    ) -> anyhow::Result<BakeAccepted> {
+        self.precheck_agent_bake(name, None).await?;
+        let url = self.url(&format!("/api/v1/agents/{}/bake", seg(name)));
+        let mut body = serde_json::json!({ "environment": environment });
+        if let Some(v) = version.filter(|v| !v.is_empty()) {
+            body["version"] = v.into();
+        }
+        let request = self.authed_request(self.http.post(url)).json(&body);
         let resp = self.send_checked(request).await?;
         Ok(resp.json().await?)
     }
@@ -1536,6 +1558,24 @@ mod register_tests {
     }
 
     #[tokio::test]
+    async fn register_sends_the_tools_that_need_approval() {
+        let stored = serde_json::to_value(agent()).unwrap();
+        let routes = HashMap::from([("POST /api/v1/agents", (201, stored))]);
+        let (base, seen) = fake_control_plane(routes).await;
+
+        let with_gate = Agent::builder("refund-bot")
+            .approval_tool("issue_refund")
+            .build();
+        AgentOvenClient::new(&base)
+            .unwrap()
+            .register(&with_gate)
+            .await
+            .unwrap();
+        let body: serde_json::Value = serde_json::from_str(&seen.lock().unwrap()[1].2).unwrap();
+        assert_eq!(body["approval_tools"], serde_json::json!(["issue_refund"]));
+    }
+
+    #[tokio::test]
     async fn register_updates_with_put_when_the_agent_exists() {
         let stored = serde_json::to_value(agent()).unwrap();
         let routes = HashMap::from([
@@ -1866,9 +1906,28 @@ mod register_tests {
             .unwrap();
         assert_eq!(out.status, "baking");
         assert_eq!(out.environment.as_deref(), Some("production"));
+        // The agent's own version is not sent: a version in a bake names the version it makes, and the
+        // current one is refused (409) once the agent was edited since its last bake.
         assert_eq!(
             body_of(&seen, 0),
-            serde_json::json!({"version": "1.0.0", "environment": "production"})
+            serde_json::json!({"environment": "production"})
+        );
+    }
+
+    #[tokio::test]
+    async fn bake_as_sends_the_version_it_is_given() {
+        let accepted =
+            serde_json::json!({"name": "refund-bot", "version": "1.1.0", "status": "baking"});
+        let routes = HashMap::from([("POST /api/v1/agents/refund-bot/bake", (202, accepted))]);
+        let (base, seen) = fake_control_plane(routes).await;
+        AgentOvenClient::new(&base)
+            .unwrap()
+            .bake_as("refund-bot", Some("1.1.0"), "staging")
+            .await
+            .unwrap();
+        assert_eq!(
+            body_of(&seen, 0),
+            serde_json::json!({"version": "1.1.0", "environment": "staging"})
         );
     }
 
