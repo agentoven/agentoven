@@ -266,6 +266,10 @@ func (h *Handlers) CreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !h.sessionForRun(w, r, agent, req.SessionID) {
+		return
+	}
+
 	// Guardrails: established first, then the input checked. Unlike a request someone is
 	// waiting on, a task runs unattended, so an evaluator that errors blocks the task.
 	gr, ok := h.requireGuardrails(w, r, agent, agent.Guardrails)

@@ -56,6 +56,7 @@ type HostedToolRequest struct {
 	Agent     *models.Agent
 	Resolved  *models.ResolvedIngredients
 	Run       string // the relayed call's run
+	Session   string // the relayed call's conversation, "" for none
 	CallID    string
 	Name      string
 	Arguments map[string]interface{}
@@ -150,7 +151,8 @@ func (e *Executor) holdHostedCall(ctx context.Context, req HostedToolRequest, tc
 	hdr := JournalHeader{
 		TraceID: traceID, Kitchen: agent.Kitchen, Agent: agent, Resolved: req.Resolved, UserMessage: user.Content,
 		StartedAt: now, Schema: journalSchema, InitialMessages: []models.ChatMessage{user}, StartedBy: startedBy(ctx),
-		Hosted: &HostedCall{Run: req.Run, Deadline: now.Add(wait)},
+		SessionID: req.Session,
+		Hosted:    &HostedCall{Run: req.Run, Deadline: now.Add(wait)},
 	}
 	if err := e.journal.Start(ctx, hdr); err != nil {
 		log.Error().Err(err).Str("agent", agent.Name).Msg("hosted tool call: the hold could not be journaled; the call is refused")

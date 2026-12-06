@@ -2486,8 +2486,11 @@ class AgentOvenClient(TaskMethods):
             h["Authorization"] = f"Bearer {self._api_key}"
         return h
 
-    def _request(self, method: str, path: str, body: Optional[dict[str, Any]] = None, headers: Optional[dict[str, str]] = None) -> Any:
-        raw, _ = self._send(method, path, body, headers)
+    def _request(
+        self, method: str, path: str, body: Optional[dict[str, Any]] = None, headers: Optional[dict[str, str]] = None,
+        timeout: Optional[float] = None,
+    ) -> Any:
+        raw, _ = self._send(method, path, body, headers, timeout=timeout)
         return json.loads(raw) if raw else {}
 
     def _request_text(self, method: str, path: str, headers: Optional[dict[str, str]] = None) -> tuple[str, dict[str, str]]:
@@ -2507,12 +2510,13 @@ class AgentOvenClient(TaskMethods):
         body: Optional[dict[str, Any]],
         headers: Optional[dict[str, str]],
         raw: Optional[bytes] = None,
+        timeout: Optional[float] = None,
     ) -> tuple[bytes, dict[str, str]]:
         url = self._url + path
         data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
         req = urllib.request.Request(url, data=data, headers={**self._headers(), **(headers or {})}, method=method)
         try:
-            with _OPENER.open(req, timeout=self._timeout) as resp:
+            with _OPENER.open(req, timeout=timeout or self._timeout) as resp:
                 return resp.read(), {k.lower(): v for k, v in resp.headers.items()}
         except urllib.error.HTTPError as exc:
             raw = exc.read()

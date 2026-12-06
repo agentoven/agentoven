@@ -54,6 +54,7 @@ type IDs struct {
 func ByIDRoutes(id IDs) map[string]Call {
 	return map[string]Call{
 		"GET /api/v1/recipes/{recipeName}/runs/{runId}":                           {"GET", "/api/v1/recipes/" + id.Recipe + "/runs/" + id.Run, ""},
+		"GET /api/v1/runs/{runId}":                                                {"GET", "/api/v1/runs/" + id.Run, ""},
 		"POST /api/v1/recipes/{recipeName}/runs/{runId}/cancel":                   {"POST", "/api/v1/recipes/" + id.Recipe + "/runs/" + id.Run + "/cancel", ""},
 		"POST /api/v1/recipes/{recipeName}/runs/{runId}/rerun":                    {"POST", "/api/v1/recipes/" + id.Recipe + "/runs/" + id.Run + "/rerun", `{}`},
 		"POST /api/v1/recipes/{recipeName}/runs/{runId}/gates/{stepName}/approve": {"POST", "/api/v1/recipes/" + id.Recipe + "/runs/" + id.Run + "/gates/gate/approve", `{"approved":true}`},

@@ -2457,13 +2457,38 @@ export class ProClient {
     return h;
   }
 
-  private async send(method: string, path: string, body: unknown, kitchenOverride?: string, extraHeaders?: Record<string, string>): Promise<Response> {
+  /** @internal The transport the connection API (`connect`) uses: this client's headers, errors and timeout. */
+  async call<T>(method: string, path: string, body?: unknown, headers?: Record<string, string>, timeoutMs?: number): Promise<T> {
+    const res = await this.send(method, path, body, undefined, headers, AbortSignal.timeout(timeoutMs ?? this.timeoutMs));
+    const text = await res.text();
+    return text ? (JSON.parse(text) as T) : ({} as T);
+  }
+
+  /**
+   * @internal A response that is read as it arrives. The timeout covers waiting for it to start, not the whole
+   * stream; the caller ends the stream by aborting `abort`.
+   */
+  async openStream(method: string, path: string, body: unknown, abort: AbortController, timeoutMs: number): Promise<Response> {
+    const timer = setTimeout(() => abort.abort(new Error(`no response within ${timeoutMs}ms`)), timeoutMs);
+    try {
+      return await this.send(method, path, body, undefined, { Accept: 'text/event-stream' }, abort.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** @internal */
+  get requestTimeoutMs(): number {
+    return this.timeoutMs;
+  }
+
+  private async send(method: string, path: string, body: unknown, kitchenOverride?: string, extraHeaders?: Record<string, string>, signal?: AbortSignal): Promise<Response> {
     const url = `${this.baseUrl}${path}`;
     const res = await fetch(url, {
       method,
       headers: { ...this.headers(kitchenOverride), ...extraHeaders },
       body: body !== undefined ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(this.timeoutMs),
+      signal: signal ?? AbortSignal.timeout(this.timeoutMs),
     });
 
     if (!res.ok) {

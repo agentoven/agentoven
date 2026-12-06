@@ -28,6 +28,7 @@ pub mod provider;
 pub mod rag;
 pub mod recipe;
 pub mod refs;
+pub mod run;
 pub mod scenario;
 pub mod secret;
 pub mod server;
@@ -116,6 +117,13 @@ pub enum Commands {
     #[command(subcommand)]
     Recipe(recipe::RecipeCommands),
 
+    /// 🔗 Save which control plane, kitchen and credential the CLI talks to.
+    Connect(run::ConnectArgs),
+
+    /// 🏃 One run of an agent or a recipe: where it stands, wait for it, what it waits for.
+    #[command(subcommand)]
+    Run(run::RunCommands),
+
     /// 💬 Manage multi-turn chat sessions.
     #[command(subcommand)]
     Session(session::SessionCommands),
@@ -192,7 +200,7 @@ pub enum Commands {
     #[command(subcommand)]
     Signature(signing::SignatureCommands),
 
-    /// 📬 What is waiting for a person and how it is being chased: who was told, reminders, escalation (Pro).
+    /// 📬 What is waiting for a person: list, show, approve, reject, watch. With Pro, also how it is being chased.
     #[command(subcommand)]
     Approvals(approvals::ApprovalsCommands),
 
@@ -259,7 +267,26 @@ pub async fn execute(cli: Cli) -> anyhow::Result<()> {
     match command {
         Commands::Init(args) => init::execute(args).await,
         Commands::Apply(args) => apply::execute(args).await,
-        Commands::Agent(cmd) => agent::execute(*cmd).await,
+        Commands::Agent(cmd) => match *cmd {
+            agent::AgentCommands::Run(args) => {
+                run::agent_run(
+                    args,
+                    signing::client_with(url, api_key, kitchen)?,
+                    matches!(output, OutputFormat::Json),
+                )
+                .await
+            }
+            other => agent::execute(other).await,
+        },
+        Commands::Connect(args) => run::connect(args, api_key, kitchen).await,
+        Commands::Run(cmd) => {
+            run::execute(
+                cmd,
+                signing::client_with(url, api_key, kitchen)?,
+                matches!(output, OutputFormat::Json),
+            )
+            .await
+        }
         Commands::Provider(cmd) => provider::execute(cmd).await,
         Commands::Skills(cmd) => {
             skills::execute(
@@ -281,7 +308,14 @@ pub async fn execute(cli: Cli) -> anyhow::Result<()> {
         }
         Commands::Prompt(cmd) => prompt::execute(cmd).await,
         Commands::Recipe(cmd) => recipe::execute(cmd).await,
-        Commands::Session(cmd) => session::execute(cmd).await,
+        Commands::Session(cmd) => {
+            session::execute(
+                cmd,
+                signing::client_with(url, api_key, kitchen)?,
+                matches!(output, OutputFormat::Json),
+            )
+            .await
+        }
         Commands::Kitchen(cmd) => kitchen::execute(cmd).await,
         Commands::Trace(cmd) => trace::execute(cmd).await,
         Commands::Rag(cmd) => rag::execute(cmd).await,
@@ -551,5 +585,17 @@ mod tests {
                 _ => panic!(),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod command_tree {
+    use clap::CommandFactory;
+
+    /// clap checks a command's flags only when that command is used. This checks every one, so two flags
+    /// that clash fail the build and not somebody's terminal.
+    #[test]
+    fn every_command_in_the_tree_is_well_formed() {
+        super::Cli::command().debug_assert();
     }
 }

@@ -3,6 +3,13 @@
  *
  * The tastiest way to manage your AI agents. 🏺
  *
+ * Use agents:
+ * ```ts
+ * import { connect } from '@agentoven/sdk';
+ * const session = connect('http://localhost:8080', { apiKey }).agent('support').session();
+ * console.log((await session.send('Hello')).output);
+ * ```
+ *
  * @example
  * ```ts
  * import { AgentOvenClient, createAgent, ProClient } from '@agentoven/sdk';
@@ -38,6 +45,12 @@ export {
   AgentOvenClient,
   createAgent,
 } from '../index.js';
+
+// The connection-style API: connect, run agents, decide what pauses them
+export {
+  connect, Connection, AgentRef, AgentSession, Run, RunStream, Approval, Approve, Reject, SignatureRequired, StreamInterrupted,
+} from './connection.js';
+export type { ConnectOptions, ApprovalFilter, RunOptions, StreamEvent, SignPrompt, Decision } from './connection.js';
 
 // Live-feed notification channels: listen to what a recipe's notify step pushes
 export { listenToChannel, channelUrl, NotificationListener, NotificationError, CHANNEL_SUBPROTOCOL, CHANNEL_TICKET_SUBPROTOCOL_PREFIX } from './notifications.js';

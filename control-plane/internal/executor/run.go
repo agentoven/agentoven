@@ -63,6 +63,28 @@ type loopOpts struct {
 	journal Journal
 }
 
+// SessionBelongsTo reports whether a run of agent may read and extend session: it is of the same kitchen
+// (a record that names no kitchen is the default kitchen's) and was not made for a different agent.
+func SessionBelongsTo(session *models.Session, agent *models.Agent) bool {
+	if session == nil || agent == nil {
+		return false
+	}
+	named := func(k string) string {
+		if k == "" {
+			return "default"
+		}
+		return k
+	}
+	if named(session.Kitchen) != named(agent.Kitchen) {
+		return false
+	}
+	return session.AgentName == "" || session.AgentName == agent.Name
+}
+
+// CallerOf is who the caller in ctx is, as a run records it in JournalHeader.StartedBy; empty for a caller
+// with no identity. Compare it to StartedBy only when it is not empty.
+func CallerOf(ctx context.Context) string { return startedBy(ctx) }
+
 // newRunState builds a fresh run: a new trace ID, session handling identical
 // to the original single-function Execute, and initial messages for either a
 // reactive (flat) or agentic (sliding-window) agent.
@@ -108,7 +130,15 @@ func (e *Executor) newRunState(ctx context.Context, agent *models.Agent, userMsg
 		if sid != "" {
 			session, err = e.sessions.GetSession(ctx, sid)
 			if err != nil {
-				log.Warn().Err(err).Str("session_id", sid).Msg("Session not found, creating new")
+				// Not only a mistake: a client names a run's conversation before it exists, so that a hosted
+				// agent's approvals can be listed by it.
+				log.Info().Err(err).Str("session_id", sid).Msg("Session not found, creating new")
+				session = nil
+			} else if !SessionBelongsTo(session, agent) {
+				// A session id is not a grant: one made in another kitchen, or for another agent, is
+				// never read into this run. The HTTP routes refuse it first; this covers every other caller.
+				log.Warn().Str("session_id", sid).Str("agent", agent.Name).Str("kitchen", agent.Kitchen).
+					Msg("Session belongs to another kitchen or agent; starting a new one")
 				session = nil
 			}
 		}

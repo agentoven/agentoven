@@ -47,6 +47,11 @@ pub mod testing;
 
 // Re-exports
 pub use agent::{Agent, AgentBuilder, AgentMode, AgentStatus, Guardrail};
+pub use client::connection::{
+    connect, AgentRef, Approval, ApprovalFilter, Connection, ConnectionBuilder, Decision, Run,
+    RunOptions, RunStream, Session, SignMethod, SignPrompt, SignatureRequired, StreamEvent,
+    StreamInterrupted,
+};
 pub use client::controls::{
     budget_record_id, BudgetScope, BUDGET_PERIODS, BUDGET_UNITS, CACHE_MODES, LIMIT_SCOPES,
     USAGE_GROUPS,

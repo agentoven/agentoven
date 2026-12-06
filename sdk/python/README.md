@@ -10,6 +10,21 @@ Built with native Rust performance via [PyO3](https://pyo3.rs).
 pip install agentoven
 ```
 
+## Use agents
+
+```python
+from agentoven import connect, Approve
+
+with connect("http://localhost:8080", api_key=KEY) as conn:
+    with conn.agent("support").session() as s:
+        run = s.send("Refund order 7")     # returns when it finishes, or pauses for a person
+        if run.paused:
+            run.approve(comment="checked")
+        print(run.output)
+```
+
+`conn.approvals(run=, session=, agent=)` lists what is waiting. `on_approval` answers pauses as they happen, `stream()` yields typed events, and where the server requires signatures `on_sign` captures them (`sign_in_browser=True` keeps passwords out of your program). Needs the release after 0.9.6. Guide: https://docs.agentoven.dev/using-agents
+
 ## Quick Start
 
 ```python

@@ -327,9 +327,15 @@ func NewRouter(cfg *config.Config, h *handlers.Handlers, rh *handlers.RAGHandler
 			})
 		})
 
+		// Where one agent or recipe run stands, and what it is waiting for (ADR-0045)
+		r.Get("/runs/{runId}", h.GetRunStatus)
+
 		// Approvals — durable human gate approvals
 		r.Route("/approvals", func(r chi.Router) {
 			r.Get("/", h.ListApprovals)
+			// Everything waiting for a person, agent pauses included (ADR-0045). A gate key is
+			// "<run>:<step>", so no gate can be named "pending".
+			r.Get("/pending", h.ListPendingApprovals)
 			r.Get("/{gateKey}", h.GetApproval)
 			r.Post("/{runId}/{stepName}", h.ApproveGateWithMetadata)
 		})

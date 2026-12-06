@@ -27,9 +27,9 @@ func (h *Handlers) respondRunStopped(w http.ResponseWriter, agentName string, tr
 	if err == nil {
 		return false
 	}
-	traceID := ""
+	traceID, sessionID := "", ""
 	if trace != nil {
-		traceID = trace.TraceID
+		traceID, sessionID = trace.TraceID, trace.SessionID
 	}
 
 	// A model call that a rate limit refused is a 429 that says when to come back, never a 500; a budget
@@ -48,6 +48,9 @@ func (h *Handlers) respondRunStopped(w http.ResponseWriter, agentName string, tr
 			"agent":    agentName,
 			"trace_id": traceID,
 			"stall":    paused.Stall,
+		}
+		if sessionID != "" {
+			body["session_id"] = sessionID
 		}
 		if traceID != "" {
 			body["resume"] = fmt.Sprintf("POST /api/v1/agents/%s/runs/%s/resume", agentName, traceID)
@@ -76,6 +79,9 @@ func (h *Handlers) respondRunStopped(w http.ResponseWriter, agentName string, tr
 			"projected": b.Projected,
 			"turn":      b.Turn,
 		}
+		if sessionID != "" {
+			body["session_id"] = sessionID
+		}
 		if traceID != "" {
 			body["resume"] = fmt.Sprintf("POST /api/v1/agents/%s/runs/%s/resume", agentName, traceID)
 		}
@@ -94,6 +100,9 @@ func (h *Handlers) respondRunStopped(w http.ResponseWriter, agentName string, tr
 		}
 		if trace != nil {
 			body["pending"] = trace.Pending
+		}
+		if sessionID != "" {
+			body["session_id"] = sessionID
 		}
 		respondJSON(w, http.StatusAccepted, body)
 		return true

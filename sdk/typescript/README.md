@@ -8,6 +8,19 @@ import { ProClient } from '@agentoven/sdk';
 const pro = new ProClient({ url: 'http://localhost:8080', apiKey: process.env.AGENTOVEN_API_KEY, kitchen: 'default' });
 ```
 
+## Use agents
+
+```typescript
+import { connect } from '@agentoven/sdk';
+
+const conn = connect('http://localhost:8080', { apiKey: process.env.AGENTOVEN_API_KEY });
+const run = await conn.agent('support').session().send('Refund order 7'); // finishes, or pauses for a person
+if (run.paused) await run.approve('checked');
+console.log(run.output);
+```
+
+`conn.approvals({ run, session, agent })` lists what is waiting. `onApproval` answers pauses as they happen, `stream()` yields typed events, and where the server requires signatures `onSign` captures them (`signInBrowser: true` keeps passwords out of your program). Needs the release after 0.9.6. Guide: https://docs.agentoven.dev/using-agents
+
 ## Recipes
 
 Build a recipe the way the dashboard's recipe builder does, check it, create it, run it and answer its approvals.

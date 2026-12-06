@@ -274,6 +274,8 @@ type JournalSummary struct {
 	TurnsLogged int       `json:"turns_logged"`
 	// PauseKind says what a paused run is waiting for: "approval" or "budget".
 	PauseKind string `json:"pause_kind,omitempty"`
+	// SessionID is the conversation the run belongs to, when it has one.
+	SessionID string `json:"session_id,omitempty"`
 }
 
 // FileJournal is the OSS-default Journal: one append-only JSONL file per run
@@ -973,6 +975,7 @@ func (j *FileJournal) ListUnfinished(_ context.Context, kitchen string) ([]Journ
 			LastUpdate:  records[len(records)-1].Time,
 			TurnsLogged: st.CompletedTurns,
 			PauseKind:   pauseKindOf(st),
+			SessionID:   st.Header.SessionID,
 		})
 	}
 	sort.Slice(out, func(i, k int) bool { return out[i].StartedAt.Before(out[k].StartedAt) })

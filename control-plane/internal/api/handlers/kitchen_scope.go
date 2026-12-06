@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/agentoven/agentoven/control-plane/internal/api/middleware"
+	"github.com/agentoven/agentoven/control-plane/internal/executor"
 	"github.com/agentoven/agentoven/control-plane/internal/store"
 	"github.com/agentoven/agentoven/control-plane/pkg/models"
 )
@@ -53,4 +54,45 @@ func (h *Handlers) sessionInKitchen(r *http.Request, sessionID, agentName string
 		return nil, fmt.Errorf("session %s not found", sessionID)
 	}
 	return sess, nil
+}
+
+// keepsOwnTranscript reports whether a call that names sessionID must run on the control plane's own loop
+// even though the agent has a running process. The process of a native agent keeps no conversation: sent
+// there, a stored session would be neither read nor extended and the reply would silently have no memory.
+// A hosted framework keeps its own memory under the session id, and an id the store does not know is
+// such a framework's thread id, so both go to the process.
+func (h *Handlers) keepsOwnTranscript(r *http.Request, agent *models.Agent, sessionID string) bool {
+	if sessionID == "" || h.Sessions == nil || agent.IsFrameworkNative() {
+		return false
+	}
+	sess, err := h.Sessions.GetSession(r.Context(), sessionID)
+	return err == nil && sess != nil
+}
+
+// sessionForRun checks the session a request asks a run to continue, before anything runs. A session of
+// another kitchen or another agent is reported as not found, the same as one that was never made here. One
+// that has ended, or used its max_turns, is refused as the session message route refuses it. An id the
+// store does not know is let through: the run starts a new session, and a hosted framework agent uses the
+// id as its own thread id. It answers the request itself when it returns false.
+func (h *Handlers) sessionForRun(w http.ResponseWriter, r *http.Request, agent *models.Agent, sessionID string) bool {
+	if sessionID == "" || h.Sessions == nil {
+		return true
+	}
+	sess, err := h.Sessions.GetSession(r.Context(), sessionID)
+	if err != nil || sess == nil {
+		return true
+	}
+	if !kitchenOwns(r, sess.Kitchen) || !executor.SessionBelongsTo(sess, agent) {
+		respondError(w, http.StatusNotFound, "session "+sessionID+" not found")
+		return false
+	}
+	if sess.Status != "" && sess.Status != models.SessionActive {
+		respondError(w, http.StatusConflict, "session is not active (status: "+string(sess.Status)+")")
+		return false
+	}
+	if sess.MaxTurns > 0 && sess.TurnCount >= sess.MaxTurns {
+		respondError(w, http.StatusConflict, "session has reached max turns")
+		return false
+	}
+	return true
 }

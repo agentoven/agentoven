@@ -49,6 +49,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "toml",
+ "url",
  "uuid",
 ]
 

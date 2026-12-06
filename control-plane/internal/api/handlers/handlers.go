@@ -5045,6 +5045,10 @@ func (h *Handlers) InvokeAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !h.sessionForRun(w, r, agent, req.SessionID) {
+		return
+	}
+
 	// Cascaded voice, step 1: speech in becomes text before anything else runs,
 	// so guardrails and the agent see the same thing a typed message would give.
 	var transcript string
@@ -5185,7 +5189,9 @@ func (h *Handlers) InvokeAgent(w http.ResponseWriter, r *http.Request) {
 	}
 	// A running pod is sent text only, so a message with media is answered by the in-process
 	// executor instead (as A2A does for these agents).
-	if agent.Process != nil && agent.Process.Status == models.ProcessRunning && len(mediaParts) == 0 {
+	// So is a native agent's call that names a stored session (keepsOwnTranscript).
+	if agent.Process != nil && agent.Process.Status == models.ProcessRunning && len(mediaParts) == 0 &&
+		!h.keepsOwnTranscript(r, agent, req.SessionID) {
 		hostedCtx, endRun := h.beginHostedRun(withThinking(withCallerSession(r.Context(), req.SessionID), req.ThinkingEnabled), agent)
 		response, traceRecord, err := h.proxyToProcess(hostedCtx, agent, req.Message, sanitizedVars, nil, kitchen)
 		outcome := endRun()
@@ -5388,6 +5394,10 @@ func (h *Handlers) StreamInvokeAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !h.sessionForRun(w, r, agent, req.SessionID) {
+		return
+	}
+
 	// Attached media: spoken parts become text, the rest goes to the model with the message.
 	var mediaParts []models.ContentPart
 	if len(req.ContentParts) > 0 {
@@ -5449,7 +5459,9 @@ func (h *Handlers) StreamInvokeAgent(w http.ResponseWriter, r *http.Request) {
 	}
 	// A running pod is sent text only, so a message with media is streamed from the
 	// in-process executor instead.
-	if agent.Process != nil && agent.Process.Status == models.ProcessRunning && len(mediaParts) == 0 {
+	// So is a native agent's call that names a stored session (keepsOwnTranscript).
+	if agent.Process != nil && agent.Process.Status == models.ProcessRunning && len(mediaParts) == 0 &&
+		!h.keepsOwnTranscript(r, agent, req.SessionID) {
 		sanitizedVars := req.Variables
 		if sanitizedVars == nil {
 			sanitizedVars = map[string]string{}

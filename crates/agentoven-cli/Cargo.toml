@@ -16,6 +16,7 @@ name = "agentoven"
 path = "src/main.rs"
 
 [dependencies]
+url = { workspace = true }
 agentoven-core = { workspace = true }
 a2a-ao = { workspace = true }
 clap = { workspace = true }

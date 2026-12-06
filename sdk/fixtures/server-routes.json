@@ -327,6 +327,10 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/approvals/pending"
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/approvals/{gateKey}"
   },
   {
@@ -739,6 +743,10 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/runs/{runId}"
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/saml/idps"
   },
   {
@@ -856,6 +864,10 @@
   {
    "method": "GET",
    "path": "/api/v1/signatures"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/signatures/device/{userCode}"
   },
   {
    "method": "GET",
@@ -1664,6 +1676,22 @@
   {
    "method": "POST",
    "path": "/api/v1/signatures/challenge"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/signatures/device"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/signatures/device/token"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/signatures/device/{userCode}/complete"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/signatures/device/{userCode}/deny"
   },
   {
    "method": "POST",

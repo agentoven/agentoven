@@ -26,6 +26,8 @@ pub enum Reply {
     Json(u16, serde_json::Value),
     /// A body that is not one JSON document (an NDJSON export), with extra headers.
     Raw(u16, String, Vec<(String, String)>),
+    /// Server-sent events, sent whole and then closed.
+    Events(String),
 }
 
 /// The scripted replies, keyed `"METHOD /path?query"`; anything else is a 404 `{"error":"no route"}`.
@@ -121,6 +123,7 @@ pub async fn fake_control_plane(routes: Routes) -> (String, Log) {
                 let (status, ctype, payload, extra) = match reply {
                     Reply::Json(s, v) => (s, "application/json", v.to_string(), vec![]),
                     Reply::Raw(s, t, h) => (s, "application/x-ndjson", t, h),
+                    Reply::Events(t) => (200, "text/event-stream", t, vec![]),
                 };
                 let mut out = format!(
                     "HTTP/1.1 {status} X\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nConnection: close\r\n",

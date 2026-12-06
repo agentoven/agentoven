@@ -66,6 +66,9 @@ type Claims struct {
 	Run     string `json:"r"`
 	ID      string `json:"j"` // unique per mint
 	Expires int64  `json:"e"` // unix seconds
+	// Session is the conversation of the relayed call, when the caller named one, so that an approval a
+	// tool call waits for can be listed by it.
+	Session string `json:"s,omitempty"`
 }
 
 type scope struct {
@@ -127,6 +130,11 @@ func (b *Broker) sign(payload []byte) []byte {
 // closes the scope; call it when the relayed call returns. With the broker disabled it returns an empty token and a
 // no-op, and the process then has no way to run a tool (it fails closed).
 func (b *Broker) Open(kitchen, agent, run string) (string, func()) {
+	return b.OpenFor(kitchen, agent, run, "")
+}
+
+// OpenFor is Open for a call that belongs to a conversation.
+func (b *Broker) OpenFor(kitchen, agent, run, session string) (string, func()) {
 	if !b.Enabled() {
 		return "", func() {}
 	}
@@ -134,7 +142,7 @@ func (b *Broker) Open(kitchen, agent, run string) (string, func()) {
 	if _, err := rand.Read(jti[:]); err != nil {
 		return "", func() {}
 	}
-	c := Claims{V: 1, Kitchen: kitchen, Agent: agent, Run: run, ID: hex.EncodeToString(jti[:]), Expires: b.now().Add(b.ttl).Unix()}
+	c := Claims{V: 1, Kitchen: kitchen, Agent: agent, Run: run, ID: hex.EncodeToString(jti[:]), Expires: b.now().Add(b.ttl).Unix(), Session: session}
 	payload, err := json.Marshal(c)
 	if err != nil {
 		return "", func() {}

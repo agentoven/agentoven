@@ -1,4 +1,4 @@
-//! `agentoven approvals` — what is waiting for a person, and how it is being chased (Pro, ADR-0050).
+//! `agentoven approvals` — what is waiting for a person (ADR-0045), and how it is being chased (Pro, ADR-0050).
 //!
 //! `list` shows the decisions that were announced on the kitchen's channels; `notify-status` shows one: who was
 //! asked, through which channel, the reminders and escalations, and the chain of people still to ask. `claim`,
@@ -14,9 +14,18 @@ use super::signing::{clip, pretty};
 
 #[derive(Subcommand)]
 pub enum ApprovalsCommands {
-    /// Decisions that were announced to people: what, where it stands, how many messages went out.
+    /// What is waiting for a person. With --announced (Pro): the requests announced on channels and how
+    /// each is being chased.
     #[command(visible_alias = "ls")]
     List(ListArgs),
+    /// One waiting approval: what is asked, by whom, and whether it needs a signature.
+    Show(ShowArgs),
+    /// Approve a waiting approval.
+    Approve(ApproveArgs),
+    /// Reject a waiting approval.
+    Reject(RejectArgs),
+    /// Print each approval as it appears.
+    Watch(WatchArgs),
     /// One decision: who was told and where, reminders, escalations, claims, and who is still to be asked.
     NotifyStatus(StatusArgs),
     /// Say you are looking at a request: reminders are quiet for a while. It does not decide it.
@@ -33,12 +42,71 @@ pub enum ApprovalsCommands {
 
 #[derive(Args)]
 pub struct ListArgs {
-    /// open (the default), closed or all.
-    #[arg(long, default_value = "open", value_parser = ["open", "closed", "all"])]
-    pub status: String,
+    /// With the announced view (Pro): open, closed or all. Giving it implies --announced.
+    #[arg(long, value_parser = ["open", "closed", "all"])]
+    pub status: Option<String>,
     /// Only this gate, for example tool_approval, budget_extension, recipe_gate.
     #[arg(long)]
     pub gate: Option<String>,
+    /// Only what this run is waiting for.
+    #[arg(long)]
+    pub run: Option<String>,
+    /// Only what this session's runs are waiting for.
+    #[arg(long)]
+    pub session: Option<String>,
+    /// Only what this agent's runs are waiting for.
+    #[arg(long)]
+    pub agent: Option<String>,
+    /// How many to show (at most 500).
+    #[arg(long)]
+    pub limit: Option<u32>,
+    /// The requests announced on channels (Pro): where each stands and how it is chased.
+    #[arg(long, conflicts_with_all = ["run", "session", "agent", "limit"])]
+    pub announced: bool,
+}
+
+#[derive(Args)]
+pub struct ShowArgs {
+    /// The approval id (from `approvals list`), or the start of it.
+    pub id: String,
+}
+
+#[derive(Args)]
+pub struct ApproveArgs {
+    /// The approval id, or the start of it.
+    pub id: String,
+    /// A note recorded with the decision.
+    #[arg(long)]
+    pub comment: Option<String>,
+    /// For a budget pause: what to raise the budget by, as JSON, e.g. '{"add_cost_usd": 2}'.
+    #[arg(long, value_name = "JSON")]
+    pub extend: Option<String>,
+    #[command(flatten)]
+    pub signing: super::run::DecideSignArgs,
+}
+
+#[derive(Args)]
+pub struct RejectArgs {
+    /// The approval id, or the start of it.
+    pub id: String,
+    /// Why. For a tool call, the model is told.
+    #[arg(long)]
+    pub reason: Option<String>,
+    #[command(flatten)]
+    pub signing: super::run::DecideSignArgs,
+}
+
+#[derive(Args)]
+pub struct WatchArgs {
+    #[arg(long)]
+    pub run: Option<String>,
+    #[arg(long)]
+    pub session: Option<String>,
+    #[arg(long)]
+    pub agent: Option<String>,
+    /// Stop after this many seconds.
+    #[arg(long)]
+    pub timeout: Option<u64>,
 }
 
 #[derive(Args)]
@@ -77,11 +145,38 @@ pub async fn execute(
     json: bool,
 ) -> anyhow::Result<()> {
     let out = match cmd {
-        ApprovalsCommands::List(a) => {
+        ApprovalsCommands::List(a) if a.announced || a.status.is_some() => {
+            anyhow::ensure!(
+                a.run.is_none() && a.session.is_none() && a.agent.is_none() && a.limit.is_none(),
+                "--status belongs to the announced view, which has no --run, --session, --agent or --limit"
+            );
+            let status = a.status.unwrap_or_else(|| "open".to_string());
             let v = client
-                .list_approval_requests(Some(&a.status), a.gate.as_deref(), None)
+                .list_approval_requests(Some(&status), a.gate.as_deref(), None)
                 .await?;
-            if json { pretty(&v) } else { render_list(&v, &a.status) }
+            if json { pretty(&v) } else { render_list(&v, &status) }
+        }
+        ApprovalsCommands::List(a) => {
+            let filter = agentoven_core::ApprovalFilter { run: a.run, session: a.session, agent: a.agent, gate: a.gate, limit: a.limit };
+            let found = agentoven_core::Connection::from_client(client).approvals(filter).await?;
+            super::run::print_approvals(&found, json);
+            return Ok(());
+        }
+        ApprovalsCommands::Show(a) => {
+            let conn = agentoven_core::Connection::from_client(client);
+            let found = super::run::find_approval(&conn, &a.id).await?;
+            if json { pretty(&found.raw) } else { super::run::render_approval(&found) }
+        }
+        ApprovalsCommands::Approve(a) => {
+            let extend = a.extend.as_deref().map(|text| super::signing::json_arg("--extend", text)).transpose()?;
+            return super::run::decide(client, &a.id, true, a.comment.as_deref(), extend, a.signing, json).await;
+        }
+        ApprovalsCommands::Reject(a) => {
+            return super::run::decide(client, &a.id, false, a.reason.as_deref(), None, a.signing, json).await;
+        }
+        ApprovalsCommands::Watch(a) => {
+            let filter = agentoven_core::ApprovalFilter { run: a.run, session: a.session, agent: a.agent, ..Default::default() };
+            return super::run::watch(client, filter, a.timeout.map(std::time::Duration::from_secs), json).await;
         }
         ApprovalsCommands::NotifyStatus(a) => match client.approval_notify_status(&a.gate, &a.record_id).await? {
             Some(v) => if json { pretty(&v) } else { render_status(&v) },

@@ -11,6 +11,7 @@ use crate::agent::{Agent, AgentMode};
 use crate::recipe::Recipe;
 
 /// Pro surfaces: replay, governed datasets, signed decisions, bindings and owners.
+pub mod connection;
 pub mod pro;
 use pro::seg;
 /// Approvals where people work: requests, who was told, reminders and escalation (Pro ADR-0050).

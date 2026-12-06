@@ -31,6 +31,8 @@ const DEFAULT_PORT: u16 = 8080;
 #[derive(Subcommand)]
 pub enum LocalCommands {
     /// Start a local AgentOven server (downloads on first run).
+    // `--version` here is the server version to download, so the automatic version flag is off.
+    #[command(disable_version_flag = true)]
     Up {
         /// Port for the API server (default: 8080).
         #[arg(long, short, default_value_t = DEFAULT_PORT)]

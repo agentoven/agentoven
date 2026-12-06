@@ -8,13 +8,16 @@ pub enum SessionCommands {
     /// List sessions for an agent.
     List(ListArgs),
     /// Create a new session for an agent.
+    #[command(visible_alias = "open")]
     Create(CreateArgs),
     /// Get session details and message history.
     Get(GetArgs),
     /// Delete a session.
     Delete(DeleteArgs),
-    /// Send a message to a session.
+    /// Send a message in a session. The agent runs with its tools, so the run can pause for approval.
     Send(SendArgs),
+    /// What this session's runs are waiting for.
+    Approvals(SessionApprovalsArgs),
     /// Interactive chat within a session.
     Chat(ChatArgs),
 }
@@ -65,6 +68,12 @@ pub struct SendArgs {
 }
 
 #[derive(Args)]
+pub struct SessionApprovalsArgs {
+    /// Session ID.
+    pub session_id: String,
+}
+
+#[derive(Args)]
 pub struct ChatArgs {
     /// Agent name.
     pub agent: String,
@@ -75,13 +84,39 @@ pub struct ChatArgs {
     pub thinking: bool,
 }
 
-pub async fn execute(cmd: SessionCommands) -> anyhow::Result<()> {
+pub async fn execute(
+    cmd: SessionCommands,
+    client: agentoven_core::AgentOvenClient,
+    as_json: bool,
+) -> anyhow::Result<()> {
     match cmd {
         SessionCommands::List(args) => list(args).await,
         SessionCommands::Create(args) => create(args).await,
         SessionCommands::Get(args) => get(args).await,
         SessionCommands::Delete(args) => delete(args).await,
-        SessionCommands::Send(args) => send(args).await,
+        SessionCommands::Send(args) => {
+            if args.thinking {
+                // The reply's thinking is only returned by the older message route.
+                send(args).await
+            } else {
+                let run = super::run::AgentRunArgs {
+                    name: args.agent,
+                    input: args.message,
+                    session: Some(args.session_id),
+                    follow: false,
+                    wait: None,
+                };
+                super::run::agent_run(run, client, as_json).await
+            }
+        }
+        SessionCommands::Approvals(args) => {
+            let conn = agentoven_core::Connection::from_client(client);
+            let found = conn
+                .approvals(agentoven_core::ApprovalFilter::session(args.session_id))
+                .await?;
+            super::run::print_approvals(&found, as_json);
+            Ok(())
+        }
         SessionCommands::Chat(args) => chat(args).await,
     }
 }

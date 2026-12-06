@@ -59,7 +59,7 @@ func (h *Handlers) openToolScope(ctx context.Context, agent *models.Agent) (cont
 	if run == "" {
 		run = newScopeRunID()
 	}
-	tok, closeScope := h.ToolBroker.Open(agent.Kitchen, agent.Name, run)
+	tok, closeScope := h.ToolBroker.OpenFor(agent.Kitchen, agent.Name, run, proxySessionFrom(ctx))
 	if tok == "" {
 		return ctx, closeScope
 	}
@@ -144,7 +144,7 @@ func (h *Handlers) BrokeredToolCall(w http.ResponseWriter, r *http.Request) {
 
 	started := time.Now()
 	out := h.Executor.RunHostedToolCall(ctx, executor.HostedToolRequest{
-		Agent: agent, Resolved: resolved, Run: c.Run, CallID: req.CallID, Name: req.Name, Arguments: req.Arguments,
+		Agent: agent, Resolved: resolved, Run: c.Run, Session: c.Session, CallID: req.CallID, Name: req.Name, Arguments: req.Arguments,
 		StillOpen: grant.Open,
 	})
 	resultBytes = len(out.Result.Content)

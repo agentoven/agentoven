@@ -419,6 +419,7 @@ func (j *LogJournal) ListUnfinished(ctx context.Context, kitchen string) ([]Jour
 		out = append(out, JournalSummary{
 			TraceID: m.TraceID, Kitchen: st.Header.Kitchen, AgentName: name, Status: st.Status,
 			StartedAt: st.Header.StartedAt, LastUpdate: recs[len(recs)-1].Time, TurnsLogged: st.CompletedTurns, PauseKind: pauseKindOf(st),
+			SessionID: st.Header.SessionID,
 		})
 	}
 	sort.Slice(out, func(i, k int) bool { return out[i].StartedAt.Before(out[k].StartedAt) })

@@ -3,7 +3,14 @@ AgentOven Python SDK — enterprise agent orchestration.
 
 The tastiest way to manage your AI agents. 🏺
 
-Usage:
+Use agents:
+    from agentoven import connect
+
+    with connect("http://localhost:8080", api_key=KEY) as conn:
+        with conn.agent("support").session() as s:
+            print(s.send("Hello").output)
+
+Build agents:
     from agentoven import Agent, Ingredient, Recipe, Step, AgentOvenClient
 
     agent = Agent("summarizer", ingredients=[
@@ -68,8 +75,37 @@ from agentoven.modalities import (
     validate_modalities,
 )
 from agentoven.realtime import RealtimeError, RealtimeEvent, RealtimeSession
+from agentoven.connection import (
+    AgentRef,
+    Approval,
+    Approve,
+    Connection,
+    Reject,
+    Run,
+    RunStream,
+    Session,
+    SignatureRequired,
+    SignPrompt,
+    StreamEvent,
+    StreamInterrupted,
+    connect,
+)
 
 __all__ = [
+    # The connection-style API: connect, run agents, decide what pauses them (see agentoven.connection)
+    "connect",
+    "Connection",
+    "AgentRef",
+    "Session",
+    "Run",
+    "RunStream",
+    "StreamEvent",
+    "Approval",
+    "Approve",
+    "Reject",
+    "SignPrompt",
+    "SignatureRequired",
+    "StreamInterrupted",
     "Blob",
     "Blobs",
     "Documents",

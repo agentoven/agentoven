@@ -59,6 +59,8 @@ pub enum AgentCommands {
 
     /// Invoke a managed agent (full agentic loop with execution trace).
     Invoke(InvokeArgs),
+    /// Run the agent and show what it answers, or what it waits for a person to decide.
+    Run(super::run::AgentRunArgs),
 
     /// Show resolved configuration for a baked agent.
     Config(ConfigArgs),
@@ -383,6 +385,7 @@ pub async fn execute(cmd: AgentCommands) -> anyhow::Result<()> {
         AgentCommands::Rewarm(args) => rewarm(args).await,
         AgentCommands::Retire(args) => retire(args).await,
         AgentCommands::Test(args) => test(args).await,
+        AgentCommands::Run(_) => unreachable!("`agent run` is dispatched with the global flags"),
         AgentCommands::Invoke(args) => invoke(args).await,
         AgentCommands::Config(args) => config(args).await,
         AgentCommands::Validate(args) => validate(args).await,

@@ -60,6 +60,15 @@ type Event struct {
 	Stall *StallInfo         `json:"stall,omitempty"`
 }
 
+// ids is the part of a trace that only identifies the run: what an event needs so that a client reading the
+// stream can come back to a run that paused, without sending the run's content again.
+func (t *ExecutionTrace) ids() *ExecutionTrace {
+	if t == nil {
+		return nil
+	}
+	return &ExecutionTrace{TraceID: t.TraceID, SessionID: t.SessionID, AgentName: t.AgentName, Kitchen: t.Kitchen}
+}
+
 // eventSink wraps a caller's onEvent callback so concurrent goroutines
 // (parallel tool-call dispatch) can emit events without racing each other or
 // the caller's own state. nil-safe: a nil sink's emit is a no-op, so the
