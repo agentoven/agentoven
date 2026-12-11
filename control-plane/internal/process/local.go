@@ -76,6 +76,9 @@ func (le *LocalExecutor) Alive(kitchen, agentName string, pid int) bool {
 // For framework-native agents with a RepoURL, the repo is cloned/pulled first.
 // If agent.Entrypoint is set, it is used instead of the embedded agent_runner.py.
 func (le *LocalExecutor) Start(ctx context.Context, agent *models.Agent, info *models.ProcessInfo, env map[string]string) error {
+	if err := checkLocalStart(agent); err != nil {
+		return err
+	}
 	// ── Git pull for supported framework runtimes ─────────
 	var workDir string
 	if agent.NeedsGitPull() {
@@ -120,11 +123,7 @@ func (le *LocalExecutor) Start(ctx context.Context, agent *models.Agent, info *m
 	}
 
 	// Build environment: inherit parent env + add agent-specific vars
-	cmdEnv := os.Environ()
-	for k, v := range env {
-		cmdEnv = append(cmdEnv, fmt.Sprintf("%s=%s", k, v))
-	}
-	cmd.Env = cmdEnv
+	cmd.Env = childEnv(os.Environ(), env)
 
 	// Capture stdout for ready signal, stderr for logs
 	stdout, err := cmd.StdoutPipe()
@@ -252,20 +251,30 @@ func (le *LocalExecutor) ensureRepo(ctx context.Context, agent *models.Agent) (s
 		le.mu.Unlock()
 	}
 
+	if err := checkCloneURL(agent.RepoURL); err != nil {
+		return "", err
+	}
+	gitHome, err := os.MkdirTemp("", "agentoven-git-")
+	if err != nil {
+		return "", fmt.Errorf("failed to create a git home: %w", err)
+	}
+	defer os.RemoveAll(gitHome)
+
 	// Stable per-agent directory derived from kitchen + name
 	repoDir := filepath.Join(baseDir, agent.Kitchen, agent.Name)
 
 	if _, err := os.Stat(filepath.Join(repoDir, ".git")); os.IsNotExist(err) {
 		// First bake — clone the repo
 		log.Info().Str("agent", agent.Name).Str("url", agent.RepoURL).Msg("Cloning agent repo")
-		args := []string{"clone", agent.RepoURL, repoDir}
+		args := []string{"clone", "--", agent.RepoURL, repoDir}
 		if agent.RepoBranch != "" {
-			args = []string{"clone", "--branch", agent.RepoBranch, "--single-branch", agent.RepoURL, repoDir}
+			args = []string{"clone", "--branch", agent.RepoBranch, "--single-branch", "--", agent.RepoURL, repoDir}
 		}
 		cmd := exec.CommandContext(ctx, "git", args...)
+		cmd.Env = gitEnv(gitHome)
 		out, err := cmd.CombinedOutput()
 		if err != nil {
-			return "", fmt.Errorf("git clone failed: %s: %w", strings.TrimSpace(string(out)), err)
+			return "", fmt.Errorf("git clone failed: %s", scrubURL(strings.TrimSpace(string(out))))
 		}
 	} else {
 		// Subsequent bakes — pull latest
@@ -276,10 +285,11 @@ func (le *LocalExecutor) ensureRepo(ctx context.Context, agent *models.Agent) (s
 		}
 		cmd := exec.CommandContext(ctx, "git", args...)
 		cmd.Dir = repoDir
+		cmd.Env = gitEnv(gitHome)
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			// Log but don't fail — stale repo is better than no repo
-			log.Warn().Str("agent", agent.Name).Str("output", strings.TrimSpace(string(out))).Msg("git pull failed, proceeding with existing checkout")
+			log.Warn().Str("agent", agent.Name).Str("output", scrubURL(strings.TrimSpace(string(out)))).Msg("git pull failed, proceeding with existing checkout")
 		}
 	}
 

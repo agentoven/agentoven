@@ -11,7 +11,7 @@ audit.
 ```bash
 pip install -r requirements.txt          # Python 3.11+ (Deep Agents requires it)
 
-# Register the agent, then bake it. The control plane starts the entrypoint as the agent's
+# Start the server with AGENTOVEN_ALLOW_LOCAL_EXEC=true (it runs your command), register the agent, then bake it. The control plane starts the entrypoint as the agent's
 # process, so point it at agent.py by absolute path, with the Python that has deepagents:
 #   "entrypoint": "/path/to/venv/bin/python /path/to/examples/deep-research-agent/agent.py"
 # (or set "repo_url" to a git repository holding agent.py, and the entrypoint runs inside the clone)

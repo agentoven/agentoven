@@ -31,6 +31,21 @@ has a "Deep Agents" entry, and the CLI knows the framework as `deepagents`.
 agent's resolved MCP tools to the ones you pass. It needs `pip install deepagents` (Python 3.11 or
 newer).
 
+## Running your own command
+
+Starting an agent's own command (an `entrypoint`) or cloning its `repo_url` makes the server's machine run code,
+so both are off until the operator of the server turns them on:
+
+```bash
+AGENTOVEN_ALLOW_LOCAL_EXEC=true agentoven-server
+```
+
+A repository address must be `https` or `ssh` (a path on the server, `file://` and `git://` are refused). The clone
+uses no git or ssh identity of the server's user, so a private repository is not reachable this way. The process
+starts with a small environment (`PATH`, `HOME`, locale, proxy and CA settings, and what the control plane gives it
+for this agent); the server's own variables, such as `DATABASE_URL` and its secrets, are not passed on. A framework
+runtime with no `entrypoint` is refused.
+
 ## The process contract
 
 The SDK's server speaks everything the control plane expects of an agent process:

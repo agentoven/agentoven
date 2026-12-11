@@ -27,7 +27,6 @@ import (
 	"sync"
 	"time"
 
-	aoauth "github.com/agentoven/agentoven/control-plane/internal/auth"
 	"github.com/agentoven/agentoven/control-plane/pkg/models"
 	"github.com/rs/zerolog/log"
 )
@@ -92,7 +91,6 @@ type Manager struct {
 	k8s             *K8sExecutor
 	ports           *portAllocator
 	controlPlaneURL string       // injected for AGENTOVEN_CONTROL_PLANE_URL env var
-	saSecret        string       // AGENTOVEN_SA_SECRET — used to mint per-pod service-account tokens
 	a2aSecret       []byte       // key each pod's own A2A token is derived from (pkg/a2aauth)
 	gateway         ModelGateway // optional: fronts the model providers a pod calls
 	keys            ProviderKeys // reads a provider's key when a process starts
@@ -157,14 +155,6 @@ func (m *Manager) SetModelGateway(g ModelGateway) {
 // runtime "agenticbot" is refused at start, so the community edition cannot run a bot by accident.
 func (m *Manager) SetBotControl(b contracts.BotControl) {
 	m.bots = b
-}
-
-// SetSASecret stores the HMAC secret used to mint per-pod service-account tokens.
-// When set, each baked pod receives a CONTROL_PLANE_TOKEN env var containing a
-// signed token scoped to its kitchen so it can call back to the control plane
-// for agent delegation.
-func (m *Manager) SetSASecret(secret string) {
-	m.saSecret = secret
 }
 
 // Start spawns an agent process using the appropriate executor.
@@ -624,22 +614,9 @@ func (m *Manager) buildEnvironment(agent *models.Agent, port int) map[string]str
 		env["AGENTOVEN_CONTROL_PLANE_URL"] = cpURL
 	}
 
-	// Service-account token — lets the pod call back to the control plane for
-	// agent delegation (agentoven_delegate tool) using X-Service-Token auth.
-	if m.saSecret != "" {
-		tok, err := aoauth.GenerateToken(
-			[]byte(m.saSecret),
-			"agent:"+agent.Name,
-			agent.Kitchen,
-			"baker",
-			365*24*time.Hour,
-		)
-		if err == nil {
-			env["CONTROL_PLANE_TOKEN"] = tok
-		} else {
-			log.Warn().Err(err).Str("agent", agent.Name).Msg("failed to mint pod service-account token")
-		}
-	}
+	// The pod is given no control plane credential of its own. It used to get a one-year `baker` token here, which
+	// another agent's process could use to approve a paused refund (ADR-0064 S6); delegation and tool calls now go
+	// through the tool broker with a token for the one call in progress.
 
 	// Skills
 	if len(agent.Skills) > 0 {
