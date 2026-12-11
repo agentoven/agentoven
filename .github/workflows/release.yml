@@ -352,6 +352,10 @@ jobs:
 
       - name: Build and push
         uses: docker/build-push-action@v6
+        env:
+          # The action uploads a build record artifact (*.dockerbuild) by default. Create Release
+          # downloads every artifact of the run, and download-artifact cannot extract that one.
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: control-plane
           push: true
