@@ -190,18 +190,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Linux runners are pinned: ubuntu-latest moved to 26.04, whose tool cache has no Python 3.9,
+        # and the SDK still supports 3.9 (requires-python >= 3.9).
         include:
           # Linux x86_64 — manylinux (glibc)
           - target: x86_64-unknown-linux-gnu
-            os: ubuntu-latest
+            os: ubuntu-24.04
             manylinux: auto
           # Linux aarch64 — manylinux (glibc)
           - target: aarch64-unknown-linux-gnu
-            os: ubuntu-latest
+            os: ubuntu-24.04
             manylinux: '2_28'
           # Linux x86_64 — musl (Alpine)
           - target: x86_64-unknown-linux-musl
-            os: ubuntu-latest
+            os: ubuntu-24.04
             manylinux: musllinux_1_2
           # macOS Intel
           - target: x86_64-apple-darwin
