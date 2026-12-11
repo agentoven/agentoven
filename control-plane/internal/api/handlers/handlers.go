@@ -2952,6 +2952,9 @@ func (h *Handlers) DeleteKitchen(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handlers) A2AEndpoint(w http.ResponseWriter, r *http.Request) {
 	limitA2ABody(w, r)
+	if h.a2aV1(w, r, h.A2AEndpoint) {
+		return
+	}
 	var rpcReq struct {
 		Jsonrpc string          `json:"jsonrpc"`
 		Method  string          `json:"method"`
@@ -3617,24 +3620,40 @@ func (h *Handlers) ServeAgentCard(w http.ResponseWriter, r *http.Request) {
 			"organization": "AgentOven",
 			"url":          "https://agentoven.dev",
 		},
-		"supportedInterfaces": []map[string]string{
-			{
-				"url":             r.Host + "/a2a",
-				"protocolBinding": "jsonrpc-http",
-				"protocolVersion": "1.0",
-			},
-		},
-		"capabilities": map[string]bool{
-			"streaming":         true,
-			"pushNotifications": true,
-		},
+		"supportedInterfaces": []map[string]string{a2aInterface(r, "/a2a")},
+		"capabilities":        a2aCardCapabilities(),
+		"defaultInputModes":   []string{"text/plain"},
+		"defaultOutputModes":  []string{"text/plain"},
+		"skills":              []map[string]interface{}{},
 	}
 	w.Header().Set("Content-Type", "application/a2a+json")
 	json.NewEncoder(w).Encode(card)
 }
 
+// a2aInterface is the card entry for the JSON-RPC endpoint at path on this host.
+func a2aInterface(r *http.Request, path string) map[string]string {
+	scheme := "http"
+	if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+		scheme = "https"
+	}
+	return map[string]string{
+		"url":             scheme + "://" + r.Host + path,
+		"protocolBinding": "JSONRPC",
+		"protocolVersion": "1.0",
+	}
+}
+
+// a2aCardCapabilities is what the gateway offers: no streaming and no push notifications. Say so
+// on the card; a client that reads streaming:true will call a method that is not there.
+func a2aCardCapabilities() map[string]bool {
+	return map[string]bool{"streaming": false, "pushNotifications": false}
+}
+
 func (h *Handlers) A2AAgentEndpoint(w http.ResponseWriter, r *http.Request) {
 	limitA2ABody(w, r)
+	if h.a2aV1(w, r, h.A2AAgentEndpoint) {
+		return
+	}
 	agentName := chi.URLParam(r, "agentName")
 	kitchen := middleware.GetKitchen(r.Context())
 	envSlug := strings.TrimSpace(r.Header.Get("X-AO-Environment"))
@@ -3829,6 +3848,9 @@ func (h *Handlers) ResolveBackendEndpoint(agent *models.Agent) (string, string) 
 // K8s workload, falling back to the agent's global backend if no env workload exists.
 func (h *Handlers) A2AAgentEnvEndpoint(w http.ResponseWriter, r *http.Request) {
 	limitA2ABody(w, r)
+	if h.a2aV1(w, r, h.A2AAgentEnvEndpoint) {
+		return
+	}
 	agentName := chi.URLParam(r, "agentName")
 	envSlug := chi.URLParam(r, "envSlug")
 	kitchen := middleware.GetKitchen(r.Context())
@@ -4164,26 +4186,13 @@ func (h *Handlers) ServeAgentSpecificCard(w http.ResponseWriter, r *http.Request
 	agentName := chi.URLParam(r, "agentName")
 	kitchen := middleware.GetKitchen(r.Context())
 
-	scheme := "http"
-	if r.TLS != nil {
-		scheme = "https"
-	}
-	host := r.Host
-
 	agent, err := h.Store.GetAgent(r.Context(), kitchen, agentName)
 	if err != nil {
-		card := map[string]interface{}{
-			"name":        agentName,
-			"description": "Agent managed by AgentOven (not found)",
-			"supportedInterfaces": []map[string]string{
-				{
-					"url":             scheme + "://" + host + "/agents/" + agentName + "/a2a",
-					"protocolBinding": "jsonrpc-http",
-				},
-			},
-		}
 		w.Header().Set("Content-Type", "application/a2a+json")
-		json.NewEncoder(w).Encode(card)
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"error": "agent not found",
+		})
 		return
 	}
 
@@ -4193,29 +4202,27 @@ func (h *Handlers) ServeAgentSpecificCard(w http.ResponseWriter, r *http.Request
 			"id":          s,
 			"name":        s,
 			"description": "Skill: " + s,
+			"tags":        []string{},
 		})
 	}
 
+	version := agent.Version
+	if version == "" {
+		version = "0"
+	}
 	card := map[string]interface{}{
 		"name":        agent.Name,
 		"description": agent.Description,
-		"version":     agent.Version,
+		"version":     version,
 		"provider": map[string]string{
 			"organization": "AgentOven",
 			"url":          "https://agentoven.dev",
 		},
-		"supportedInterfaces": []map[string]string{
-			{
-				"url":             scheme + "://" + host + "/agents/" + agentName + "/a2a",
-				"protocolBinding": "jsonrpc-http",
-				"protocolVersion": "1.0",
-			},
-		},
-		"capabilities": map[string]bool{
-			"streaming":         true,
-			"pushNotifications": true,
-		},
-		"skills": skills,
+		"supportedInterfaces": []map[string]string{a2aInterface(r, "/agents/"+agentName+"/a2a")},
+		"capabilities":        a2aCardCapabilities(),
+		"defaultInputModes":   []string{"text/plain"},
+		"defaultOutputModes":  []string{"text/plain"},
+		"skills":              skills,
 	}
 	w.Header().Set("Content-Type", "application/a2a+json")
 	json.NewEncoder(w).Encode(card)

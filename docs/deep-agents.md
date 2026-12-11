@@ -39,7 +39,7 @@ The SDK's server speaks everything the control plane expects of an agent process
 |---|---|
 | `POST /invoke` | One call: `{message, session_id?}` returns `{response, usage, metadata?}` |
 | `POST /invoke/stream` | The same as server-sent events: `token`, `tool_call`, `todos`, then `done` |
-| `POST /a2a`, `POST /` | A2A JSON-RPC: `tasks/send`, `tasks/get`, `tasks/cancel` |
+| `POST /a2a`, `POST /` | A2A JSON-RPC: `tasks/send`, `tasks/get`, `tasks/cancel` (the runner speaks these; the gateway also answers the 1.0 names `SendMessage`, `GetTask`, `CancelTask`) |
 | `GET /health` | Liveness, polled by the control plane |
 
 It listens on `AGENT_PORT`, prints `AGENT_READY` once it is accepting connections, and refuses any

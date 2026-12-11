@@ -3,6 +3,7 @@ package executor_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -232,5 +233,43 @@ func TestHostedAgentListedApprovalToolIsHeldToo(t *testing.T) {
 	out := f.call("lookup_order", map[string]interface{}{"order_id": "A-1"})
 	if out.Approval != "expired" || len(f.gw.calls) != 0 {
 		t.Fatalf("Agent.ApprovalTools gates a brokered call as it gates a loop's: %+v", out)
+	}
+}
+
+func TestHostedDelegationIsBrokeredOnlyForAnAgentThatMayDelegate(t *testing.T) {
+	// The fixture agent has tools and no Subagents, so it is not an orchestrator: still refused.
+	f := newHostedFixture(t, true)
+	out := f.call("agentoven_delegate", map[string]interface{}{"agent": "helper", "message": "hi"})
+	if out.Kind != executor.HostedUnknownTool {
+		t.Fatalf("an agent with tools and no Subagents may not delegate: %+v", out)
+	}
+}
+
+func TestHostedDelegationRunsThroughTheSameAllowlistAsTheGoLoop(t *testing.T) {
+	f := newHostedFixture(t, true)
+	f.req.Agent.Subagents = []string{"helper"}
+	// A target outside Subagents is refused by the delegation handler itself, not by the broker's name check:
+	// the call was brokered (it is not "unknown"), and nothing reached the gateway.
+	out := f.call("agentoven_delegate", map[string]interface{}{"agent": "someone-else", "message": "hi"})
+	if out.Kind == executor.HostedUnknownTool {
+		t.Fatalf("an agent that names Subagents may delegate through the broker: %+v", out)
+	}
+	if !out.Result.IsError || !strings.Contains(out.Result.Content, "not in this agent's allowed subagents") {
+		t.Fatalf("the Subagents allowlist is enforced server side: %+v", out)
+	}
+	if len(f.gw.calls) != 0 {
+		t.Fatalf("a delegation is not a gateway call: %v", f.gw.calls)
+	}
+}
+
+func TestHostedOrchestratorWithNoToolsMayDelegate(t *testing.T) {
+	f := newHostedFixture(t, true)
+	f.req.Resolved = resolvedWithTools()
+	out := f.call("agentoven_delegate", map[string]interface{}{"message": "no target named"})
+	if out.Kind == executor.HostedUnknownTool {
+		t.Fatalf("an agent with no tools of its own is an orchestrator and may delegate: %+v", out)
+	}
+	if !out.Result.IsError || !strings.Contains(out.Result.Content, "requires 'agent' and 'message'") {
+		t.Fatalf("the delegation handler validates its own arguments: %+v", out)
 	}
 }

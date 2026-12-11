@@ -429,7 +429,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 | | OSS (Apache 2.0) | Enterprise |
 |---|---|---|
 | Agent Registry | ✅ Single-tenant | Multi-tenant, org hierarchy |
-| A2A + MCP | ✅ Full protocol | + cross-org federation |
+| A2A + MCP | ✅ A2A 1.0 send, get and cancel (no streaming or push notifications); MCP gateway | + cross-org federation |
 | CLI + SDKs | ✅ Full (55+ commands) | ✅ Full |
 | Model Router | ✅ Routing + fallback, per-run budgets | + cost optimizer, shared budgets (kitchen, agent, provider, key) |
 | Sessions | ✅ Multi-turn chat | ✅ Multi-turn chat |

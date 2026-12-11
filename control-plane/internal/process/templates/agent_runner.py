@@ -590,31 +590,22 @@ def _call_tool_via_control_plane(name, args):
 
 
 def _delegate_to_agent(agent_name, message, trace_id=""):
-    """Call another agent in the same kitchen via the control plane invoke API."""
-    if not CONTROL_PLANE_URL:
-        return "Delegation failed: AGENTOVEN_CONTROL_PLANE_URL is not configured"
+    """
+    Hand a subtask to another agent in the same kitchen.
+
+    The control plane runs it (ADR-0044), the same way it runs every other tool call of this process: the Subagents
+    allowlist, the delegation depth and cycle checks, the guardrails and the audit all apply, and the call carries the
+    credential the control plane gave this process for the call it is handling. This process used to post to the
+    public invoke route with no credential, which an installation that requires one refused (HTTP 401).
+    """
     if not agent_name:
         return "Delegation failed: target agent name is required"
-
-    url = f"{CONTROL_PLANE_URL.rstrip('/')}/api/v1/agents/{agent_name}/invoke"
-    body = json.dumps({"message": message}).encode("utf-8")
-    headers = {
-        "Content-Type": "application/json",
-        "X-Kitchen-Id": AGENT_KITCHEN,
-    }
-    if CONTROL_PLANE_TOKEN:
-        headers["X-Service-Token"] = CONTROL_PLANE_TOKEN
-
-    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-    try:
-        with _urlopen(req, timeout=60) as resp:
-            result = json.loads(resp.read().decode("utf-8"))
-        return result.get("response", json.dumps(result))
-    except urllib.error.HTTPError as e:
-        err = e.read().decode("utf-8", errors="replace")
-        return f"Delegation error ({e.code}): {err}"
-    except Exception as e:
-        return f"Delegation error: {e}"
+    if not message:
+        return "Delegation failed: a message is required"
+    result = _call_tool_via_control_plane("agentoven_delegate", {"agent": agent_name, "message": message})
+    if result.startswith("Tool error: "):
+        return "Delegation error: " + result[len("Tool error: "):]
+    return result
 
 
 # ── Agentic Loop ───────────────────────────────────────────────────────────────
@@ -849,7 +840,7 @@ def _get_agent_card():
         "url": f"http://localhost:{AGENT_PORT}",
         "version": "1.0.0",
         "capabilities": {
-            "streaming": True,
+            "streaming": False,
             "pushNotifications": False,
             "toolCalling": bool(RESOLVED_TOOLS),
         },

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **A2A: the gateway answers the 1.0 method names, and the agent card says only what it does.** `SendMessage`, `GetTask` and `CancelTask` on `/a2a`, `/agents/{name}/a2a` and `/env/{env}/agents/{name}/a2a` return the 1.0 shapes (`TASK_STATE_*` states, parts without a `type` field, `artifactId`, `contextId`, `ROLE_*`); a client written to the specification got "Method not found" before. `returnImmediately` maps to a non-blocking send. The older `tasks/send`, `tasks/get`, `tasks/cancel` are unchanged, because the workflow engine and the embedded runner use them. Streaming (`SendStreamingMessage`, `SubscribeToTask`), push notification configuration and `ListTasks` answer the error the specification names. The cards (`/a2a/.well-known/agent-card.json` and each agent's) advertised `streaming` and `pushNotifications` as true, which nothing implements; they now say false, name the binding `JSONRPC`, give the interface URL its scheme, and carry the required `defaultInputModes`, `defaultOutputModes` and `skills`. A card for an agent that does not exist answers 404 instead of a card.
+- **Fixed: a hosted agent's `agentoven_delegate` got 401.** The embedded runner delegated by posting to `/api/v1/agents/{name}/invoke` with no credential, and that route has required an identity since the A2A and invoke fix, so every delegation from a runner-hosted agent failed (for example a recipe step whose agent hands work to a sub-agent). Delegation now goes through `POST /api/v1/internal/tool-calls` with the call's run token, like every other tool call of a hosted process (ADR-0044), so the Subagents allowlist, the depth and cycle checks, the guardrails and the audit apply as they do in the Go loop. An agent with tools and no Subagents is still refused; an agent with no tools of its own may delegate within its kitchen, as before.
+
 ---
 
 ## [0.10.0] — 2026-12-06

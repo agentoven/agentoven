@@ -94,11 +94,22 @@ func (e *Executor) RunHostedToolCall(ctx context.Context, req HostedToolRequest)
 	agent := req.Agent
 	var schema map[string]interface{}
 	found := false
-	for _, t := range e.ToolsFor(agent, req.Resolved) {
-		// The virtual delegation tool is not brokered: it is not a kitchen tool and the runner has its own path for it.
-		if t.Name == req.Name && t.Name != "agentoven_delegate" {
+	tools := e.ToolsFor(agent, req.Resolved)
+	for _, t := range tools {
+		if t.Name == req.Name {
 			schema, found = t.Schema, true
 			break
+		}
+	}
+	// Delegation is brokered like any other call, so a hosted process hands work to another agent through the same
+	// path the Go loop does: the Subagents allowlist, the depth and cycle checks, the guardrails and the audit. It
+	// used to post to the public invoke route with no credential, which an installation that requires one refused.
+	// An agent with no tools of its own and no Subagents is an orchestrator and may delegate to any agent of its
+	// kitchen, as it can in the Go loop.
+	if req.Name == "agentoven_delegate" {
+		schema = nil // validated by its own handler
+		if !found && len(tools) == 0 && req.Resolved != nil {
+			found = true
 		}
 	}
 	if !found {

@@ -52,7 +52,7 @@ flowchart TB
 
         subgraph EDGE["Protocol edge"]
             rest["api/handlers<br/>REST /api/v1"]
-            a2a["a2a gateway<br/>JSON-RPC, tasks/sendSubscribe"]
+            a2a["a2a gateway<br/>JSON-RPC: SendMessage, GetTask, CancelTask"]
             sse["executor<br/>SSE stream"]
         end
 
