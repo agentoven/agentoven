@@ -64,6 +64,25 @@ func (h *RAGHandlers) RAGQuery(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if req.Strategy != "" {
+		offered := svc.Strategies()
+		known := false
+		names := make([]string, len(offered))
+		for i, st := range offered {
+			names[i] = string(st)
+			if st == req.Strategy {
+				known = true
+			}
+		}
+		if !known {
+			respondJSON(w, http.StatusBadRequest, map[string]interface{}{
+				"error":      fmt.Sprintf("unknown strategy %q", req.Strategy),
+				"strategies": names,
+			})
+			return
+		}
+	}
+
 	result, err := svc.Query(r.Context(), kitchen, req)
 	if err != nil {
 		log.Error().Err(err).Str("kitchen", kitchen).Str("provider", svc.Name()).Msg("RAG query failed")

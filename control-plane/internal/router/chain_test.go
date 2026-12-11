@@ -286,7 +286,7 @@ var classified = map[string]string{
 	"FreshProvider": "reads the store", "ProviderKey": "reads the store", "SelectAPIKey": "picks a key", "PriceFor": "reads prices", "Settle": "prices usage",
 	"AcceptsAudio": "capability", "Modalities": "capability", "Supports": "capability", "CheckModalities": "capability", "WebSearchOn": "capability",
 	"Blobs": "accessor", "CallCapturer": "accessor", "GetCostSummary": "reads", "ExternalizeMedia": "stores media",
-	"InvalidateProviderClient": "cache", "RegisterDriver": "setup", "SetBlobStore": "setup", "SetCallCapturer": "setup", "SetCatalog": "setup",
+	"InvalidateProviderClient": "cache", "RegisterDriver": "setup", "AllowStrategies": "setup", "SetBlobStore": "setup", "SetCallCapturer": "setup", "SetCatalog": "setup",
 	"SetContentGuard": "setup", "SetResponseCache": "setup", "SetSecretResolver": "setup", "SetSpendGate": "setup",
 }
 

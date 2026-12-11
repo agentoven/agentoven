@@ -142,7 +142,7 @@ func RequireIdentity(next http.Handler) http.Handler {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{
 				"error":   "authentication_required",
-				"message": "Invoking an agent requires authentication. Provide Authorization: Bearer <key>, X-API-Key, or X-Service-Token.",
+				"message": "Invoking an agent requires authentication. Provide Authorization: Bearer <key>, X-API-Key, X-Agent-Key or X-Service-Token.",
 			})
 			return
 		}

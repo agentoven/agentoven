@@ -95,6 +95,11 @@ type ModelRouter struct {
 	// Round-robin counter (atomic)
 	rrCounter uint64
 
+	// extraStrategies are the routing strategies beyond fallback that this installation offers. The community
+	// edition offers fallback only; an edition that sells the others turns them on with AllowStrategies.
+	strategyMu      sync.RWMutex
+	extraStrategies map[models.RoutingStrategy]bool
+
 	// Key rotation round-robin counter (atomic)
 	keyRRCounter uint64
 
@@ -877,7 +882,32 @@ func (mr *ModelRouter) routeStream(ctx context.Context, req *models.RouteRequest
 }
 
 // orderProviders sorts providers based on the routing strategy.
+// AllowStrategies turns on routing strategies beyond fallback (cost-optimized, latency-optimized, round-robin). Until
+// it is called, a request that names one is routed as fallback, so a community server does not offer them.
+func (mr *ModelRouter) AllowStrategies(strategies ...models.RoutingStrategy) {
+	mr.strategyMu.Lock()
+	defer mr.strategyMu.Unlock()
+	if mr.extraStrategies == nil {
+		mr.extraStrategies = map[models.RoutingStrategy]bool{}
+	}
+	for _, s := range strategies {
+		mr.extraStrategies[s] = true
+	}
+}
+
+func (mr *ModelRouter) strategyOffered(s models.RoutingStrategy) bool {
+	if s == "" || s == models.RoutingFallback {
+		return true
+	}
+	mr.strategyMu.RLock()
+	defer mr.strategyMu.RUnlock()
+	return mr.extraStrategies[s]
+}
+
 func (mr *ModelRouter) orderProviders(providers []models.ModelProvider, strategy models.RoutingStrategy, requestedModel string) []models.ModelProvider {
+	if !mr.strategyOffered(strategy) {
+		strategy = models.RoutingFallback
+	}
 	// Filter by model if specified
 	if requestedModel != "" {
 		var filtered []models.ModelProvider

@@ -88,17 +88,20 @@ Write the agent with the harness you like and run it under AgentOven.
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                   AgentOven Control Plane                     │
-│         (Registry · Router · RBAC · Cost · Tenancy)          │ ← Go
+│  Registry · Router · Executor loop · Guardrails · Audit      │ ← Go
 ├──────────────────────┬──────────────────────────────────────┤
 │    A2A Gateway       │         MCP Gateway                   │
 │  (Agent ↔ Agent)     │      (Agent ↔ Tools/Data)            │ ← Go
 ├──────────────────────┴──────────────────────────────────────┤
-│                   AgentOven Runtime                           │
-│     (Execute · Instrument · Route · Enforce Policies)        │ ← Rust
-├─────────┬─────────┬──────────┬──────────┬───────────────────┤
-│LangGraph│ CrewAI  │OpenAI SDK│ AutoGen  │ Custom Agents     │
-└─────────┴─────────┴──────────┴──────────┴───────────────────┘
+│  Agents. A native agent is run by the control plane's own    │
+│  loop. A framework agent (LangChain, LangGraph, Deep Agents, │
+│  CrewAI) or custom code is a process the control plane       │
+│  starts and calls over A2A; its tool calls come back through │
+│  the control plane.                                          │
+└─────────────────────────────────────────────────────────────┘
 ```
+
+The CLI, the Rust client and the `a2a-ao` crate are written in Rust; the control plane is Go.
 
 ## Quick Start
 
@@ -152,6 +155,11 @@ agentoven agent bake summarizer
 # Test it interactively
 agentoven agent test summarizer --interactive
 ```
+
+Running an agent through `invoke` or A2A needs a credential, even on a local server. Start the server with
+`AGENTOVEN_API_KEYS=<a key you choose>` and give the same key to the CLI and the SDKs (`--api-key`, or `AGENTOVEN_API_KEY`).
+Without one those calls answer 401. Starting a framework agent's own command or cloning its repository is off until the
+operator sets `AGENTOVEN_ALLOW_LOCAL_EXEC=true` (see [Deep Agents](docs/deep-agents.md)).
 
 ### Or use the Python SDK
 
