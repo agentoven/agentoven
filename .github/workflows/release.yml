@@ -479,8 +479,14 @@ jobs:
           # Per-platform packages first. A package version cannot be published twice, so on a
           # re-run of the same tag this reports the existing ones and carries on.
           npx napi prepublish -t npm --skip-gh-release || echo "prepublish: some platform packages already exist"
-          # prepublishOnly would run the step above a second time.
-          npm publish --ignore-scripts
+          # prepublishOnly would run the step above a second time. Like the crates job, skip a version
+          # that is already published (a re-run, or a tag that did not bump the SDK version).
+          version=$(node -p "require('./package.json').version")
+          if npm view "@agentoven/sdk@${version}" version >/dev/null 2>&1; then
+            echo "@agentoven/sdk ${version} is already published: skipping"
+          else
+            npm publish --ignore-scripts
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
