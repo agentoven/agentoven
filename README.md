@@ -60,10 +60,10 @@ AgentOven provides a unified control plane with:
 | 📝 **Prompt Studio** | Versioned prompt management with diff view and A/B variants |
 | 💬 **Sessions** | Multi-turn chat sessions with history, thinking mode, and streaming |
 | 🧠 **Pantry (Memory)** | Three-layer agent memory: Facts (long-term), Episodes (conversation history), Shelves (knowledge bases) |
-| 🛡️ **Guardrails** | Pre/post processing content filters and safety checks; workspace-level defaults with per-agent exceptions |
+| 🛡️ **Guardrails** | Input and output checks set on each agent: content filters, PII and secret detection, topic limits, prompt-injection heuristics, Llama Guard |
 | 🧪 **Evaluation** | Automated evals with LLM judges and regression detection |
 | 💰 **Cost Tracking** | Per-request token counting, tenant-level chargeback |
-| 🔐 **Governance** | Pluggable auth (API keys, service accounts, SSO), RBAC, audit logs |
+| 🔐 **Governance** | API keys, service-account tokens and scoped keys, tool approvals, per-run budgets, audit events |
 | 🔎 **RAG Pipelines** | 5 retrieval strategies with vector stores and embedding management |
 
 ## How AgentOven differs from Deep Agents
@@ -431,14 +431,14 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 | Agent Registry | ✅ Single-tenant | Multi-tenant, org hierarchy |
 | A2A + MCP | ✅ Full protocol | + cross-org federation |
 | CLI + SDKs | ✅ Full (55+ commands) | ✅ Full |
-| Model Router | ✅ Routing + fallback | + cost optimizer, budgets |
+| Model Router | ✅ Routing + fallback, per-run budgets | + cost optimizer, shared budgets (kitchen, agent, provider, key) |
 | Sessions | ✅ Multi-turn chat | ✅ Multi-turn chat |
 | **Pantry (Memory)** | ✅ Facts, Episodes, Knowledge Bases | + team-scoped memory, memory policies |
 | RAG Pipelines | ✅ 5 strategies | + quality monitor |
 | Workflow Patterns | ✅ All 6 patterns | + custom step plugins |
 | Observability | ✅ 7-day retention | 400-day, advanced analytics |
-| Guardrails | ✅ Built-in + workspace defaults | + LLM-judge, PII detection, compliance validators |
-| Auth | API keys, service tokens | SSO/SAML, OIDC, RBAC, audit logs |
+| Guardrails | ✅ Per-agent rules: content, PII and secrets, topics, prompt injection, Llama Guard | + workspace-wide rules, LLM-judge and webhook checks, compliance validators |
+| Auth | API keys, service tokens, scoped keys; audit events kept in memory | SSO/SAML, OIDC, RBAC, persistent audit trail |
 | Compliance | SOC2, GDPR | + FedRAMP, HIPAA, GxP |
 | Deployment | Self-hosted | + managed cloud, BYOC, SLA |
 
