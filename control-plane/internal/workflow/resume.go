@@ -270,6 +270,9 @@ func (e *Engine) keepLeases(ctx context.Context) {
 }
 
 func (e *Engine) renewLeases(ctx context.Context) {
+	if e.released.Load() {
+		return
+	}
 	held, err := e.resume.store.RenewRunLeases(ctx, e.resume.owner, e.resume.ttl)
 	if err != nil {
 		log.Warn().Err(err).Msg("Could not renew the leases on this process's runs; they stay running and are renewed on the next tick")
@@ -331,6 +334,7 @@ func (e *Engine) ReleaseRuns(ctx context.Context) {
 	for _, id := range ids {
 		e.lost.Store(id, true) // stop checkpointing: the next owner's checkpoints come first
 	}
+	e.released.Store(true)
 	if err := e.resume.store.ReleaseRunLeases(ctx, e.resume.owner); err != nil {
 		log.Warn().Err(err).Msg("Could not release the leases on this process's runs; they run out by themselves")
 	}
@@ -360,7 +364,7 @@ func (e *Engine) SetResumeHook(f func(kitchen, runID, recipe, outcome, detail st
 // ResumeRuns takes over every run that nobody executes (up to a batch) and carries each on from its
 // checkpoint. It returns how many it took. It is safe to call at any time and from several processes.
 func (e *Engine) ResumeRuns(ctx context.Context) int {
-	if e.resume == nil {
+	if e.resume == nil || e.released.Load() {
 		return 0
 	}
 	runs, err := e.resume.store.ClaimResumableRuns(ctx, e.resume.owner, e.resume.ttl, resumeBatch)

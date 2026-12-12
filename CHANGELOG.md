@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The community plan limits are enforced:** at most 10 agents and 2 model providers across the installation; creating more is refused (403 `plan_limit`) with a message saying how to get more. They were reported by `/api/v1/info` and never checked.
 - Setting a variable whose name looks like a credential (`*_PASSWORD`, `*_TOKEN`, `*_KEY`, `*SECRET*` and the like) is accepted with a warning: variables are stored in plain text and not redacted. The CLI prints it; the SDKs' `set_variables` / `setVariables` return it.
 - **Fixed: an approval and an expiry of the same pause could both win.** A decision sent while another caller had just claimed the pause (the run was briefly "running") carried the run on without a claim, so the run could be expired and also run. A decision is now refused unless the run is paused.
+- **Fixed: a control plane that released its recipe runs kept renewing their leases.** After `ReleaseRuns` (a graceful shutdown) the same process's lease loop extended the leases again, and could take the runs back, so the process started in its place could not take over a run paused at a gate until the old one exited.
 
 ---
 

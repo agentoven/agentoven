@@ -22,6 +22,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/agentoven/agentoven/control-plane/internal/executor"
@@ -76,8 +77,11 @@ type Engine struct {
 	resume    *resumeState
 	runStates sync.Map
 	lost      sync.Map
-	onResume  func(kitchen, runID, recipe, outcome, detail string)
-	readyURL  string
+	// released is set by ReleaseRuns: this process has given up its runs (it is shutting down), so it renews no
+	// lease and takes no run over; otherwise its lease loop would take back the runs it just released.
+	released atomic.Bool
+	onResume func(kitchen, runID, recipe, outcome, detail string)
+	readyURL string
 }
 
 // SetOIDCIssuer configures the expected OIDC issuer for same-tenant approver validation.
