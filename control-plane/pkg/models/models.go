@@ -219,10 +219,9 @@ type Agent struct {
 	// Only meaningful when Mode = "managed".
 	Runtime AgentRuntime `json:"runtime,omitempty" db:"runtime"`
 
-	// Entrypoint is the shell command used to start the user's process (local mode).
-	// Example: "python myagent.py"
-	// When Runtime != "agentoven" and Entrypoint is set, this replaces the embedded
-	// agent_runner.py. Docker mode uses it as a CMD override; K8s sets container command.
+	// Entrypoint is the shell command that starts the agent's own process, for example "python myagent.py".
+	// An agent with one runs its own code (RunsOwnCode); an agent without one runs on the control plane's loop
+	// and is never started. Docker mode uses it as a CMD override; K8s sets the container command.
 	Entrypoint string `json:"entrypoint,omitempty" db:"entrypoint"`
 
 	// RepoURL is an optional Git repository to clone/pull before starting the process
@@ -351,6 +350,19 @@ func (a Agent) MarshalJSON() ([]byte, error) {
 // the executor directly.
 func (a *Agent) IsFrameworkNative() bool {
 	return a.Runtime != "" && a.Runtime != RuntimeAgentOven
+}
+
+// RunsOwnCode reports whether the agent's logic is code of its own (a framework runtime, or a native agent
+// given its own entrypoint) that runs in a process. Every other managed agent runs on the control plane's
+// own loop on every route (ADR-0064 Phase 1: one engine for native agents); nothing is started for it and
+// nothing is proxied to a process for it.
+func (a *Agent) RunsOwnCode() bool {
+	return a.IsFrameworkNative() || strings.TrimSpace(a.Entrypoint) != ""
+}
+
+// RunsOnControlPlaneLoop reports whether the control plane's Go loop runs the agent on every route.
+func (a *Agent) RunsOnControlPlaneLoop() bool {
+	return a.IsManaged() && !a.RunsOwnCode()
 }
 
 // IsAgenticBot reports whether the agent is a computer-use bot (ao-bots). Such an agent is

@@ -212,7 +212,9 @@ func (h *Handlers) finishBake(kitchen, agentName, version, k8sNamespace string, 
 		}
 		return change, true
 	}
-	runsProcess := h.ProcessManager != nil && fresh.Mode != models.AgentModeExternal
+	// Only an agent with code of its own has a process; the control plane's loop runs every other managed agent
+	// (ADR-0064 Phase 1), so nothing is started for it and it needs no backend to be ready.
+	runsProcess := h.ProcessManager != nil && fresh.Mode != models.AgentModeExternal && fresh.RunsOwnCode()
 
 	if !recook {
 		if runsProcess {
@@ -224,7 +226,7 @@ func (h *Handlers) finishBake(kitchen, agentName, version, k8sNamespace string, 
 		}
 		// A managed agent must not be marked ready unless the gateway can resolve some backend for A2A
 		// traffic, or recipe steps see a false-ready agent and fail later with "No backend available".
-		if fresh.Mode != models.AgentModeExternal {
+		if fresh.Mode != models.AgentModeExternal && !fresh.RunsOnControlPlaneLoop() {
 			if backendURL, reason := h.ResolveBackendEndpoint(fresh); backendURL == "" {
 				h.burnt(kitchen, agentName, guard, "Agent has no backend after bake: "+reason, withNamespace(models.AgentLifecycle{}))
 				log.Warn().Str("agent", agentName).Str("reason", reason).Msg("Agent burnt: no backend after bake")

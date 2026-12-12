@@ -13,7 +13,7 @@ import (
 
 // Running an agent's own command, and cloning its repository, are the two ways a caller of the API can
 // make the server's machine do something (ADR-0064 part 1, S1, S2, S10). Both are off until the operator turns
-// them on. The embedded runner, which is AgentOven's own script, is not affected.
+// them on.
 
 // AllowLocalExecEnv turns on the two switches below. The operator of the server sets it; no API call can.
 const AllowLocalExecEnv = "AGENTOVEN_ALLOW_LOCAL_EXEC"

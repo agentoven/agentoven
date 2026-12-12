@@ -3,7 +3,6 @@ package process
 import (
 	"bufio"
 	"context"
-	"embed"
 	"fmt"
 	"net/http"
 	"os"
@@ -16,9 +15,6 @@ import (
 	"github.com/agentoven/agentoven/control-plane/pkg/models"
 	"github.com/rs/zerolog/log"
 )
-
-//go:embed templates/agent_runner.py
-var agentRunnerFS embed.FS
 
 // localProcess tracks a running Python subprocess.
 type localProcess struct {
@@ -44,7 +40,6 @@ func (p *localProcess) startReaper() { p.reap.Do(func() { go p.reaper() }) }
 type LocalExecutor struct {
 	mu        sync.Mutex
 	processes map[string]*localProcess // key: kitchen/agentName
-	scriptDir string                   // temp dir for extracted scripts
 	repoDir   string                   // base dir for git-cloned agent repos
 }
 
@@ -74,7 +69,7 @@ func (le *LocalExecutor) Alive(kitchen, agentName string, pid int) bool {
 
 // Start launches a Python process for the agent.
 // For framework-native agents with a RepoURL, the repo is cloned/pulled first.
-// If agent.Entrypoint is set, it is used instead of the embedded agent_runner.py.
+// The process runs agent.Entrypoint; an agent without one is never started (it runs on the control plane's loop).
 func (le *LocalExecutor) Start(ctx context.Context, agent *models.Agent, info *models.ProcessInfo, env map[string]string) error {
 	if err := checkLocalStart(agent); err != nil {
 		return err
@@ -90,32 +85,15 @@ func (le *LocalExecutor) Start(ctx context.Context, agent *models.Agent, info *m
 		log.Info().Str("agent", agent.Name).Str("repo", agent.RepoURL).Str("dir", dir).Msg("Repo ready")
 	}
 
-	// Find Python executable
-	pythonBin := findPython()
-	if pythonBin == "" && agent.Entrypoint == "" {
-		return fmt.Errorf("python3 not found in PATH — install Python 3.10+ to use local execution mode")
+	// ── The agent's own command ──
+	// There is no embedded runner any more (ADR-0064 Phase 1): an agent with no entrypoint runs on the control
+	// plane's loop and is never started here.
+	parts := strings.Fields(agent.Entrypoint)
+	if len(parts) == 0 {
+		return fmt.Errorf("agent %q has no entrypoint: it runs on the control plane's own loop, so there is no process to start", agent.Name)
 	}
-
-	// ── Select command: entrypoint override or embedded runner ──
-	var cmd *exec.Cmd
 	procCtx, cancel := context.WithCancel(context.Background())
-
-	if agent.Entrypoint != "" {
-		parts := strings.Fields(agent.Entrypoint)
-		if len(parts) == 0 {
-			cancel()
-			return fmt.Errorf("agent entrypoint is empty after parsing")
-		}
-		cmd = exec.CommandContext(procCtx, parts[0], parts[1:]...)
-	} else {
-		// Default: embedded agent_runner.py
-		scriptPath, err := le.ensureScript()
-		if err != nil {
-			cancel()
-			return fmt.Errorf("failed to extract agent runner script: %w", err)
-		}
-		cmd = exec.CommandContext(procCtx, pythonBin, scriptPath)
-	}
+	cmd := exec.CommandContext(procCtx, parts[0], parts[1:]...)
 
 	// Set working directory to cloned repo (if applicable)
 	if workDir != "" {
@@ -345,40 +323,6 @@ func (le *LocalExecutor) GetLogBuffer(kitchen, agentName string) *LogBuffer {
 		return nil
 	}
 	return proc.logs
-}
-
-// ensureScript extracts the embedded agent_runner.py to a temp directory.
-func (le *LocalExecutor) ensureScript() (string, error) {
-	le.mu.Lock()
-	defer le.mu.Unlock()
-
-	if le.scriptDir != "" {
-		path := filepath.Join(le.scriptDir, "agent_runner.py")
-		if _, err := os.Stat(path); err == nil {
-			return path, nil
-		}
-	}
-
-	// Create temp directory
-	dir, err := os.MkdirTemp("", "agentoven-runners-*")
-	if err != nil {
-		return "", err
-	}
-	le.scriptDir = dir
-
-	// Read embedded script
-	data, err := agentRunnerFS.ReadFile("templates/agent_runner.py")
-	if err != nil {
-		return "", fmt.Errorf("failed to read embedded agent runner: %w", err)
-	}
-
-	// Write to temp file
-	path := filepath.Join(dir, "agent_runner.py")
-	if err := os.WriteFile(path, data, 0755); err != nil {
-		return "", err
-	}
-
-	return path, nil
 }
 
 // waitForHealth polls the agent's health endpoint until it responds.

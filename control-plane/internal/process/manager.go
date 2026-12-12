@@ -19,6 +19,7 @@ package process
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/agentoven/agentoven/control-plane/pkg/a2aauth"
 	"github.com/agentoven/agentoven/control-plane/pkg/contracts"
@@ -30,6 +31,9 @@ import (
 	"github.com/agentoven/agentoven/control-plane/pkg/models"
 	"github.com/rs/zerolog/log"
 )
+
+// ErrRunsOnLoop is returned by Start for an agent with no code of its own: the control plane's loop runs it.
+var ErrRunsOnLoop = errors.New("this agent has no code of its own (no framework runtime, no entrypoint): it runs on the control plane's loop, so there is no process to start")
 
 // portAllocator provides sequential ports for agent processes.
 type portAllocator struct {
@@ -161,6 +165,11 @@ func (m *Manager) SetBotControl(b contracts.BotControl) {
 // It allocates a port, sets up environment variables from the agent's
 // resolved config, and tracks the process for lifecycle management.
 func (m *Manager) Start(ctx context.Context, agent *models.Agent) (*models.ProcessInfo, error) {
+	// One engine for native agents (ADR-0064 Phase 1): an agent with no code of its own runs on the control
+	// plane's loop in every mode, so there is nothing to start for it (the embedded runner is gone).
+	if agent.RunsOnControlPlaneLoop() {
+		return nil, ErrRunsOnLoop
+	}
 	key := processKey(agent.Kitchen, agent.Name)
 
 	// Determine execution mode; AGENTOVEN_DEFAULT_EXEC_MODE lets deployments
@@ -643,10 +652,10 @@ func (m *Manager) buildEnvironment(agent *models.Agent, port int) map[string]str
 	return env
 }
 
-// toolsForProcess is the tool list a process is given. The embedded runner calls a tool by asking the control plane
-// (ADR-0044) and needs a tool's name and schema only, so it is not told where the tool lives: an endpoint it is not
-// meant to call is one it cannot call by mistake or after a compromise. An agent with its own entrypoint, or one that
-// runs a framework, reads the whole entry as before.
+// toolsForProcess is the tool list a process is given. A process without code of its own would call a tool by asking
+// the control plane (ADR-0044) and need a tool's name and schema only, so it is not told where the tool lives. Since
+// ADR-0064 Phase 1 no such process is started; an agent with its own entrypoint, or one that runs a framework, reads
+// the whole entry as before.
 func toolsForProcess(agent *models.Agent) []models.ResolvedTool {
 	tools := agent.ResolvedConfig.Tools
 	if agent.Entrypoint != "" || agent.IsFrameworkNative() {

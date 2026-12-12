@@ -147,6 +147,7 @@ func a2aCall(t *testing.T, src *wsSource, ownRules []models.Guardrail, backend *
 		h.SetGuardrailPolicy(src)
 	}
 	_ = s.CreateAgent(context.Background(), &models.Agent{Name: "step-agent", Kitchen: "default", Mode: models.AgentModeManaged, Status: models.AgentStatusReady,
+		Runtime:    models.RuntimeCustom, // a deployed process with code of its own (ADR-0064 Phase 1)
 		Guardrails: ownRules, Process: &models.ProcessInfo{Status: models.ProcessRunning, Endpoint: backend.URL}})
 	body, _ := json.Marshal(map[string]interface{}{"jsonrpc": "2.0", "id": 7, "method": method,
 		"params": map[string]interface{}{"message": map[string]interface{}{"role": "user", "parts": []map[string]string{{"type": "text", "text": text}}}}})

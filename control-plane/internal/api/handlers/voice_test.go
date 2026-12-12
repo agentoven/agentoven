@@ -207,7 +207,7 @@ func TestInvokeAgentVoiceThroughARunningPod(t *testing.T) {
 	_ = s.CreateProvider(ctx, &models.ModelProvider{Name: "oai", Kitchen: "default", Kind: "openai", Endpoint: oai.URL,
 		Models: []string{"gpt-4o"}, IsDefault: true, Config: map[string]interface{}{"api_key": "k"}})
 	_ = s.CreateAgent(ctx, &models.Agent{Name: "podded", Kitchen: "default", Mode: models.AgentModeManaged, Status: models.AgentStatusReady,
-		ModelProvider: "oai", ModelName: "gpt-4o",
+		Runtime: models.RuntimeCustom, ModelProvider: "oai", ModelName: "gpt-4o",
 		Process:        &models.ProcessInfo{Status: models.ProcessRunning, Endpoint: pod.srv.URL},
 		ResolvedConfig: &models.ResolvedIngredients{Model: &models.ResolvedModel{Provider: "oai", Kind: "openai", Model: "gpt-4o"}}})
 

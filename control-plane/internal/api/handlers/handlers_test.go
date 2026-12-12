@@ -412,12 +412,14 @@ func TestA2AAgentEndpoint_NotReady(t *testing.T) {
 func TestA2AAgentEndpoint_NoBackend(t *testing.T) {
 	h, s := newTestHandlers(t)
 
-	// Create a ready agent with NO process and no backend endpoint
+	// A ready agent with code of its own (a framework runtime), NO process and no backend endpoint. A native
+	// agent has no backend to miss: the control plane's loop runs it (TestA2AAgentEndpointRunsANativeAgentOnTheLoop).
 	err := s.CreateAgent(context.Background(), &models.Agent{
 		Name:    "no-backend",
 		Kitchen: "default",
 		Status:  models.AgentStatusReady,
 		Mode:    models.AgentModeManaged,
+		Runtime: models.RuntimeLangGraph,
 	})
 	if err != nil {
 		t.Fatalf("seedAgent error: %v", err)

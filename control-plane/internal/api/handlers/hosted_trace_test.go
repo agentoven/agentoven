@@ -31,7 +31,7 @@ func TestAHostedRunnersTurnsBecomeSpansWithThinkingAndCost(t *testing.T) {
 	}))
 	defer proc.Close()
 
-	agent := nativeAgent(models.RuntimeAgentOven, proc.URL)
+	agent := nativeAgent(models.RuntimeCustom, proc.URL) // a hosted process with code of its own
 	agent.Guardrails = nil
 	agent.ModelProvider, agent.ModelName = "oa", "gpt-4o"
 	h, s := newNativeHandlers(t, agent)

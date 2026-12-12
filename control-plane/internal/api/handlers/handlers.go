@@ -3234,7 +3234,11 @@ func (h *Handlers) handleA2ATaskSend(w http.ResponseWriter, r *http.Request, par
 		// Guardrails: the workspace rules on top of the agent's own, on what comes in and
 		// (below) on what goes out — the same whether the agent runs in-process or in a
 		// separately deployed process. If they cannot be established the agent is not run.
-		gr, grErr := h.guardrailsFor(r.Context(), agent, agent.Guardrails)
+		base := agent.Guardrails
+		if envGR, ok := a2aGuardrailsFrom(r.Context()); ok {
+			base = envGR // the environment's guardrails, when the call came to an environment's A2A path
+		}
+		gr, grErr := h.guardrailsFor(r.Context(), agent, base)
 		if grErr != nil {
 			log.Error().Err(grErr).Str("agent", agentName).Msg("refusing A2A task: workspace guardrails could not be applied")
 			h.emitGuardrailAudit(r.Context(), agent.Kitchen, agentName, "policy", nil, grErr)
@@ -3684,6 +3688,24 @@ func (h *Handlers) A2AAgentEndpoint(w http.ResponseWriter, r *http.Request) {
 			},
 			"id": nil,
 		})
+		return
+	}
+
+	// One engine for native agents (ADR-0064 Phase 1): an agent with no code of its own is run by the control
+	// plane's loop here, as /a2a and /invoke run it; it has no process to proxy to.
+	if agent.RunsOnControlPlaneLoop() {
+		ctx := r.Context()
+		if envSlug != "" && h.AgentEnvStore != nil {
+			if ae, err := h.AgentEnvStore.GetAgentEnvironment(ctx, kitchen, agentName, envSlug); err == nil {
+				if ae.Status != models.AgentEnvStatusReady {
+					a2aRPCError(w, nil, -32002, "Environment not ready", fmt.Sprintf("Agent '%s' in environment '%s' is %s", agentName, envSlug, ae.Status))
+					return
+				}
+				h.emitEnvA2AAudit(ctx, kitchen, agentName, envSlug)
+				ctx = withA2AGuardrails(ctx, h.resolveEnvGuardrails(agent.Guardrails, ae))
+			}
+		}
+		h.a2aOnLoop(w, r.WithContext(ctx), agentName)
 		return
 	}
 
@@ -5204,7 +5226,7 @@ func (h *Handlers) InvokeAgent(w http.ResponseWriter, r *http.Request) {
 	// A running pod is sent text only, so a message with media is answered by the in-process
 	// executor instead (as A2A does for these agents).
 	// So is a native agent's call that names a stored session (keepsOwnTranscript).
-	if agent.Process != nil && agent.Process.Status == models.ProcessRunning && len(mediaParts) == 0 &&
+	if agent.RunsOwnCode() && agent.Process != nil && agent.Process.Status == models.ProcessRunning && len(mediaParts) == 0 &&
 		!h.keepsOwnTranscript(r, agent, req.SessionID) {
 		hostedCtx, endRun := h.beginHostedRun(withThinking(withCallerSession(r.Context(), req.SessionID), req.ThinkingEnabled), agent)
 		response, traceRecord, err := h.proxyToProcess(hostedCtx, agent, req.Message, sanitizedVars, nil, kitchen)
@@ -5474,7 +5496,7 @@ func (h *Handlers) StreamInvokeAgent(w http.ResponseWriter, r *http.Request) {
 	// A running pod is sent text only, so a message with media is streamed from the
 	// in-process executor instead.
 	// So is a native agent's call that names a stored session (keepsOwnTranscript).
-	if agent.Process != nil && agent.Process.Status == models.ProcessRunning && len(mediaParts) == 0 &&
+	if agent.RunsOwnCode() && agent.Process != nil && agent.Process.Status == models.ProcessRunning && len(mediaParts) == 0 &&
 		!h.keepsOwnTranscript(r, agent, req.SessionID) {
 		sanitizedVars := req.Variables
 		if sanitizedVars == nil {

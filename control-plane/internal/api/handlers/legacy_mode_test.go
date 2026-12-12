@@ -25,7 +25,7 @@ func TestAnAgentWithNoModeIsCalledLikeAManagedOne(t *testing.T) {
 	}))
 	defer proc.Close()
 
-	agent := nativeAgent(models.RuntimeAgentOven, proc.URL)
+	agent := nativeAgent(models.RuntimeCustom, proc.URL) // a process with code of its own
 	agent.Guardrails = nil
 	agent.Mode = "" // as stored by an older version
 	h, _ := newNativeHandlers(t, agent)

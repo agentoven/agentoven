@@ -18,6 +18,7 @@ func a2aCallParts(t *testing.T, backend *a2aBackend, parts []map[string]interfac
 	h.Guardrails = &guardrails.CommunityGuardrailService{}
 	h.SetGuardrailPolicy(&wsSource{rules: []models.Guardrail{blockWord("ws-1", true)}})
 	_ = s.CreateAgent(context.Background(), &models.Agent{Name: "step-agent", Kitchen: "default", Mode: models.AgentModeManaged, Status: models.AgentStatusReady,
+		Runtime: models.RuntimeCustom, // a process with code of its own: only those are proxied (ADR-0064 Phase 1)
 		Process: &models.ProcessInfo{Status: models.ProcessRunning, Endpoint: backend.URL}})
 	body, _ := json.Marshal(map[string]interface{}{"jsonrpc": "2.0", "id": 7, "method": "tasks/send",
 		"params": map[string]interface{}{"message": map[string]interface{}{"role": "user", "parts": parts}}})

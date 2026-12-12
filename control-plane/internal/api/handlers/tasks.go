@@ -252,12 +252,12 @@ func (h *Handlers) CreateTask(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, fmt.Sprintf("agent '%s' is in '%s' mode; tasks run managed agents", agent.Name, agent.Mode))
 		return
 	}
-	if agent.IsFrameworkNative() || (agent.Process != nil && agent.Process.Status == models.ProcessRunning) {
+	if agent.RunsOwnCode() {
 		// Their model calls are made inside the user's process, where the control plane can
 		// neither cap what they spend nor checkpoint them. Say so rather than run them uncapped.
 		respondJSON(w, http.StatusUnprocessableEntity, map[string]interface{}{
 			"error":   "unsupported_agent",
-			"message": "background tasks run on AgentOven's own agent loop, where spend caps and checkpoints are enforced; framework-native and process-backed agents run their own loop and can be invoked, but not run as tasks",
+			"message": "background tasks run on AgentOven's own agent loop, where spend caps and checkpoints are enforced; agents that run their own code (a framework runtime or an entrypoint) run their own loop and can be invoked, but not run as tasks",
 		})
 		return
 	}

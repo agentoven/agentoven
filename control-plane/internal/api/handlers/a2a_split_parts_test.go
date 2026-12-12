@@ -64,6 +64,7 @@ func a2aSplit(t *testing.T, rules []models.Guardrail, pod *a2aPod, texts ...stri
 	h.Guardrails = &guardrails.CommunityGuardrailService{}
 	h.SetGuardrailPolicy(&wsSource{rules: rules})
 	_ = s.CreateAgent(context.Background(), &models.Agent{Name: "step-agent", Kitchen: "default", Mode: models.AgentModeManaged, Status: models.AgentStatusReady,
+		Runtime: models.RuntimeCustom, // a process with code of its own: only those are proxied (ADR-0064 Phase 1)
 		Process: &models.ProcessInfo{Status: models.ProcessRunning, Endpoint: pod.URL}})
 	var parts []map[string]string
 	for _, tx := range texts {
@@ -132,6 +133,7 @@ func TestA2ATasksGetResultPassesTheOutputRules(t *testing.T) {
 	h.Guardrails = &guardrails.CommunityGuardrailService{}
 	h.SetGuardrailPolicy(&wsSource{rules: []models.Guardrail{rule}})
 	_ = s.CreateAgent(context.Background(), &models.Agent{Name: "step-agent", Kitchen: "default", Mode: models.AgentModeManaged, Status: models.AgentStatusReady,
+		Runtime: models.RuntimeCustom, // a process with code of its own: only those are proxied (ADR-0064 Phase 1)
 		Process: &models.ProcessInfo{Status: models.ProcessRunning, Endpoint: pod.URL}})
 	body := `{"jsonrpc":"2.0","id":7,"method":"tasks/get","params":{"id":"t1"}}`
 	rec := call(h.A2AAgentEndpoint, "/agents/step-agent/a2a", body, map[string]string{"agentName": "step-agent"})

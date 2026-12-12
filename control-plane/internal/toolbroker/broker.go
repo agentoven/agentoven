@@ -1,7 +1,7 @@
 // Package toolbroker issues and checks the credential a hosted agent process uses to ask the control plane to
 // run a tool call for it (ADR-0044).
 //
-// A process the platform launched (the embedded agent_runner.py) used to call every tool's endpoint itself, which
+// A process the platform launched (the embedded agent_runner.py, removed in ADR-0064 Phase 1) used to call every tool's endpoint itself, which
 // bypassed the approval policy, the guardrails, the egress guard and the audit, and could not reach a native
 // ("pack://") tool at all. It now posts the call to the control plane, presenting a token the control plane gave it
 // for the one call it is handling. The token is not a user identity and opens nothing but that route.

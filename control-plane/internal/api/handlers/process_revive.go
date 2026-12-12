@@ -23,7 +23,7 @@ var reviveLocks sync.Map // "kitchen/agent" -> *sync.Mutex
 // agents are somebody else's, and agents on Kubernetes belong to the cluster and its operator:
 // starting them from here would roll their deployment.
 func (h *Handlers) ownsProcess(agent *models.Agent) bool {
-	if h.ProcessManager == nil || agent.Mode == models.AgentModeExternal {
+	if h.ProcessManager == nil || agent.Mode == models.AgentModeExternal || agent.RunsOnControlPlaneLoop() {
 		return false
 	}
 	mode := agent.ExecutionMode
