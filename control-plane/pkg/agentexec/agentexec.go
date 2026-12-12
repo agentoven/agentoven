@@ -131,3 +131,16 @@ func New(s Store, r *ModelRouter, gw ToolGateway, sess contracts.SessionStore) R
 // MaybeRunWorkerSandbox must be called first in a server's main: when the process was started as a worker's
 // sandbox launcher (ADR-0064 part 7.3) it confines itself and execs the worker, and never returns.
 func MaybeRunWorkerSandbox() { worker.MaybeRunSandboxLauncher() }
+
+// A host runs a worker's step (ADR-0064 part 7.3). The community edition has the inline host; an edition may give
+// the dispatcher another (Docker, Kubernetes, a serverless platform).
+type (
+	WorkerHost = worker.Host
+	WorkerJob  = worker.Job
+)
+
+// InstallWorkerRuntime writes the embedded agentoven_runtime package under dir; the result goes on PYTHONPATH.
+func InstallWorkerRuntime(dir string) (string, error) { return worker.InstallRuntime(dir) }
+
+// ErrWorkerTimeout is a step that ran past its time limit.
+var ErrWorkerTimeout = worker.ErrTimeout
