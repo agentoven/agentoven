@@ -551,6 +551,18 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/internal/runs/{runId}/effects"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/internal/runs/{runId}/effects/{key}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/internal/runs/{runId}/state/{name}"
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/judges"
   },
   {
@@ -1415,6 +1427,10 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/internal/runs/{runId}/effects"
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/internal/tool-calls"
   },
   {
@@ -1988,6 +2004,10 @@
   {
    "method": "PUT",
    "path": "/api/v1/guardrails/{id}"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/internal/runs/{runId}/state/{name}"
   },
   {
    "method": "PUT",

@@ -55,8 +55,11 @@ type (
 	RecordTx        = executor.RecordTx
 	RunMeta         = executor.RunMeta
 	LogJournal      = executor.LogJournal
-	TaskLeases      = executor.TaskLeases
-	LeaseState      = executor.LeaseState
+	// The worker-written run record (ADR-0064 part 8).
+	EffectJournal = executor.EffectJournal
+	Effect        = executor.Effect
+	TaskLeases    = executor.TaskLeases
+	LeaseState    = executor.LeaseState
 	// Fence is a task runner's proof that it still holds the task (see FenceFrom): a RecordLog that
 	// receives a context carrying one must refuse the write, with ErrFenced, unless the lease is
 	// still held at Fence.Epoch.
