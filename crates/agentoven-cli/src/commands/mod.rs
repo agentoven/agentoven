@@ -5,6 +5,7 @@ pub mod apply;
 pub mod approvals;
 pub mod budgets;
 pub mod cache;
+pub mod code;
 pub mod config_cmd;
 pub mod connector;
 pub mod dashboard;
@@ -112,6 +113,17 @@ pub enum Commands {
     /// 📝 Manage versioned prompt templates.
     #[command(subcommand)]
     Prompt(prompt::PromptCommands),
+
+    /// 🚚 Deploy an agent's code (a folder, or a public repository) as a new version.
+    Deploy(code::DeployArgs),
+
+    /// 📦 An agent's code versions: list, activate, delete.
+    #[command(subcommand)]
+    Code(code::CodeCommands),
+
+    /// 🔧 An agent's variables (plain values; secrets are Pro).
+    #[command(subcommand)]
+    Vars(code::VarsCommands),
 
     /// 📖 Manage recipes (multi-agent workflows).
     #[command(subcommand)]
@@ -307,6 +319,9 @@ pub async fn execute(cli: Cli) -> anyhow::Result<()> {
             packs::execute(cmd, signing::client_with(url, api_key, kitchen)?).await
         }
         Commands::Prompt(cmd) => prompt::execute(cmd).await,
+        Commands::Deploy(args) => code::deploy(args).await,
+        Commands::Code(cmd) => code::execute_code(cmd).await,
+        Commands::Vars(cmd) => code::execute_vars(cmd).await,
         Commands::Recipe(cmd) => recipe::execute(cmd).await,
         Commands::Session(cmd) => {
             session::execute(

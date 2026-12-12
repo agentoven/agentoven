@@ -99,6 +99,29 @@ export class AgentOvenAPIError extends Error {
   }
 }
 
+/** One stored version of an agent's code (ADR-0064). */
+export interface CodeVersion {
+  number: number;
+  digest: string;
+  source: 'upload' | 'git';
+  repo_url?: string;
+  ref?: string;
+  commit?: string;
+  size: number;
+  files: number;
+  manifest: { entrypoint?: string; framework?: string; variables?: { name: string; secret?: boolean; required?: boolean }[] };
+  created_at: string;
+  current?: boolean;
+  runs_waiting?: number;
+}
+
+/** The reply to a deploy. */
+export interface CodeDeployReply {
+  version: CodeVersion;
+  created: boolean;
+  missing_variables?: string[];
+}
+
 /** A prompt template at one version. */
 export interface Prompt {
   id: string;
@@ -506,6 +529,64 @@ export class ProClient {
       }
     }
     return null;
+  }
+
+  // ── Code versions and variables (ADR-0064) ────────────────────────────────
+
+  /** Upload an agent's code (a gzip-compressed tar archive) as a new version. */
+  async uploadCode(agent: string, archive: Uint8Array): Promise<CodeDeployReply> {
+    const res = await fetch(`${this.baseUrl}/api/v1/agents/${seg(agent)}/code`, {
+      method: 'POST',
+      headers: { ...this.headers(), 'Content-Type': 'application/gzip' },
+      body: archive as unknown as BodyInit,
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+    const text = await res.text();
+    let detail: unknown = text;
+    try {
+      detail = JSON.parse(text);
+    } catch {
+      /* keep the text */
+    }
+    if (!res.ok) {
+      if (isRouterMiss(res.status, detail)) {
+        const edition = await this.communityEdition();
+        if (edition) throw new ProFeatureRequired(res.status, detail, 'POST', `/api/v1/agents/${seg(agent)}/code`, edition);
+      }
+      throw apiError(res.status, detail, res.headers);
+    }
+    return detail as CodeDeployReply;
+  }
+
+  /** Deploy a public https repository at `ref`; it is cloned now and the commit it resolved to is stored. */
+  async deployCodeFromGit(agent: string, repoUrl: string, ref = ''): Promise<CodeDeployReply> {
+    return this.post(`/api/v1/agents/${seg(agent)}/code/git`, { repo_url: repoUrl, ref });
+  }
+
+  /** The agent's code versions, the current one, and how many runs wait on each. */
+  async listCodeVersions(agent: string): Promise<{ versions: CodeVersion[]; current: number }> {
+    return this.get(`/api/v1/agents/${seg(agent)}/code`);
+  }
+
+  /** Make a version the one new runs use (refused while a required variable has no value). */
+  async activateCodeVersion(agent: string, number: number): Promise<{ version: CodeVersion; current: number }> {
+    return this.post(`/api/v1/agents/${seg(agent)}/code/${Math.trunc(number)}/activate`, {});
+  }
+
+  /** Delete a version (refused for the current version and one a run waits on). */
+  async deleteCodeVersion(agent: string, number: number): Promise<void> {
+    await this.delete(`/api/v1/agents/${seg(agent)}/code/${Math.trunc(number)}`);
+  }
+
+  /** The agent's variables. */
+  async getVariables(agent: string): Promise<Record<string, string>> {
+    const r = await this.get<{ variables?: Record<string, string> }>(`/api/v1/agents/${seg(agent)}/variables`);
+    return r?.variables ?? {};
+  }
+
+  /** Replace the agent's variables (plain values on the community edition). */
+  async setVariables(agent: string, variables: Record<string, string>): Promise<void> {
+    await this.put(`/api/v1/agents/${seg(agent)}/variables`, variables);
   }
 
   // ── Prompt store ───────────────────────────────────────────────────────────

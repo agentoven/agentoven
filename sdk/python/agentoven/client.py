@@ -2032,6 +2032,39 @@ class AgentOvenClient(TaskMethods):
         """One baked version of an agent (``0.1.0`` is the first bake)."""
         return self._get(f"/api/v1/agents/{_seg(name)}/versions/{_seg(version)}")
 
+    # ── Code versions and variables (ADR-0064) ──────────────────────────────
+
+    def upload_code(self, agent: str, archive: bytes) -> dict[str, Any]:
+        """Upload an agent's code (a gzip-compressed tar archive) as a new version. Reply:
+        ``{"version": ..., "created": bool, "missing_variables": [...]}``; ``created`` is false when the
+        code equals the latest version."""
+        return self._request_bytes("POST", f"/api/v1/agents/{_seg(agent)}/code", archive, "application/gzip")
+
+    def deploy_code_from_git(self, agent: str, repo_url: str, ref: str = "") -> dict[str, Any]:
+        """Deploy a public https repository at ``ref``; the control plane clones it now and stores the commit
+        it resolved to as a new version."""
+        return self._post(f"/api/v1/agents/{_seg(agent)}/code/git", {"repo_url": repo_url, "ref": ref})
+
+    def list_code_versions(self, agent: str) -> dict[str, Any]:
+        """``{"versions": [...], "current": N}``; each version says how many runs still wait on it."""
+        return self._get(f"/api/v1/agents/{_seg(agent)}/code")
+
+    def activate_code_version(self, agent: str, number: int) -> dict[str, Any]:
+        """Make version ``number`` the one new runs use (refused while a required variable has no value)."""
+        return self._post(f"/api/v1/agents/{_seg(agent)}/code/{int(number)}/activate", {})
+
+    def delete_code_version(self, agent: str, number: int) -> None:
+        """Delete a version (refused for the current version and one a run waits on)."""
+        self._delete(f"/api/v1/agents/{_seg(agent)}/code/{int(number)}")
+
+    def get_variables(self, agent: str) -> dict[str, str]:
+        """The agent's variables."""
+        return (self._get(f"/api/v1/agents/{_seg(agent)}/variables") or {}).get("variables", {}) or {}
+
+    def set_variables(self, agent: str, variables: dict[str, str]) -> None:
+        """Replace the agent's variables. The community edition takes plain values only."""
+        self._put(f"/api/v1/agents/{_seg(agent)}/variables", dict(variables))
+
     # ── Prompt store ──────────────────────────────────────────────────────
 
     def list_prompts(self) -> list[dict[str, Any]]:

@@ -134,6 +134,17 @@ func NewRouter(cfg *config.Config, h *handlers.Handlers, rh *handlers.RAGHandler
 				r.Get("/config", h.GetAgentConfig)
 				r.Get("/validate", h.ValidateAgent)
 				r.Get("/draft/diff", h.GetAgentDraftDiff)
+				// Code versions and variables (ADR-0064 part 4 and 6).
+				r.Route("/code", func(r chi.Router) {
+					r.Get("/", h.ListCodeVersions)
+					r.Post("/", h.UploadCodeVersion)
+					r.Post("/git", h.DeployCodeFromGit)
+					r.Get("/{number}", h.GetCodeVersion)
+					r.Post("/{number}/activate", h.ActivateCodeVersion)
+					r.Delete("/{number}", h.DeleteCodeVersion)
+				})
+				r.Get("/variables", h.GetAgentVariables)
+				r.Put("/variables", h.PutAgentVariables)
 				r.Get("/process", h.GetAgentProcess)
 
 				// Invoke routes always require a resolved identity — regardless of the

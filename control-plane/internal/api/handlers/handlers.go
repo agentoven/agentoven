@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/agentoven/agentoven/control-plane/internal/codeversion"
 	"io"
 	"net"
 	"net/http"
@@ -118,6 +119,12 @@ type Handlers struct {
 	A2ASecret []byte
 	// ToolBroker issues the run tokens hosted processes use to ask the control plane to run a tool call (ADR-0044).
 	ToolBroker *toolbroker.Broker
+	// CodeStore keeps agents' code versions and variables (ADR-0064 part 4); opened under the data directory
+	// when nil. CodeCloner fetches a repository at deploy (nil: git). CodeSecretsAllowed is set by an edition
+	// with secrets (Pro): the community edition refuses code that declares a secret and values that name one.
+	CodeStore          *codeversion.Store
+	CodeCloner         codeversion.Cloner
+	CodeSecretsAllowed bool
 
 	// Notifier sends notifications and holds the connections listening to websocket channels.
 	Notifier *notify.Service

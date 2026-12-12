@@ -839,6 +839,102 @@ impl AgentOvenClient {
         Ok(resp.json().await?)
     }
 
+    // ── Code versions and variables (ADR-0064 parts 4 and 6) ─────
+
+    /// Upload an agent's code (a gzip-compressed tar archive) as a new version. The reply is
+    /// `{version, created, missing_variables}`; `created` is false when the code equals the latest version.
+    pub async fn upload_code(
+        &self,
+        agent: &str,
+        archive: Vec<u8>,
+    ) -> anyhow::Result<serde_json::Value> {
+        let url = self.url(&format!("/api/v1/agents/{}/code", seg(agent)));
+        let resp = self
+            .send_checked(
+                self.authed_request(self.http.post(url))
+                    .header(reqwest::header::CONTENT_TYPE, "application/gzip")
+                    .body(archive),
+            )
+            .await?;
+        Ok(resp.json().await?)
+    }
+
+    /// Deploy a public repository at `git_ref` (a branch, tag or commit): the control plane clones it now and
+    /// stores the commit it resolved to as a new version.
+    pub async fn deploy_code_from_git(
+        &self,
+        agent: &str,
+        repo_url: &str,
+        git_ref: &str,
+    ) -> anyhow::Result<serde_json::Value> {
+        let url = self.url(&format!("/api/v1/agents/{}/code/git", seg(agent)));
+        let resp = self
+            .send_checked(
+                self.authed_request(self.http.post(url))
+                    .json(&serde_json::json!({"repo_url": repo_url, "ref": git_ref})),
+            )
+            .await?;
+        Ok(resp.json().await?)
+    }
+
+    /// The agent's code versions, the current one, and how many runs wait on each.
+    pub async fn list_code_versions(&self, agent: &str) -> anyhow::Result<serde_json::Value> {
+        let url = self.url(&format!("/api/v1/agents/{}/code", seg(agent)));
+        let resp = self
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
+        Ok(resp.json().await?)
+    }
+
+    /// Make version `number` the one new runs use.
+    pub async fn activate_code_version(
+        &self,
+        agent: &str,
+        number: u64,
+    ) -> anyhow::Result<serde_json::Value> {
+        let url = self.url(&format!(
+            "/api/v1/agents/{}/code/{number}/activate",
+            seg(agent)
+        ));
+        let resp = self
+            .send_checked(self.authed_request(self.http.post(url)))
+            .await?;
+        Ok(resp.json().await?)
+    }
+
+    /// Delete version `number` (refused for the current version and one a run waits on).
+    pub async fn delete_code_version(&self, agent: &str, number: u64) -> anyhow::Result<()> {
+        let url = self.url(&format!("/api/v1/agents/{}/code/{number}", seg(agent)));
+        self.send_checked(self.authed_request(self.http.delete(url)))
+            .await?;
+        Ok(())
+    }
+
+    /// The agent's variables.
+    pub async fn get_variables(
+        &self,
+        agent: &str,
+    ) -> anyhow::Result<std::collections::BTreeMap<String, String>> {
+        let url = self.url(&format!("/api/v1/agents/{}/variables", seg(agent)));
+        let resp = self
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
+        let v: serde_json::Value = resp.json().await?;
+        Ok(serde_json::from_value(v["variables"].clone()).unwrap_or_default())
+    }
+
+    /// Replace the agent's variables.
+    pub async fn set_variables(
+        &self,
+        agent: &str,
+        vars: &std::collections::BTreeMap<String, String>,
+    ) -> anyhow::Result<()> {
+        let url = self.url(&format!("/api/v1/agents/{}/variables", seg(agent)));
+        self.send_checked(self.authed_request(self.http.put(url)).json(vars))
+            .await?;
+        Ok(())
+    }
+
     // ── Kitchen Operations ───────────────────────────────────
 
     /// List all kitchens.
