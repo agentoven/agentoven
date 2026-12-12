@@ -5,6 +5,7 @@
 package handlers
 
 import (
+	"github.com/agentoven/agentoven/control-plane/internal/worker"
 	"bufio"
 	"bytes"
 	"context"
@@ -125,6 +126,8 @@ type Handlers struct {
 	CodeStore          *codeversion.Store
 	CodeCloner         codeversion.Cloner
 	CodeSecretsAllowed bool
+	// Workers runs agents whose code is deployed as versions, one step at a time (ADR-0064 part 7); nil: none.
+	Workers *worker.Dispatcher
 
 	// Notifier sends notifications and holds the connections listening to websocket channels.
 	Notifier *notify.Service
@@ -5217,6 +5220,13 @@ func (h *Handlers) InvokeAgent(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
+	}
+
+	// An agent whose code is deployed as versions runs on a worker the control plane drives (ADR-0064 part 7):
+	// one step per request, durable pauses, a run record. Text only.
+	if h.Workers.Runs(agent) && len(mediaParts) == 0 {
+		h.invokeOnWorker(w, r, agent, req.Message, req.SessionID, gr, tally)
+		return
 	}
 
 	// Execute: if a pod is already running for this agent, proxy to it.

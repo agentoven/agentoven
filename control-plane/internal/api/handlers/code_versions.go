@@ -37,6 +37,9 @@ import (
 
 var codeStoreOnce sync.Once
 
+// CodeVersions is the code store (opened on first use under the data directory).
+func (h *Handlers) CodeVersions() (*codeversion.Store, error) { return h.codeStore() }
+
 func (h *Handlers) codeStore() (*codeversion.Store, error) {
 	if h.CodeStore != nil {
 		return h.CodeStore, nil

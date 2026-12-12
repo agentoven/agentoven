@@ -63,6 +63,9 @@ type HostedToolRequest struct {
 	// StillOpen reports whether the process is still waiting for the answer (its scope is open). It is asked before a
 	// held call acts on an approval.
 	StillOpen func() bool
+	// Position is set by a worker (ADR-0064 part 7): the call's place in its run. Such a call is durable: run at most
+	// once, answered from the record when repeated, and a call that needs a person pauses the run (workerToolCall).
+	Position *int
 }
 
 // HostedToolOutcome is what to tell the process.
@@ -126,6 +129,9 @@ func (e *Executor) RunHostedToolCall(ctx context.Context, req HostedToolRequest)
 		return refusal(req, HostedGuardrailBlocked, "Error: tool call arguments blocked by guardrails")
 	}
 	gated := mergeNames(e.gatedNames(ctx, agent, calls), guardHeld)
+	if req.Position != nil {
+		return e.workerToolCall(ctx, req, tc, schema, gated, holds)
+	}
 	if len(gated) == 0 {
 		res := e.dispatchToolCall(ctx, agent, tc, schema)
 		return HostedToolOutcome{Result: res, Approval: "not_required"}

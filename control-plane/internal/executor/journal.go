@@ -166,6 +166,8 @@ type JournalHeader struct {
 	// Spec is what the run is, pinned when it started (ADR-0064 part 3). A resume runs Agent and Resolved
 	// above, which the spec describes; it is never worked out again.
 	Spec *models.RunSpec `json:"spec,omitempty"`
+	// Worker marks a run whose logic is the agent's own code, run by a worker (ADR-0064 part 7).
+	Worker *WorkerRun `json:"worker,omitempty"`
 }
 
 // journalSchema is the format this binary writes.
@@ -212,9 +214,10 @@ type journalRecord struct {
 	Stall     *StallInfo           `json:"stall,omitempty"`
 
 	// worker-written records (ADR-0064 part 8): "effect" and "state"
-	Effect    *Effect         `json:"effect,omitempty"`
-	StateName string          `json:"state_name,omitempty"`
-	State     json.RawMessage `json:"state,omitempty"`
+	Effect         *Effect         `json:"effect,omitempty"`
+	WorkerDecision *WorkerDecision `json:"worker_decision,omitempty"`
+	StateName      string          `json:"state_name,omitempty"`
+	State          json.RawMessage `json:"state,omitempty"`
 }
 
 // Run statuses as recorded in the journal and reported by Load/ListUnfinished.
@@ -234,6 +237,8 @@ type JournalState struct {
 	Usage          models.TokenUsage
 	FinalContent   string
 	FinalErr       string
+	// WorkerDecision is the latest decision on a worker run's paused tool calls.
+	WorkerDecision *WorkerDecision
 
 	// Base is the budget the run started under, and Budget what it is now after
 	// every extension a person has granted. Both nil for an unbudgeted run.
@@ -909,6 +914,8 @@ func replay(records []journalRecord) (*JournalState, error) {
 				extended := st.Budget.Extend(*ext)
 				st.Budget = &extended
 			}
+		case "worker_decision":
+			st.WorkerDecision = rec.WorkerDecision
 		case "done":
 			st.Status = RunDone
 			st.FinalContent = rec.Content

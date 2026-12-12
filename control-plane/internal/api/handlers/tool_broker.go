@@ -29,6 +29,9 @@ type brokerRequest struct {
 	CallID    string                 `json:"call_id"`
 	Name      string                 `json:"name"`
 	Arguments map[string]interface{} `json:"arguments"`
+	// Position is sent by a worker (ADR-0064 part 7): the call's place in its run, which makes it durable (run at
+	// most once, answered from the record when repeated, paused for a person without holding this request open).
+	Position *int `json:"position,omitempty"`
 }
 
 type brokerError struct {
@@ -145,7 +148,7 @@ func (h *Handlers) BrokeredToolCall(w http.ResponseWriter, r *http.Request) {
 	started := time.Now()
 	out := h.Executor.RunHostedToolCall(ctx, executor.HostedToolRequest{
 		Agent: agent, Resolved: resolved, Run: c.Run, Session: c.Session, CallID: req.CallID, Name: req.Name, Arguments: req.Arguments,
-		StillOpen: grant.Open,
+		StillOpen: grant.Open, Position: req.Position,
 	})
 	resultBytes = len(out.Result.Content)
 	outcome := "ran"

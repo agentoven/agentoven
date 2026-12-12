@@ -37,7 +37,10 @@ var ManifestNames = []string{"agentoven.yaml", "agentoven.yml", "agentoven.json"
 
 // Manifest is what the code says about itself.
 type Manifest struct {
-	// Entrypoint is the command that starts the agent, run in the code's folder ("python agent.py").
+	// Entry is what a worker runs (ADR-0064 part 7): "module:attribute" in the code's folder, for example
+	// "agent:graph" (a LangGraph graph) or "agent:run" (a function from the input to the answer).
+	Entry string `json:"entry,omitempty" yaml:"entry"`
+	// Entrypoint is the command that starts the agent as its own process (the older way), run in the code's folder.
 	Entrypoint string `json:"entrypoint,omitempty" yaml:"entrypoint"`
 	// Framework names the runtime the code uses (langgraph, langchain, deepagents, crewai, custom).
 	Framework string             `json:"framework,omitempty" yaml:"framework"`
@@ -75,6 +78,7 @@ var (
 	ErrBadPath      = errors.New("the code contains a path outside its own folder")
 	ErrManifest     = errors.New("agentoven.yaml is not valid")
 	varName         = regexp.MustCompile(`^[A-Z_][A-Z0-9_]{0,63}$`)
+	entryPattern    = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.]{0,127}:[A-Za-z_][A-Za-z0-9_.]{0,127}$`)
 	knownFrameworks = map[string]bool{"": true, "langgraph": true, "langchain": true, "deepagents": true, "crewai": true, "custom": true}
 )
 
@@ -229,6 +233,9 @@ func parseManifest(files []File) (Manifest, error) {
 func validManifest(m Manifest) error {
 	if !knownFrameworks[strings.ToLower(m.Framework)] {
 		return fmt.Errorf("%w: framework %q is not one of langgraph, langchain, deepagents, crewai, custom", ErrManifest, m.Framework)
+	}
+	if m.Entry != "" && !entryPattern.MatchString(m.Entry) {
+		return fmt.Errorf("%w: entry %q must be module:attribute, for example agent:graph", ErrManifest, m.Entry)
 	}
 	if len(m.Entrypoint) > 512 || strings.ContainsAny(m.Entrypoint, "\r\n") {
 		return fmt.Errorf("%w: the entrypoint is one line of at most 512 characters", ErrManifest)

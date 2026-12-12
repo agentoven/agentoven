@@ -156,6 +156,8 @@ type Executor struct {
 	// nil by default: journaling is opt-in, so an embedder that has no use
 	// for resumability pays nothing for it.
 	journal Journal
+	// workerResumer dispatches a new step of a worker run once a person has decided (SetWorkerResumer).
+	workerResumer func(kitchen, traceID string)
 	// toolTimeout bounds one tool call; DefaultToolTimeout when zero.
 	toolTimeout time.Duration
 

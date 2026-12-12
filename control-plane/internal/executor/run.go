@@ -345,6 +345,10 @@ func (e *Executor) resume(ctx context.Context, kitchen, traceID string, decision
 		// A held tool call has no loop to continue: the decision is handed to the call that waits for it.
 		return "", nil, e.decideHosted(ctx, js, decision)
 	}
+	if js.Header.Worker != nil {
+		// A worker run's loop is the agent's own code: the decision is recorded and a new step is dispatched.
+		return "", nil, e.decideWorker(ctx, js, decision)
+	}
 
 	agent := js.Header.Agent
 	if err := e.requireGuardrailPolicy(ctx, agent); err != nil {

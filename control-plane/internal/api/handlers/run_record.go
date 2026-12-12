@@ -163,6 +163,36 @@ func (h *Handlers) GetRunEffect(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, map[string]interface{}{"effect": e})
 }
 
+// LookupRunEffect finds an effect by what a worker knows: its position and its arguments (the control plane
+// computes their digest, so the worker never has to serialise them exactly as Go does).
+//
+//	POST /api/v1/internal/runs/{runId}/effects/lookup   {"position": N, "args": {...}}
+func (h *Handlers) LookupRunEffect(w http.ResponseWriter, r *http.Request) {
+	ej, runID, ok := h.runRecordAccess(w, r)
+	if !ok {
+		return
+	}
+	var req struct {
+		Position int             `json:"position"`
+		Args     json.RawMessage `json:"args,omitempty"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, executor.MaxEffectBytes)).Decode(&req); err != nil || req.Position < 0 {
+		respondError(w, http.StatusBadRequest, `body must be {"position": N, "args": ...}`)
+		return
+	}
+	key := executor.EffectKey(runID, req.Position, executor.EffectArgsDigest(req.Args))
+	e, err := ej.FindEffect(r.Context(), runID, key)
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, "could not read the run's effects")
+		return
+	}
+	if e == nil {
+		respondError(w, http.StatusNotFound, "no effect recorded at that position for those arguments")
+		return
+	}
+	respondJSON(w, http.StatusOK, map[string]interface{}{"effect": e})
+}
+
 func (h *Handlers) PutRunState(w http.ResponseWriter, r *http.Request) {
 	ej, runID, ok := h.runRecordAccess(w, r)
 	if !ok {

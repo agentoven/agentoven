@@ -20,7 +20,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/agentoven/agentoven/control-plane/internal/worker"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -336,6 +338,20 @@ func buildServer(ctx context.Context, cfg *config.Config, pubCfg *Config, dataSt
 			log.Info().Str("url", cpURL).Msg("AGENTOVEN_CONTROL_PLANE_URL is not set: hosted agent processes are pointed at loopback, which works for processes on this machine only (a container or pod needs it set to ask for its tool calls)")
 		}
 		pm.SetControlPlaneURL(cpURL)
+
+		// Workers run agents whose code is deployed as versions, one step at a time, beside this server
+		// (ADR-0064 part 7). They reach the server the way a hosted process does.
+		workers := &worker.Dispatcher{
+			Exec: h.Executor, Store: dataStore, Broker: h.ToolBroker, CodeStore: h.CodeVersions,
+			Host: &worker.InlineHost{Sandbox: worker.PlatformSandbox()}, ControlPlaneURL: cpURL,
+			CacheDir: filepath.Join(config.DataDir(), "workers"), Python: strings.TrimSpace(os.Getenv("AGENTOVEN_WORKER_PYTHON")),
+			Keys: mr,
+		}
+		if d, err := time.ParseDuration(os.Getenv("AGENTOVEN_WORKER_STEP_TIMEOUT")); err == nil && d > 0 {
+			workers.StepTimeout = d
+		}
+		h.Workers = workers
+		h.Executor.SetWorkerResumer(workers.Continue)
 	}
 	h.SecretResolver = secretRes
 	// Secrets sealed into agents' ingredients and guardrail rules are read back from the vault, which Pro

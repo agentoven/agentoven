@@ -1022,7 +1022,9 @@ func TestDelegationToABotInvokesItsProcessNotTheGoLoop(t *testing.T) {
 
 func TestToolRunnerEnforcesTheAgentsOwnToolList(t *testing.T) {
 	gw := newFakeGateway()
-	gw.register("lookup_order", func(args map[string]interface{}) (string, bool) { return "order " + args["order_id"].(string) + " shipped", false })
+	gw.register("lookup_order", func(args map[string]interface{}) (string, bool) {
+		return "order " + args["order_id"].(string) + " shipped", false
+	})
 	gw.register("secret_admin", func(map[string]interface{}) (string, bool) { return "should never run", false })
 	e := newTestExecutor(t, &scriptedDriver{}, gw)
 	agent := testAgent()
