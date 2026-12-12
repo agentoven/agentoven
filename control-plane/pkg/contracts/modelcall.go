@@ -23,3 +23,11 @@ type AdHocModelRouter interface {
 func WithTrustedSystemPrompt(ctx context.Context) context.Context {
 	return router.ContextSystemPromptTrusted(ctx)
 }
+
+// WithGuardrailsApplied marks a model call the server makes to judge text for a guardrail (a model-judged
+// rule). The text has already been handed to the rules, which is why the call is made; judging it again would
+// call the same rule, which would call the model again, without end. Only the server's own guardrail
+// evaluator may set it.
+func WithGuardrailsApplied(ctx context.Context) context.Context {
+	return router.ContextGuardrailsApplied(ctx)
+}
