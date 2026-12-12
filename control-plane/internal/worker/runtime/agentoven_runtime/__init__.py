@@ -20,7 +20,7 @@ import urllib.request
 
 from ._client import Client, ControlPlaneError
 
-__all__ = ["model", "tools", "call_model", "call_tool", "save_state", "load_state", "now", "run_id",
+__all__ = ["model", "tools", "tool_specs", "call_model", "call_tool", "save_state", "load_state", "now", "run_id",
            "PauseRequested", "ToolSpec", "variables", "input_text"]
 
 
@@ -108,12 +108,21 @@ def load_state(name, default=None):
 
 # ── tools ─────────────────────────────────────────────────
 
-def tools():
-    """The run's tools. Each is called through the control plane, which applies approvals, guardrails and the audit,
-    and runs each call at most once."""
+def tool_specs():
+    """The run's tools as plain specs (name, description, schema), callable as ToolSpec(**arguments)."""
     raw = os.environ.get("AGENTOVEN_TOOLS_JSON", "")
     specs = json.loads(raw) if raw else []
     return [ToolSpec(t.get("name"), t.get("description", ""), t.get("schema")) for t in specs]
+
+
+def tools():
+    """The run's tools. Each is called through the control plane, which applies approvals, guardrails and the audit,
+    and runs each call at most once. For LangGraph, LangChain and Deep Agents code they are LangChain tools;
+    otherwise plain callables (ToolSpec)."""
+    if os.environ.get("AGENTOVEN_FRAMEWORK", "").lower() in ("langgraph", "langchain", "deepagents"):
+        from .adapters.langchain_model import langchain_tools
+        return langchain_tools()
+    return tool_specs()
 
 
 def call_tool(name, arguments=None, position=None):
@@ -140,7 +149,7 @@ def _model_config():
     return base, os.environ.get("AGENTOVEN_MODEL_API_KEY", ""), os.environ.get("AGENTOVEN_MODEL_NAME", "")
 
 
-def call_model(messages, tools=None, **params):
+def call_model(messages, tools=None, position=None, **params):
     """One chat-completion call to the run's model (OpenAI-compatible). It is recorded in the run: when the step
     runs again, the recorded answer is returned and the model is not called twice. Returns the reply message."""
     run = _current()
@@ -149,7 +158,7 @@ def call_model(messages, tools=None, **params):
     if tools:
         body["tools"] = tools
     body.update(params)
-    pos = run.next_position()
+    pos = run.next_position() if position is None else position
     recorded = run.client.find_effect(pos, body)
     if recorded and recorded.get("status") == "ok":
         return recorded.get("response") or {}
@@ -172,13 +181,12 @@ def call_model(messages, tools=None, **params):
 
 
 def model(**params):
-    """The run's model, ready for the framework the code uses: a LangChain chat model when langchain-core is
-    installed, else a plain callable taking OpenAI-style messages."""
-    try:
-        from .adapters.langchain_model import chat_model  # noqa: WPS433
+    """The run's model, ready for the framework the code uses: a LangChain chat model for LangGraph, LangChain and
+    Deep Agents code, else a plain callable taking OpenAI-style messages and returning the reply message."""
+    if os.environ.get("AGENTOVEN_FRAMEWORK", "").lower() in ("langgraph", "langchain", "deepagents"):
+        from .adapters.langchain_model import chat_model
         return chat_model(**params)
-    except ImportError:
-        return lambda messages, tools=None: call_model(messages, tools, **params)
+    return lambda messages, tools=None: call_model(messages, tools, **params)
 
 
 __all__ += ["ControlPlaneError"]

@@ -286,3 +286,14 @@ func mustJSON(v interface{}) string {
 	b, _ := json.Marshal(v)
 	return string(b)
 }
+
+func mustCode(t *testing.T, files map[string]string) *codeversion.Code {
+	t.Helper()
+	c, err := codeversion.ReadArchive(bytes.NewReader(tgzOf(t, files)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func codeVersionFor(source string) codeversion.Version { return codeversion.Version{Source: source} }
