@@ -1,6 +1,6 @@
 # ADR-0020: PageIndex Vectorless RAG Strategy
 
-**Status**: Proposed  
+**Status**: Proposed — not built; audited against the code 2026-12-12.  
 **Date**: 2026-06-07  
 **Authors**: AgentOven Engineering
 

@@ -1,6 +1,6 @@
 # ADR-0028: The `knowledge` ingredient seam (OSS hooks for the Pro knowledge engine)
 
-**Status:** Proposed  
+**Status:** Proposed — not built; audited against the code 2026-12-12.
 **Date:** 2026-10-10  
 **Authors:** AgentOven Engineering  
 **Scope:** OSS (a small, generic seam). The engine is Pro, in the separate repo `agentoven-knowledge`.

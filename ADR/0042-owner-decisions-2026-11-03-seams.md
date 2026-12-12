@@ -1,6 +1,6 @@
 # ADR-0042: The owner's decisions of 2026-11-03, community seams
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Scope:** OSS control plane (`pkg/models`, `pkg/netguard`, `pkg/contracts`, `internal/api/handlers`, `internal/guardrails`, `internal/notify`), the SDKs and the Rust client. The enterprise side and the full list of decisions: Pro ADR-0057.
 

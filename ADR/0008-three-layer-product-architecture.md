@@ -1,6 +1,6 @@
 # ADR-0008: Three-Layer Product Architecture (Dashboard · Pro Dashboard · Agent Viewer)
 
-- **Status:** Accepted
+- **Status:** Accepted — partly built (2026-10-25); audited against the code 2026-12-12. Not built: layer 3, the Streamlit agent viewer.
 - **Date:** 2026-03-01
 - **Author(s):** Siddartha Kopparapu
 - **Related:** [ADR-0003](0003-open-core-two-repo-model.md) (Open-core two-repo model)

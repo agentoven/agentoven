@@ -1,7 +1,7 @@
 # ADR-0013: Agent-to-UI Protocol (A2UI)
 
 - **Date:** 2026-03-03
-- **Status:** Accepted
+- **Status:** Accepted — not built; audited against the code 2026-12-12. No UI capability on the agent card, no UI message parts.
 - **Deciders:** siddartha
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0045: Connection-style SDKs and one list of pending approvals
 
-- **Status:** Accepted, 2026-11-26
+- **Status:** Accepted — built (2026-11-26); audited against the code 2026-12-12.
 - **Pro companion:** agentoven-pro ADR-0063 (device-style signing)
 
 ## Context

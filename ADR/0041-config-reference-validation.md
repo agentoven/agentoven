@@ -1,6 +1,6 @@
 # ADR-0041: Configuration names are checked against the kitchen (dropdowns, a server validator, SDK pre-checks)
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Scope:** OSS control plane: `pkg/refcheck` (the checks), `pkg/contracts/references.go` (`KitchenReferences`), `internal/resolver/catalog.go` (`LoadCatalog`), `internal/api/handlers/config_refs.go` and the create, update, bake and re-cook paths of agents and recipes; `pkg/models` (`Agent.SummaryProvider`, a wider `AgentEdit`); the dashboard, the Python and TypeScript SDKs and the Rust client and CLI.
 **Pro side:** [Pro ADR-0055](../../agentoven-pro/ADR/0055-config-reference-validation.md) (scenario and role lists, the permissions, the Postgres tests).

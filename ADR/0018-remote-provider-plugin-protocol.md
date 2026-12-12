@@ -1,7 +1,7 @@
 # ADR-0018: Remote Provider Plugin Protocol (gRPC)
 
 - **Date:** 2026-05-18
-- **Status:** Accepted
+- **Status:** Accepted — partly built (2026-05-27); audited against the code 2026-12-12. Only pkg/provider/v1/provider.proto; no generated client, router integration or watcher.
 - **Deciders:** siddartha
 - **Relates to:** [ADR-0004](0004-provider-first-embedding-architecture.md), [ADR-0007](0007-control-plane-as-a2a-gateway.md), [ADR-0012](0012-agent-packaging-distribution.md)
 

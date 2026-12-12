@@ -1,6 +1,6 @@
 # ADR-0026: RAG/KAG Runtime as a Separate Process
 
-**Status:** Proposed  
+**Status:** Proposed — not built; audited against the code 2026-12-12.
 **Date:** 2026-07-10  
 **Authors:** AgentOven Engineering  
 **Scope:** OSS

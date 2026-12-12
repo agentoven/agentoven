@@ -1,7 +1,7 @@
 # ADR-0017: Framework-Native Managed Agents
 
 - **Date:** 2026-05-14
-- **Status:** Accepted
+- **Status:** Accepted — built (2026-12-12); audited against the code 2026-12-12.
 - **Deciders:** siddartha
 - **Relates to:** [ADR-0007](0007-control-plane-as-a2a-gateway.md), [ADR-0009](0009-pluggable-test-runner-architecture.md), [ADR-0012](0012-agent-packaging-distribution.md)
 

@@ -1,6 +1,6 @@
 # ADR-0005: Kitchen Metaphor as Domain Language
 
-- **Status:** Accepted
+- **Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 - **Date:** 2026-02-25
 - **Author(s):** Siddartha Kopparapu
 

@@ -1,7 +1,7 @@
 # ADR-0009: Pluggable Test Runner Architecture
 
 - **Date:** 2026-02-23
-- **Status:** Accepted
+- **Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 - **Deciders:** siddartha
 
 ## Context

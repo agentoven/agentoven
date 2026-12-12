@@ -1,6 +1,6 @@
 # ADR-0030: Background tasks take files by blob reference
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Authors:** AgentOven Engineering
 **Scope:** OSS (`POST /api/v1/tasks`, one request field and one status-code fix). The feature that needs it, inbound triggers, is Pro ([agentoven-pro ADR-0047](https://github.com/agentoven/agentoven-pro)).

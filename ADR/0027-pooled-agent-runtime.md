@@ -1,6 +1,6 @@
 # ADR-0027: Pooled Agent Runtime — Request-Time Config Injection into a Per-Kitchen Warm Process Pool
 
-- **Status:** Proposed
+- **Status:** Proposed — not built; audited against the code 2026-12-12.
 - **Date:** 2026-08-18
 - **Author(s):** AgentOven Engineering
 

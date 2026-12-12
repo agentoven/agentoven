@@ -1,6 +1,6 @@
 # ADR-0033: The route guard seam and ids that belong to a kitchen
 
-**Status:** Accepted (2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Scope:** OSS control plane (`internal/api/router.go`, `internal/api/handlers`, `internal/router`, `internal/integrations`, `internal/store`); the roles themselves are Pro ([agentoven-pro ADR-0040](../../agentoven-pro/ADR/0040-head-chef-and-restaurateur-roles.md) addendum).
 
 ## Context

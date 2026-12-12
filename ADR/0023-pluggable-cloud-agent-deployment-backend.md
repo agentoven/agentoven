@@ -1,6 +1,6 @@
 # ADR-0023: Pluggable Cloud Agent Deployment Backend (AgenticCore Selection)
 
-**Status:** Proposed  
+**Status:** Proposed — not built; audited against the code 2026-12-12.
 **Date:** 2026-07-07  
 **Authors:** AgentOven Engineering
 

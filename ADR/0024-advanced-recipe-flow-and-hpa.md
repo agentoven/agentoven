@@ -1,6 +1,6 @@
 # ADR-0024: Advanced Recipe Flow Control — Gate Branching, Loop Controls, Multi-Scope Rate Limiting, and K8s HPA in Agent Form
 
-**Status:** Proposed  
+**Status:** Proposed — partly built (2026-11-03); audited against the code 2026-12-12. Not built: LoopDelaySecs/LoopOnError, the HPA section in the agent form.
 **Date:** 2026-07-07  
 **Authors:** AgentOven Engineering
 

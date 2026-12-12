@@ -1,6 +1,6 @@
 # ADR-0016: External Agent Registration and Traceability
 
-- **Status:** Accepted
+- **Status:** Accepted — partly built (2026-11-03); audited against the code 2026-12-12. Not built: POST /agents/external/register, heartbeat route, external_trace_id.
 - **Date:** 2026-05-05
 - **Relates to:** [ADR-0007](0007-control-plane-as-a2a-gateway.md) (A2A gateway), [ADR-0012](0012-agent-packaging-distribution.md) (packaging), [ADR-0013](0013-agent-to-ui-protocol.md) (UI protocol)
 

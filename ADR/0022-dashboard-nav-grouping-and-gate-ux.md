@@ -1,6 +1,6 @@
 # ADR-0022: Dashboard Sidebar Navigation Grouping & Human-Gate Approval UX
 
-- **Status:** Proposed
+- **Status:** Proposed — partly built (2026-10-27); audited against the code 2026-12-12. The run summary bar still has gate buttons (point 3); no persisted collapsible groups.
 - **Date:** 2026-07-04
 - **Author(s):** AgentOven Engineering
 

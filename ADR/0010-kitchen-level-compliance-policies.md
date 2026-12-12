@@ -1,7 +1,7 @@
 # ADR-0010: Kitchen-Level Compliance Policies
 
 - **Date:** 2026-03-03
-- **Status:** Accepted
+- **Status:** Accepted — not built; audited against the code 2026-12-12. No CompliancePolicy model, store, enforcement or API.
 - **Deciders:** siddartha
 
 ## Context

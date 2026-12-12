@@ -1,6 +1,6 @@
 # ADR-0025: Agent as a First-Class Identity Principal
 
-**Status:** Proposed  
+**Status:** Proposed — partly built (2026-10-29); audited against the code 2026-12-12. Not built: typed IdentityKind, ao_ag_ agent tokens, agents in allowed_principals.
 **Date:** 2026-07-07  
 **Authors:** AgentOven Engineering  
 **Scope:** OSS + Pro

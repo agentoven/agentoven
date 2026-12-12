@@ -1,6 +1,6 @@
 # ADR-0038: After-authentication hook, kitchen-scoped wait release, decision routes in `pkg/contracts`
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Scope:** OSS control plane: `pkg/middleware` (the hook), `internal/api/middleware/auth.go`, `pkg/contracts` (`DecisionRoutes`, `DigestOf`, gate names), `internal/api/handlers` (wait release, recipe-gate scope, signed run decisions), `internal/workflow` (`ReleaseWait`), `internal/executor` (`RunState`).
 **Pro side:** [Pro ADR-0031, 0041 and 0043](../../agentoven-pro/ADR/) amendments of 2026-11-03.

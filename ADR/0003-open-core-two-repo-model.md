@@ -1,6 +1,6 @@
 # ADR-0003: Open-Core Two-Repo Architecture
 
-- **Status:** Accepted
+- **Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12. Note: ProviderDriver lives in internal/router, not pkg/contracts.
 - **Date:** 2026-02-25
 - **Author(s):** Siddartha Kopparapu
 

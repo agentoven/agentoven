@@ -1,7 +1,7 @@
 # ADR-0011: OSS Local Test Runner for Agentic Agents
 
 - **Date:** 2026-03-03
-- **Status:** Accepted
+- **Status:** Accepted — not built; audited against the code 2026-12-12. Contradicted: the code follows ADR-0009 (CommunityTestRunnerBackend refuses; test suites are Pro). Owner to decide: build it or mark superseded.
 - **Deciders:** siddartha
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0031: The native tool transport and tool-level approval seams (OSS hooks for Pro tool packs)
 
-**Status:** Accepted  
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03  
 **Authors:** AgentOven Engineering  
 **Scope:** OSS (two small, generic seams and one fix). The pack mechanism, the OpenAPI importer, the executors, the egress policy, the API and the dashboard are Pro ([agentoven-pro ADR-0048](https://github.com/agentoven/agentoven-pro)).

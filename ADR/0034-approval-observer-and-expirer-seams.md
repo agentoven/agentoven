@@ -1,6 +1,6 @@
 # ADR-0034: The approval observer and expirer seams (OSS hooks for Pro approvals where people work)
 
-**Status:** Accepted  
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12. Note: its Not-done line on gates lost at restart is out of date (fixed by ADR-0043).
 **Date:** 2026-11-03  
 **Authors:** AgentOven Engineering  
 **Scope:** OSS (two small, generic seams, one public path prefix and one fix). Delivery, reminders, escalation, links and chat callbacks are Pro ([agentoven-pro ADR-0050](https://github.com/agentoven/agentoven-pro)).

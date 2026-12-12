@@ -1,6 +1,6 @@
 # ADR-0032: Guardrail actions, validated detectors and more places that are guarded (OSS)
 
-**Status:** Accepted (built 2026-11-03; see "Not done")
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Authors:** AgentOven Engineering
 **Scope:** OSS (the engine, the contracts and the seams). The signed webhook behind `custom`, the workspace rule store, the test route with a kitchen's rules and the dashboard page are Pro: `agentoven-pro` ADR-0049.

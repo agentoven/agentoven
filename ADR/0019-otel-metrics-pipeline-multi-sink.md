@@ -1,7 +1,7 @@
 # ADR-0019: OTel Metrics Pipeline and Multi-Sink Collector
 
 - **Date:** 2026-05-18
-- **Status:** Accepted
+- **Status:** Accepted — partly built (2026-05-31); audited against the code 2026-12-12. Not built: budget_remaining_usd and provider.health gauges.
 - **Deciders:** siddartha
 - **Relates to:** [ADR-0018](0018-remote-provider-plugin-protocol.md)
 

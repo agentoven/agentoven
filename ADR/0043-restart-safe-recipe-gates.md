@@ -1,6 +1,6 @@
 # ADR-0043: Restart-safe recipe gates and waits (community seam)
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Scope:** `control-plane/internal/workflow`, `internal/store`, `pkg/models`, `pkg/server`. The Postgres implementation and the audit event are in Pro ADR-0059. Owner decision P1 ("restart-safe recipe gates"); closes gap G7 of the gap analysis for recipe runs.
 

@@ -1,6 +1,6 @@
 # ADR-0014: Pluggable Scheduler Dispatcher Abstraction
 
-- **Status:** Accepted
+- **Status:** Accepted — partly built (2026-11-03); audited against the code 2026-12-12. Built in Pro only (internal/scheduler); no HTTP dispatcher, the code accepts azfunc|airflow.
 - **Date:** 2026-05-05
 - **Relates to:** [ADR-0009](0009-pluggable-test-runner-architecture.md) (test runner backends), [OSS ADR-0011](0011-oss-local-test-runner.md)
 

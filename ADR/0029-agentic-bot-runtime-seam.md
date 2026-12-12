@@ -1,6 +1,6 @@
 # ADR-0029: The `agenticbot` runtime seam (OSS hooks for Pro-managed computer-use agents)
 
-**Status:** Accepted  
+**Status:** Accepted — built (2026-11-02); audited against the code 2026-12-12.
 **Date:** 2026-10-12  
 **Authors:** AgentOven Engineering  
 **Scope:** OSS (a small, generic seam). The manager, gate, ledger, proxy and UI are Pro ([agentoven-pro ADR-0037](https://github.com/agentoven/agentoven-pro)); the sandbox agent is the separate repo `ao-bots`.

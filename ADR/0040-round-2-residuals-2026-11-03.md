@@ -1,6 +1,6 @@
 # ADR-0040: Round 2 residuals: the scheduler's door, tool authentication shapes, channel signing secrets, signed notes, kitchen-required stores
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Scope:** OSS (`pkg/toolauth`, `pkg/contracts`, `pkg/models`, `internal/api/handlers`, `internal/notify`, `internal/store`, `internal/router`). Pro counterpart: [ADR-0053](../../agentoven-pro/ADR/0053-round-2-residuals-2026-11-03.md), which has the reasons and the tests of the Pro half.
 

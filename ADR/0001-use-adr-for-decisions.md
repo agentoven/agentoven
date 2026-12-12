@@ -1,6 +1,6 @@
 # ADR-0001: Use ADRs for Architectural Decisions
 
-- **Status:** Accepted
+- **Status:** Accepted — built (2026-12-06); audited against the code 2026-12-12. Note: amended ADRs (0032-0036, 0044) break its never-edit rule; status lines are the allowed exception.
 - **Date:** 2026-02-25
 - **Author(s):** Siddartha Kopparapu
 

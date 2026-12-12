@@ -1,6 +1,6 @@
 # ADR-0037: Tool egress guard, store errors, retired agents and the SDK route contract: fixes from the 2026-11-03 adversarial review
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Scope:** OSS control plane (`pkg/netguard`, `internal/api/handlers`, `internal/mcpgw`, `internal/notify`), the three SDKs and the Rust CLI.
 **Pro counterpart:** [ADR-0052](../../agentoven-pro/ADR/0052-identity-and-surface-hardening-2026-11-03.md)

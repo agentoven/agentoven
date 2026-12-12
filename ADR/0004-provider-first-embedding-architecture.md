@@ -1,6 +1,6 @@
 # ADR-0004: Provider-First Embedding Architecture
 
-- **Status:** Accepted
+- **Status:** Accepted — built (2026-10-26); audited against the code 2026-12-12.
 - **Date:** 2026-02-25
 - **Author(s):** Siddartha Kopparapu
 

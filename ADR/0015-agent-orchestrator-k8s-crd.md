@@ -1,6 +1,6 @@
 # ADR-0015: Agent Orchestrator — CRD-Based Lifecycle on Kubernetes
 
-- **Status:** Accepted
+- **Status:** Accepted — partly built (2026-10-06); audited against the code 2026-12-12. Built in Pro only (cmd/operator) with client-go, not controller-runtime; no leader election.
 - **Date:** 2026-05-05
 - **Relates to:** [ADR-0012](0012-agent-packaging-distribution.md) (packaging), [ADR-0013](0013-agent-to-ui-protocol.md) (UI protocol)
 

@@ -1,6 +1,6 @@
 # ADR-0036: Draft edits, fingerprint rules, lease fencing and public views of trace content
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Scope:** OSS control plane: `pkg/models` (agent edit, fingerprint, lifecycle, public views), `internal/store`, `internal/api/handlers`, `internal/executor`, `internal/router`, `internal/retention`, `pkg/agentexec`. Pro implements the PostgreSQL parts; the decisions are recorded in agentoven-pro ADR-0043 (amendment 2026-11-03).
 

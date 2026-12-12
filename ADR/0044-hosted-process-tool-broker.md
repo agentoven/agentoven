@@ -1,6 +1,6 @@
 # ADR-0044: Tool calls of a hosted agent process go through the control plane (the tool broker)
 
-**Status:** Accepted (built 2026-11-03; the design was written before the code and amended where the build differed)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Date:** 2026-11-03
 **Scope:** OSS. `internal/toolbroker` (token and scope registry), `internal/executor/hosted_tools.go` (the governed call and the hold for approval), `internal/api/handlers/tool_broker.go` (the route), small edits to `a2a_trust.go`, `a2a_guard.go`, `handlers.go` (the three proxy sinks), `run.go` (`resume` refuses an orphaned held call), `middleware/auth.go` (one public path), `process/templates/agent_runner.py`, `process/manager.go` (a process is told a tool's name and schema, not its endpoint), `pkg/server/server.go` (the broker, and `AGENTOVEN_CONTROL_PLANE_URL` defaulting to loopback), `workflow/engine.go` (`stepClient`). Pro adds a route rule, tests and an ADR ([agentoven-pro ADR-0062](https://github.com/agentoven/agentoven-pro)).
 **Follows:** [ADR-0031](0031-native-tool-transport-and-tool-approval-seams.md), [ADR-0037](0037-tool-egress-guard-store-errors-and-sdk-route-contract.md), [ADR-0043](0043-restart-safe-recipe-gates.md); Pro ADR-0030 finding C3 (tool calls bypass the gateway), Pro ADR-0061 finding 1.

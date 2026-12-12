@@ -1,6 +1,6 @@
 # ADR-0039: Document intelligence: in-process reading of Office and text files, OCR through the router, and grounded field extraction
 
-**Status:** Accepted (built 2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Scope:** OSS control plane (`pkg/documents`, `internal/router`, `internal/api/handlers`), SDKs (Python, TypeScript, Rust) and `agentoven documents`. Pro adds the permission, the audit names, the dashboard view and the trigger hand-over ([agentoven-pro ADR-0054](../../agentoven-pro/ADR/0054-document-intelligence.md)).
 **Closes:** gap G3 of `AgentOven-UseCase-Gap-Analysis.md` section 3.2, in part (see "Not done").
 

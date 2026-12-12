@@ -1,7 +1,7 @@
 # ADR-0007: Control Plane as A2A Gateway (Stable Agent URLs)
 
 - **Date:** 2026-02-22
-- **Status:** Accepted
+- **Status:** Accepted — built (2026-12-12); audited against the code 2026-12-12.
 - **Deciders:** siddartha
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0035: Traffic and cache seams — OSS hooks for Pro rate limits, budgets per scope and the response cache
 
-**Status:** Accepted (2026-11-03)
+**Status:** Accepted — built (2026-11-03); audited against the code 2026-12-12.
 **Scope:** OSS control plane (`pkg/models`, `pkg/contracts`, `internal/router`, `internal/executor`, `internal/api`). The implementation is Pro ([agentoven-pro ADR-0051](../../agentoven-pro/ADR/0051-kitchen-budgets-limits-cache.md)); the community edition installs none of it and behaves as before.
 **Number:** the OSS number 0034 reserved for this work was taken by the approval-observer ADR the same day, so this is 0035.
 

@@ -1,6 +1,6 @@
 # ADR-0021: Release 0.9.0 OSS Architecture — SSE, Skills Plugin System, Multimodal, RAG Multi-Pipeline
 
-**Status:** Accepted  
+**Status:** Accepted — partly built (2026-12-06); audited against the code 2026-12-12. Not built: /recipes/{name}/runs/stream; skills ship as bundles, not /.well-known/skill.
 **Date:** 2026-06-23  
 **Authors:** AgentOven Engineering
 
