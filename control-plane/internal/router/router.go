@@ -1336,6 +1336,26 @@ type anthropicContentBlock struct {
 	Data      string `json:"data,omitempty"`
 }
 
+// MarshalJSON keeps "input" on a tool_use block when the call had no
+// arguments, or arguments that did not parse: Anthropic refuses the whole
+// request ("tool_use.input: Field required") when a tool_use in the history
+// has no input, and json:",omitempty" drops a nil or empty map. Found running
+// tau2-bench retail on claude-haiku-5-5: 21 of 400 episodes failed this way.
+func (b anthropicContentBlock) MarshalJSON() ([]byte, error) {
+	type plain anthropicContentBlock
+	if b.Type != "tool_use" {
+		return json.Marshal(plain(b))
+	}
+	input := b.Input
+	if input == nil {
+		input = map[string]interface{}{}
+	}
+	return json.Marshal(struct {
+		plain
+		Input map[string]interface{} `json:"input"`
+	}{plain(b), input})
+}
+
 // anthropicMessagesFrom translates the router's provider-agnostic message
 // history — OpenAI-shaped: an assistant message's tool calls in ToolCalls,
 // each answered by a follow-up message with Role "tool" and a ToolCallID —
