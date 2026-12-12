@@ -3,6 +3,7 @@ package executor
 import (
 	"context"
 	"fmt"
+	"github.com/agentoven/agentoven/control-plane/pkg/contracts"
 	"sync"
 	"time"
 
@@ -129,7 +130,20 @@ func (e *Executor) dispatchToolCall(ctx context.Context, agent *models.Agent, tc
 	callCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
+	var guarded contracts.ToolCall
+	if e.toolGuard != nil {
+		guarded = contracts.ToolCall{Kitchen: agent.Kitchen, Agent: agent.Name, Session: contracts.ToolCallSession(ctx),
+			Tool: tc.Name, Arguments: tc.Arguments}
+		if d := e.toolGuard.Before(ctx, guarded); !d.Allow {
+			toolSpan.SetStatus(codes.Error, "tool call refused by the tool guard")
+			toolSpan.SetAttributes(attribute.Bool("tool.is_error", true), attribute.Bool("tool.guard_refused", true))
+			return ToolResult{ToolCallID: tc.ID, Name: tc.Name, IsError: true, Content: "Error: " + d.Reason}
+		}
+	}
 	result := e.executeTool(callCtx, agent, tc)
+	if e.toolGuard != nil {
+		e.toolGuard.After(ctx, guarded, result.Content, result.IsError)
+	}
 
 	if !result.IsError && e.guardrails != nil && len(guards) > 0 {
 		result = e.checkToolResult(ctx, agent, guards, result)

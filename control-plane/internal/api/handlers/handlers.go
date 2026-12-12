@@ -7783,6 +7783,14 @@ func (h *Handlers) SetNativeToolRunner(r contracts.NativeToolRunner) {
 	}
 }
 
+// SetToolCallGuard installs a guard around every tool call the executor runs (see
+// contracts.ToolCallGuard). The community edition installs none.
+func (h *Handlers) SetToolCallGuard(g contracts.ToolCallGuard) {
+	if h.Executor != nil {
+		h.Executor.SetToolCallGuard(g)
+	}
+}
+
 // SetToolApprovalPolicy makes the tools the policy names wait for a person's approval in every
 // agent's run, and makes the MCP endpoint refuse them (it has no way to ask). Call it before serving.
 func (h *Handlers) SetToolApprovalPolicy(p contracts.ToolApprovalPolicy) {

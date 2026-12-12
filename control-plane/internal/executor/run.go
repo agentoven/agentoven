@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/agentoven/agentoven/control-plane/pkg/contracts"
 	"os"
 	"strings"
 	"time"
@@ -486,7 +487,7 @@ func (e *Executor) resume(ctx context.Context, kitchen, traceID string, decision
 				log.Warn().Err(err).Str("trace_id", traceID).Str("tool", r.Name).Msg("Failed to journal tool result")
 			}
 		}
-		results := e.resolvePendingTurn(ctx, agent, *pending, *decision, st.toolSchema, record)
+		results := e.resolvePendingTurn(withRunSession(ctx, st), agent, *pending, *decision, st.toolSchema, record)
 		st.messages = appendToolResults(st.messages, results)
 		turn := Turn{Number: pending.Turn, ToolCalls: pending.ToolCalls, ToolResults: results}
 		st.trace.Turns = append(st.trace.Turns, turn)
@@ -937,7 +938,7 @@ func (e *Executor) runLoop(ctx context.Context, st *runState, thinkingEnabled bo
 			}
 			return r
 		}
-		toolResults := e.executeToolCallsParallel(ctx, agent, toolCalls, st.toolSchema, opts.onEvent, decorate, func(r ToolResult) {
+		toolResults := e.executeToolCallsParallel(withRunSession(ctx, st), agent, toolCalls, st.toolSchema, opts.onEvent, decorate, func(r ToolResult) {
 			if opts.journal == nil {
 				return
 			}
@@ -1069,7 +1070,7 @@ func (e *Executor) finishInFlight(ctx context.Context, st *runState, inf *InFlig
 			continue
 		}
 		if toolIsIdempotent(st.resolved, tc.Name) {
-			results[i] = e.dispatchToolCall(ctx, st.agent, tc, st.toolSchema[tc.Name])
+			results[i] = e.dispatchToolCall(withRunSession(ctx, st), st.agent, tc, st.toolSchema[tc.Name])
 		} else {
 			results[i] = ToolResult{ToolCallID: tc.ID, Name: tc.Name, IsError: true, Content: outcomeUnknown}
 		}
@@ -1243,4 +1244,16 @@ func (e *Executor) captureCall(ctx context.Context, traceID string, agent *model
 		log.Warn().Err(err).Str("trace_id", traceID).Int("turn", turn).Msg("Failed to capture model call")
 	}
 	return spanID
+}
+
+// withRunSession tells a tool call guard which conversation the run's calls belong to: the
+// session, or the trace when the run has none.
+func withRunSession(ctx context.Context, st *runState) context.Context {
+	if st == nil {
+		return ctx
+	}
+	if st.session != nil && st.session.ID != "" {
+		return contracts.WithToolCallSession(ctx, st.session.ID)
+	}
+	return contracts.WithToolCallSession(ctx, st.traceID)
 }

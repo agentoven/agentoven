@@ -175,6 +175,8 @@ type Executor struct {
 	// toolApproval, when set, names more tools that need a person's approval than the agent's own
 	// ApprovalTools do (see SetToolApprovalPolicy).
 	toolApproval contracts.ToolApprovalPolicy
+	// toolGuard, when set, decides each tool call before it runs and sees its outcome.
+	toolGuard contracts.ToolCallGuard
 	// hostedInvoke runs a message on a hosted agent's own process (see SetHostedInvoker).
 	hostedInvoke func(ctx context.Context, agent *models.Agent, message string) (string, error)
 	// boundary holds a delegation to the target's own guardrails and reaches framework-native

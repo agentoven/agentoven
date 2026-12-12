@@ -72,6 +72,12 @@ func (e *Executor) SetToolApprovalPolicy(p contracts.ToolApprovalPolicy) {
 	e.toolApproval = p
 }
 
+// SetToolCallGuard installs a guard consulted before and after every tool call (see
+// contracts.ToolCallGuard). Pass nil to remove it.
+func (e *Executor) SetToolCallGuard(g contracts.ToolCallGuard) {
+	e.toolGuard = g
+}
+
 // policyGates reports whether the installed policy holds the tool for approval.
 func (e *Executor) policyGates(ctx context.Context, kitchen, name string) bool {
 	return e.toolApproval != nil && e.toolApproval.RequiresApproval(ctx, kitchen, name)
