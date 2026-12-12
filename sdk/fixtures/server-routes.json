@@ -15,6 +15,10 @@
   },
   {
    "method": "DELETE",
+   "path": "/api/v1/agents/{agentName}/code/{number}"
+  },
+  {
+   "method": "DELETE",
    "path": "/api/v1/agents/{agentName}/environments/{envSlug}"
   },
   {
@@ -243,6 +247,14 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/agents/{agentName}/code"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/agents/{agentName}/code/{number}"
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/agents/{agentName}/config"
   },
   {
@@ -280,6 +292,10 @@
   {
    "method": "GET",
    "path": "/api/v1/agents/{agentName}/validate"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/agents/{agentName}/variables"
   },
   {
    "method": "GET",
@@ -1191,6 +1207,18 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/agents/{agentName}/code"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/agents/{agentName}/code/git"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/agents/{agentName}/code/{number}/activate"
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/agents/{agentName}/cool"
   },
   {
@@ -1960,6 +1988,10 @@
   {
    "method": "PUT",
    "path": "/api/v1/agents/{agentName}/environments/{envSlug}"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/agents/{agentName}/variables"
   },
   {
    "method": "PUT",
