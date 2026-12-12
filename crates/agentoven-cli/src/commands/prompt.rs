@@ -19,6 +19,31 @@ pub enum PromptCommands {
     Validate(ValidateArgs),
     /// List version history for a prompt.
     Versions(VersionsArgs),
+    /// Make an earlier version current again (saved as a new version; nothing is deleted).
+    Rollback(RollbackArgs),
+    /// Show what changed between two versions (Pro).
+    Diff(DiffArgs),
+}
+
+#[derive(Args)]
+pub struct RollbackArgs {
+    /// Prompt name.
+    pub name: String,
+    /// The version to restore.
+    #[arg(value_name = "VERSION")]
+    pub restore: u64,
+}
+
+#[derive(Args)]
+pub struct DiffArgs {
+    /// Prompt name.
+    pub name: String,
+    /// The older version (default: the one before --to).
+    #[arg(long)]
+    pub from: Option<u64>,
+    /// The newer version (default: the latest).
+    #[arg(long)]
+    pub to: Option<u64>,
 }
 
 #[derive(Args)]
@@ -84,7 +109,64 @@ pub async fn execute(cmd: PromptCommands) -> anyhow::Result<()> {
         PromptCommands::Remove(args) => remove(args).await,
         PromptCommands::Validate(args) => validate(args).await,
         PromptCommands::Versions(args) => versions(args).await,
+        PromptCommands::Rollback(args) => rollback(args).await,
+        PromptCommands::Diff(args) => diff(args).await,
     }
+}
+
+async fn rollback(args: RollbackArgs) -> anyhow::Result<()> {
+    let client = agentoven_core::AgentOvenClient::from_env()?;
+    let reply = client.rollback_prompt(&args.name, args.restore).await?;
+    println!(
+        "\n  {} {} is now v{} (restored from v{}; v{} is kept in the history)\n",
+        "✓".green().bold(),
+        args.name.bold(),
+        reply["prompt"]["version"].as_u64().unwrap_or(0),
+        reply["restored_version"].as_u64().unwrap_or(args.restore),
+        reply["previous_version"].as_u64().unwrap_or(0),
+    );
+    Ok(())
+}
+
+async fn diff(args: DiffArgs) -> anyhow::Result<()> {
+    let client = agentoven_core::AgentOvenClient::from_env()?;
+    let d = client.diff_prompt(&args.name, args.from, args.to).await?;
+    println!(
+        "\n  📝 {} v{} → v{}  ({} {}, {} {})\n",
+        args.name.bold(),
+        d["from_version"].as_u64().unwrap_or(0),
+        d["to_version"].as_u64().unwrap_or(0),
+        format!("+{}", d["lines_added"].as_u64().unwrap_or(0)).green(),
+        "added".dimmed(),
+        format!("-{}", d["lines_removed"].as_u64().unwrap_or(0)).red(),
+        "removed".dimmed(),
+    );
+    for line in d["lines"].as_array().into_iter().flatten() {
+        let text = line["text"].as_str().unwrap_or("");
+        match line["op"].as_str().unwrap_or(" ") {
+            "+" => println!("  {}", format!("+ {text}").green()),
+            "-" => println!("  {}", format!("- {text}").red()),
+            _ => println!("    {}", text.dimmed()),
+        }
+    }
+    for (label, key) in [
+        ("variables added", "variables_added"),
+        ("variables removed", "variables_removed"),
+        ("tags added", "tags_added"),
+        ("tags removed", "tags_removed"),
+    ] {
+        let vals: Vec<&str> = d[key]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v.as_str())
+            .collect();
+        if !vals.is_empty() {
+            println!("  {} {}: {}", "→".dimmed(), label, vals.join(", "));
+        }
+    }
+    println!();
+    Ok(())
 }
 
 async fn list() -> anyhow::Result<()> {
@@ -230,7 +312,11 @@ async fn update(args: UpdateArgs) -> anyhow::Result<()> {
     let client = agentoven_core::AgentOvenClient::from_env()?;
     match client.update_prompt(&args.name, body).await {
         Ok(result) => {
-            let ver = result["version"].as_u64().unwrap_or(0);
+            // The reply is {"prompt": {...}, "validation": ...}; older servers sent the prompt bare.
+            let ver = result["prompt"]["version"]
+                .as_u64()
+                .or_else(|| result["version"].as_u64())
+                .unwrap_or(0);
             println!(
                 "  {} Prompt '{}' updated to v{}.",
                 "✓".green().bold(),

@@ -57,7 +57,7 @@ AgentOven provides a unified control plane with:
 | 🔧 **MCP Gateway** | [Model Context Protocol](https://modelcontextprotocol.io/) for tool/data integration |
 | 📊 **Observability** | OpenTelemetry tracing on every invocation, cost & latency dashboards |
 | 🔄 **Workflow Engine** | DAG-based multi-agent orchestration via A2A task lifecycle |
-| 📝 **Prompt Studio** | Versioned prompt management with diff view and A/B variants |
+| 📝 **Prompt Studio** | Versioned prompts with template variables and rollback (a version diff view is in Pro) |
 | 💬 **Sessions** | Multi-turn chat sessions with history, thinking mode, and streaming |
 | 🧠 **Pantry (Memory)** | Three-layer agent memory: Facts (long-term), Episodes (conversation history), Shelves (knowledge bases) |
 | 🛡️ **Guardrails** | Input and output checks set on each agent: content filters, PII and secret detection, topic limits, prompt-injection heuristics, Llama Guard |
@@ -437,7 +437,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 | | OSS (Apache 2.0) | Enterprise |
 |---|---|---|
 | Agent Registry | ✅ Single-tenant | Multi-tenant, org hierarchy |
-| A2A + MCP | ✅ A2A 1.0 send, get and cancel (no streaming or push notifications); MCP gateway | + cross-org federation |
+| A2A + MCP | ✅ A2A 1.0 send, get and cancel (no streaming or push notifications); MCP gateway | + cross-org federation (planned) |
 | CLI + SDKs | ✅ Full (55+ commands) | ✅ Full |
 | Model Router | ✅ Routing + fallback, per-run budgets | + cost optimizer, shared budgets (kitchen, agent, provider, key) |
 | Sessions | ✅ Multi-turn chat | ✅ Multi-turn chat |

@@ -108,11 +108,11 @@ export type { AttachmentOptions, AudioClip, AudioInput, ContentPart, ContentPart
 
 // Pro REST client
 export {
-  ProClient, AgentOvenAPIError, ConfigurationError, AudioModalityError, OidcSigningRequired, RateLimitedError, BudgetExceededError, SIGNING_TOKEN_HEADER, SIGNING_GATES,
+  ProClient, AgentOvenAPIError, ProFeatureRequired, PRO_CONTACT_EMAIL, PRO_CONTACT_URL, ConfigurationError, AudioModalityError, OidcSigningRequired, RateLimitedError, BudgetExceededError, SIGNING_TOKEN_HEADER, SIGNING_GATES,
   KITCHEN_ROLES, PERSON_ROLES, BUDGET_UNITS, BUDGET_PERIODS, LIMIT_SCOPES, CACHE_MODES, budgetRecordId,
   TRIGGER_KINDS, TRIGGER_DELIVERY_STATUSES,
 } from './pro-client.js';
-export type { AgentRecord, ConfigValidation, AgentValidation, RecipeValidation, AgentDraftDiff, DraftChange } from './pro-client.js';
+export type { AgentRecord, ConfigValidation, AgentValidation, RecipeValidation, AgentDraftDiff, DraftChange, Prompt, PromptReply, PromptDiff } from './pro-client.js';
 export type {
   TraceListFilters, TraceView, TraceTimeline, TimelineSpan, TraceAudit,
   Signing, SigningChallenge, SigningTokenReply, SignatureRecord, ApproverPolicy,

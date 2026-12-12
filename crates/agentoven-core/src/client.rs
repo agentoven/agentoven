@@ -12,6 +12,7 @@ use crate::recipe::Recipe;
 
 /// Pro surfaces: replay, governed datasets, signed decisions, bindings and owners.
 pub mod connection;
+pub mod edition;
 pub mod pro;
 use pro::seg;
 /// Approvals where people work: requests, who was told, reminders and escalation (Pro ADR-0050).
@@ -790,6 +791,54 @@ impl AgentOvenClient {
         Ok(resp.json().await?)
     }
 
+    /// Make an earlier version of a prompt current again. The server saves that version's template and
+    /// tags as a new version; nothing is deleted. Reply: `{prompt, restored_version, previous_version}`.
+    pub async fn rollback_prompt(
+        &self,
+        name: &str,
+        version: u64,
+    ) -> anyhow::Result<serde_json::Value> {
+        let url = self.url(&format!(
+            "/api/v1/prompts/{name}/rollback",
+            name = seg(name)
+        ));
+        let resp = self
+            .send_checked(
+                self.authed_request(self.http.post(url))
+                    .json(&serde_json::json!({ "version": version })),
+            )
+            .await?;
+        Ok(resp.json().await?)
+    }
+
+    /// The line diff between two versions of a prompt (AgentOven Pro). `to` defaults to the latest
+    /// version and `from` to the one before it. On a community server this is a
+    /// [`crate::ProFeatureRequired`] error.
+    pub async fn diff_prompt(
+        &self,
+        name: &str,
+        from: Option<u64>,
+        to: Option<u64>,
+    ) -> anyhow::Result<serde_json::Value> {
+        let mut url = self.url(&format!("/api/v1/prompts/{name}/diff", name = seg(name)));
+        {
+            let mut q = url.query_pairs_mut();
+            if let Some(f) = from {
+                q.append_pair("from", &f.to_string());
+            }
+            if let Some(t) = to {
+                q.append_pair("to", &t.to_string());
+            }
+        }
+        if url.query() == Some("") {
+            url.set_query(None);
+        }
+        let resp = self
+            .send_checked(self.authed_request(self.http.get(url)))
+            .await?;
+        Ok(resp.json().await?)
+    }
+
     // ── Kitchen Operations ───────────────────────────────────
 
     /// List all kitchens.
@@ -1304,14 +1353,68 @@ impl AgentOvenClient {
         &self,
         request: reqwest::RequestBuilder,
     ) -> anyhow::Result<reqwest::Response> {
+        let (request, method) = match request.build() {
+            Ok(built) => {
+                let method = built.method().to_string();
+                (
+                    reqwest::RequestBuilder::from_parts(self.http.clone(), built),
+                    method,
+                )
+            }
+            Err(e) => return Err(e.into()),
+        };
         let resp = request.send().await?;
         let status = resp.status();
         if status.is_client_error() || status.is_server_error() {
+            let path = resp.url().path().to_string();
             let headers = resp.headers().clone();
             let text = resp.text().await.unwrap_or_default();
-            return Err(pro::failure(status.as_u16(), &text, &headers));
+            return Err(self
+                .refusal(&method, &path, status.as_u16(), &text, &headers)
+                .await);
         }
         Ok(resp)
+    }
+
+    /// The error for a failed reply. A route the server does not have, on a community server, is a
+    /// [`edition::ProFeatureRequired`]; anything else is [`pro::failure`]'s typed error. Every request
+    /// path in the client ends here, so a Pro command on a community server always says so.
+    pub(crate) async fn refusal(
+        &self,
+        method: &str,
+        path: &str,
+        status: u16,
+        text: &str,
+        headers: &reqwest::header::HeaderMap,
+    ) -> anyhow::Error {
+        if edition::is_router_miss(status, text) {
+            if let Some(ed) = self.community_edition().await {
+                return edition::ProFeatureRequired {
+                    method: method.to_string(),
+                    path: path.split('?').next().unwrap_or(path).to_string(),
+                    edition: ed,
+                }
+                .into();
+            }
+        }
+        pro::failure(status, text, headers)
+    }
+
+    /// The edition name when the server says it is the community edition, else `None` (a Pro server, or
+    /// one that does not answer). Asked only after a request hit no route, never on the success path.
+    /// A plain GET, not `send_checked`, so a server without `/api/v1/info` cannot make this recurse.
+    async fn community_edition(&self) -> Option<String> {
+        let resp = self
+            .authed_request(self.http.get(self.url("/api/v1/info")))
+            .send()
+            .await
+            .ok()?;
+        if !resp.status().is_success() {
+            return None;
+        }
+        let info: serde_json::Value = resp.json().await.ok()?;
+        let ed = info["edition"].as_str().unwrap_or_default();
+        (ed == "community").then(|| ed.to_string())
     }
 
     fn url(&self, path: &str) -> Url {

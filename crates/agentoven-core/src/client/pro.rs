@@ -313,6 +313,7 @@ impl AgentOvenClient {
         body: Option<&Value>,
         signing_token: Option<&str>,
     ) -> anyhow::Result<(String, reqwest::header::HeaderMap)> {
+        let method_name = method.to_string();
         let mut req = self.authed_request(self.http.request(method, self.url(path)));
         if let Some(t) = signing_token {
             req = req.header(SIGNING_TOKEN_HEADER, t);
@@ -325,7 +326,9 @@ impl AgentOvenClient {
         let headers = resp.headers().clone();
         let text = resp.text().await.unwrap_or_default();
         if !status.is_success() {
-            return Err(failure(status.as_u16(), &text, &headers));
+            return Err(self
+                .refusal(&method_name, path, status.as_u16(), &text, &headers)
+                .await);
         }
         Ok((text, headers))
     }
@@ -348,7 +351,9 @@ impl AgentOvenClient {
         let headers = resp.headers().clone();
         let text = resp.text().await.unwrap_or_default();
         if !status.is_success() {
-            return Err(failure(status.as_u16(), &text, &headers));
+            return Err(self
+                .refusal("POST", path, status.as_u16(), &text, &headers)
+                .await);
         }
         Ok(serde_json::from_str(&text)?)
     }

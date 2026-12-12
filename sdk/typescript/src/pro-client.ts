@@ -99,6 +99,71 @@ export class AgentOvenAPIError extends Error {
   }
 }
 
+/** A prompt template at one version. */
+export interface Prompt {
+  id: string;
+  name: string;
+  version: number;
+  template: string;
+  variables: string[];
+  kitchen: string;
+  tags?: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+/** The reply to a create, edit or rollback: the prompt, and the validation report when the kitchen validates. */
+export interface PromptReply {
+  prompt: Prompt;
+  validation?: Record<string, unknown>;
+}
+
+/** The difference between two versions of a prompt (AgentOven Pro). */
+export interface PromptDiff {
+  name: string;
+  from_version: number;
+  to_version: number;
+  template_changed: boolean;
+  lines: { op: ' ' | '+' | '-'; text: string }[];
+  unified: string;
+  lines_added: number;
+  lines_removed: number;
+  variables_added: string[];
+  variables_removed: string[];
+  tags_added: string[];
+  tags_removed: string[];
+  truncated?: boolean;
+}
+
+export const PRO_CONTACT_EMAIL = 'agentoven@techdwarfs.com';
+export const PRO_CONTACT_URL = 'https://agentoven.dev/pricing';
+
+/** The router's own "no such route" answer (plain text), not a handler's JSON 404 for a missing entity. */
+function isRouterMiss(status: number, detail: unknown): boolean {
+  return status === 404 && typeof detail === 'string' && detail.trim() === '404 page not found';
+}
+
+/**
+ * The SDK carries every command, the AgentOven Pro ones included, so one client works with either
+ * edition. This is thrown when a Pro-only call reaches a community server, which has no route for it.
+ * It is a 404 (`statusCode`), so code that already handles a 404 keeps working.
+ */
+export class ProFeatureRequired extends AgentOvenAPIError {
+  constructor(
+    statusCode: number,
+    detail: unknown,
+    public readonly method: string,
+    public readonly path: string,
+    public readonly edition: string = 'community',
+  ) {
+    super(statusCode, detail);
+    this.name = 'ProFeatureRequired';
+    this.message =
+      `${method} ${path} is an AgentOven Pro feature, and this server runs the ${edition} edition. ` +
+      `To use it, contact us at ${PRO_CONTACT_EMAIL} (${PRO_CONTACT_URL}).`;
+  }
+}
+
 /**
  * The agent's provider does not offer the `audio` modality, so it cannot take
  * or give speech (HTTP 400). Enable audio on the provider, or move the agent to
@@ -441,6 +506,63 @@ export class ProClient {
       }
     }
     return null;
+  }
+
+  // ── Prompt store ───────────────────────────────────────────────────────────
+
+  /** Create a prompt template (version 1). `{{var}}` placeholders become its `variables`. */
+  async createPrompt(name: string, template: string, tags?: string[]): Promise<PromptReply> {
+    return this.post('/api/v1/prompts', { name, template, ...(tags ? { tags } : {}) });
+  }
+
+  /** A prompt at its latest version (404 if there is none). */
+  async getPrompt(name: string): Promise<Prompt> {
+    return this.get(`/api/v1/prompts/${seg(name)}`);
+  }
+
+  /** Edit a prompt; every edit is a new version. */
+  async updatePrompt(name: string, changes: { template?: string; tags?: string[] }): Promise<PromptReply> {
+    return this.put(`/api/v1/prompts/${seg(name)}`, changes);
+  }
+
+  /** Delete a prompt and every version of it. */
+  async deletePrompt(name: string): Promise<void> {
+    await this.delete(`/api/v1/prompts/${seg(name)}`);
+  }
+
+  /** Check a prompt against the kitchen's validation rules. */
+  async validatePrompt(name: string): Promise<Record<string, unknown>> {
+    return this.post(`/api/v1/prompts/${seg(name)}/validate`, {});
+  }
+
+  /** Every version of a prompt. */
+  async promptVersions(name: string): Promise<Prompt[]> {
+    return (await this.get<Prompt[]>(`/api/v1/prompts/${seg(name)}/versions`)) ?? [];
+  }
+
+  /** One version of a prompt. */
+  async getPromptVersion(name: string, version: number): Promise<Prompt> {
+    return this.get(`/api/v1/prompts/${seg(name)}/versions/${Math.trunc(version)}`);
+  }
+
+  /**
+   * Make an earlier version current again: its template and tags are saved as a new version, and
+   * nothing is deleted.
+   */
+  async rollbackPrompt(name: string, version: number): Promise<PromptReply & { restored_version: number; previous_version: number }> {
+    return this.post(`/api/v1/prompts/${seg(name)}/rollback`, { version: Math.trunc(version) });
+  }
+
+  /**
+   * What changed between two versions (AgentOven Pro). `to` defaults to the latest version and `from` to
+   * the one before it. On a community server this throws {@link ProFeatureRequired}.
+   */
+  async diffPrompt(name: string, opts: { from?: number; to?: number } = {}): Promise<PromptDiff> {
+    const q = new URLSearchParams();
+    if (opts.from !== undefined) q.set('from', String(Math.trunc(opts.from)));
+    if (opts.to !== undefined) q.set('to', String(Math.trunc(opts.to)));
+    const qs = q.toString();
+    return this.get(`/api/v1/prompts/${seg(name)}/diff${qs ? `?${qs}` : ''}`);
   }
 
   // ── Server info ────────────────────────────────────────────────────────────
@@ -2504,9 +2626,32 @@ export class ProClient {
       if (res.status === 400 && errorText(detail).includes(NO_AUDIO)) {
         throw new AudioModalityError(res.status, detail);
       }
+      if (isRouterMiss(res.status, detail)) {
+        const edition = await this.communityEdition(kitchenOverride);
+        if (edition) throw new ProFeatureRequired(res.status, detail, method, path, edition);
+      }
       throw apiError(res.status, detail, res.headers);
     }
     return res;
+  }
+
+  /**
+   * `"community"` when the server says it is the community edition, else undefined. Asked only after a
+   * request reached no route (see {@link ProFeatureRequired}); never throws.
+   */
+  private async communityEdition(kitchenOverride?: string): Promise<string | undefined> {
+    try {
+      const res = await fetch(`${this.baseUrl}/api/v1/info`, {
+        method: 'GET',
+        headers: this.headers(kitchenOverride),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      if (!res.ok) return undefined;
+      const info = (await res.json()) as { edition?: unknown };
+      return info?.edition === 'community' ? 'community' : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   private async request<T>(method: string, path: string, body?: unknown, kitchenOverride?: string, extraHeaders?: Record<string, string>): Promise<T> {

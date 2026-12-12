@@ -51,6 +51,7 @@ from agentoven.client import (
     TRIGGER_KINDS,
     sign_webhook,
     AgentOvenAPIError,
+    ProFeatureRequired,
     AgentOvenClient,
     AudioModalityError,
     BudgetExceededError,
@@ -112,6 +113,7 @@ __all__ = [
     # Full client (OSS + Pro REST coverage) — use this in new code
     "AgentOvenClient",
     "AgentOvenAPIError",
+    "ProFeatureRequired",
     "AudioModalityError",
     "ConfigurationError",
     "OidcSigningRequired",

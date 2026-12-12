@@ -4346,6 +4346,7 @@ func (h *Handlers) UpdatePrompt(w http.ResponseWriter, r *http.Request) {
 	if len(req.Tags) > 0 {
 		existing.Tags = req.Tags
 	}
+	existing.UpdatedAt = time.Now().UTC() // each version records when it was made
 
 	// Run prompt validation if auto-validate is enabled
 	settings, _ := h.resolvedKitchenSettings(r.Context(), kitchen)

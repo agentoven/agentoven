@@ -21,7 +21,7 @@ func (s *stubRAG) Query(context.Context, string, models.RAGQueryRequest) (*model
 func (s *stubRAG) Ingest(context.Context, string, models.RAGIngestRequest) (*models.RAGIngestResult, error) {
 	return &models.RAGIngestResult{}, nil
 }
-func (s *stubRAG) Strategies() []models.RAGStrategy { return []models.RAGStrategy{models.RAGNaive} }
+func (s *stubRAG) Strategies() []models.RAGStrategy  { return []models.RAGStrategy{models.RAGNaive} }
 func (s *stubRAG) HealthCheck(context.Context) error { return nil }
 
 func TestAnUnknownRAGStrategyIs400AndNamesTheValidOnes(t *testing.T) {

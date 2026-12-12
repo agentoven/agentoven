@@ -41,10 +41,7 @@ pub async fn check_pro_feature(feature_name: &str, feature_key: &str) -> anyhow:
                 "  {} This feature requires AgentOven Pro or Enterprise.",
                 "→".dimmed()
             );
-            println!(
-                "  {} Learn more at https://agentoven.dev/pricing",
-                "→".dimmed()
-            );
+            println!("  {} {}", "→".dimmed(), agentoven_core::pro_contact_line());
         } else {
             println!(
                 "  {} This feature may require a higher plan or license update.",

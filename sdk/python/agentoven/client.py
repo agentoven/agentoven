@@ -2032,6 +2032,65 @@ class AgentOvenClient(TaskMethods):
         """One baked version of an agent (``0.1.0`` is the first bake)."""
         return self._get(f"/api/v1/agents/{_seg(name)}/versions/{_seg(version)}")
 
+    # ── Prompt store ──────────────────────────────────────────────────────
+
+    def list_prompts(self) -> list[dict[str, Any]]:
+        """The prompt templates in this kitchen, each at its latest version."""
+        return self._get("/api/v1/prompts") or []
+
+    def create_prompt(self, name: str, template: str, tags: Optional[list[str]] = None) -> dict[str, Any]:
+        """Create a prompt template (version 1). ``{{var}}`` placeholders become its ``variables``.
+        The reply is ``{"prompt": ..., "validation": ...}`` (validation only when the kitchen validates)."""
+        body: dict[str, Any] = {"name": name, "template": template}
+        if tags is not None:
+            body["tags"] = tags
+        return self._post("/api/v1/prompts", body)
+
+    def get_prompt(self, name: str) -> dict[str, Any]:
+        """A prompt at its latest version. Raises :class:`AgentOvenAPIError` (404) if there is none."""
+        return self._get(f"/api/v1/prompts/{_seg(name)}")
+
+    def update_prompt(self, name: str, template: Optional[str] = None, tags: Optional[list[str]] = None) -> dict[str, Any]:
+        """Edit a prompt; every edit is a new version. Reply: ``{"prompt": ..., "validation": ...}``."""
+        body: dict[str, Any] = {}
+        if template is not None:
+            body["template"] = template
+        if tags is not None:
+            body["tags"] = tags
+        return self._put(f"/api/v1/prompts/{_seg(name)}", body)
+
+    def delete_prompt(self, name: str) -> None:
+        """Delete a prompt and every version of it."""
+        self._delete(f"/api/v1/prompts/{_seg(name)}")
+
+    def validate_prompt(self, name: str) -> dict[str, Any]:
+        """Check a prompt against the kitchen's validation rules."""
+        return self._post(f"/api/v1/prompts/{_seg(name)}/validate", {})
+
+    def prompt_versions(self, name: str) -> list[dict[str, Any]]:
+        """Every version of a prompt."""
+        return self._get(f"/api/v1/prompts/{_seg(name)}/versions") or []
+
+    def get_prompt_version(self, name: str, version: int) -> dict[str, Any]:
+        """One version of a prompt."""
+        return self._get(f"/api/v1/prompts/{_seg(name)}/versions/{int(version)}")
+
+    def rollback_prompt(self, name: str, version: int) -> dict[str, Any]:
+        """Make an earlier version current again. Its template and tags are saved as a new version; nothing
+        is deleted. Reply: ``{"prompt": ..., "restored_version": N, "previous_version": M}``."""
+        return self._post(f"/api/v1/prompts/{_seg(name)}/rollback", {"version": int(version)})
+
+    def diff_prompt(self, name: str, from_version: Optional[int] = None, to_version: Optional[int] = None) -> dict[str, Any]:
+        """What changed between two versions (AgentOven Pro): ``lines`` (op ``" "``, ``"+"`` or ``"-"``),
+        ``unified``, and the variables and tags added or removed. ``to_version`` defaults to the latest and
+        ``from_version`` to the one before it. On a community server this raises :class:`ProFeatureRequired`."""
+        q = []
+        if from_version is not None:
+            q.append(f"from={int(from_version)}")
+        if to_version is not None:
+            q.append(f"to={int(to_version)}")
+        return self._get(f"/api/v1/prompts/{_seg(name)}/diff" + ("?" + "&".join(q) if q else ""))
+
     # ── Server info ───────────────────────────────────────────────────────
 
     def server_info(self) -> dict[str, Any]:
@@ -2526,7 +2585,23 @@ class AgentOvenClient(TaskMethods):
                 detail = raw.decode(errors="replace")
             if exc.code == 400 and _NO_AUDIO in _error_text(detail):
                 raise AudioModalityError(exc.code, detail) from exc
+            if _is_router_miss(exc.code, detail):
+                edition = self._community_edition()
+                if edition:
+                    raise ProFeatureRequired(exc.code, detail, method=method, path=path, edition=edition) from exc
             raise _api_error(exc.code, detail, {k.lower(): v for k, v in exc.headers.items()}) from exc
+
+    def _community_edition(self) -> Optional[str]:
+        """``"community"`` when the server says it is the community edition, else ``None``. Asked only after a
+        request reached no route (see :class:`ProFeatureRequired`); never raises."""
+        req = urllib.request.Request(self._url + "/api/v1/info", headers=self._headers(), method="GET")
+        try:
+            with _OPENER.open(req, timeout=self._timeout) as resp:
+                info = json.loads(resp.read() or b"{}")
+        except Exception:
+            return None
+        edition = info.get("edition") if isinstance(info, dict) else None
+        return "community" if edition == "community" else None
 
     def _get(self, path: str) -> Any:
         return self._request("GET", path)
@@ -2842,6 +2917,34 @@ def _api_error(status: int, detail: Any, headers: Mapping[str, str]) -> AgentOve
     if status == 402 and ("budget_exceeded" in (f.get("type"), f.get("code"), f.get("error")) or f.get("error") == "run_budget_exhausted"):
         return BudgetExceededError(status, detail)
     return AgentOvenAPIError(status, detail)
+
+
+PRO_CONTACT_EMAIL = "agentoven@techdwarfs.com"
+PRO_CONTACT_URL = "https://agentoven.dev/pricing"
+
+
+def _is_router_miss(status: int, detail: Any) -> bool:
+    """The router's own "no such route" answer (plain text), not a handler's JSON 404 for a missing entity."""
+    return status == 404 and isinstance(detail, str) and detail.strip() == "404 page not found"
+
+
+class ProFeatureRequired(AgentOvenAPIError):
+    """The SDK carries every command, the AgentOven Pro ones included, so one client works with either
+    edition. This is raised when a Pro-only call reaches a community server, which has no route for it.
+    It is a 404 (``status_code``), so code that already handles a 404 keeps working."""
+
+    def __init__(self, status_code: int, detail: Any, *, method: str, path: str, edition: str = "community") -> None:
+        super().__init__(status_code, detail)
+        self.method = method
+        self.path = path
+        self.edition = edition
+        self.args = (str(self),)
+
+    def __str__(self) -> str:
+        return (
+            f"{self.method} {self.path} is an AgentOven Pro feature, and this server runs the {self.edition} edition. "
+            f"To use it, contact us at {PRO_CONTACT_EMAIL} ({PRO_CONTACT_URL})."
+        )
 
 
 class OidcSigningRequired(AgentOvenAPIError):

@@ -306,6 +306,7 @@ func NewRouter(cfg *config.Config, h *handlers.Handlers, rh *handlers.RAGHandler
 				r.Post("/validate", h.ValidatePrompt)
 				r.Get("/versions", h.ListPromptVersions)
 				r.Get("/versions/{version}", h.GetPromptVersion)
+				r.Post("/rollback", h.RollbackPrompt)
 			})
 		})
 

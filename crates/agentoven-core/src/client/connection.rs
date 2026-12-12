@@ -451,7 +451,9 @@ impl Connection {
         let headers = response.headers().clone();
         let text = response.text().await?;
         if !status.is_success() {
-            return Err(failure(status.as_u16(), &text, &headers));
+            return Err(client
+                .refusal("POST", path, status.as_u16(), &text, &headers)
+                .await);
         }
         if text.trim().is_empty() {
             Ok(json!({}))

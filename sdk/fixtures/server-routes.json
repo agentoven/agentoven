@@ -699,6 +699,10 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/prompts/{promptName}/diff"
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/prompts/{promptName}/versions"
   },
   {
@@ -1520,6 +1524,10 @@
   {
    "method": "POST",
    "path": "/api/v1/prompts"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/prompts/{promptName}/rollback"
   },
   {
    "method": "POST",
