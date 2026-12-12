@@ -178,3 +178,11 @@ func TestCodeVersionsBelongToTheirKitchen(t *testing.T) {
 		t.Fatalf("an upload that is not an archive: %d", w.Code)
 	}
 }
+
+// A private repository (Pro): the deploy names a kitchen secret; the token reaches the clone, never the address.
+func TestAPrivateRepositoryNeedsACredentialSource(t *testing.T) {
+	c := newCodeRig(t, "default")
+	if w, _ := c.raw("POST", "/api/v1/agents/lg/code/git", []byte(`{"repo_url":"https://github.com/acme/private","credential":"secret://gh"}`)); w.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("community: %d %s", w.Code, w.Body)
+	}
+}

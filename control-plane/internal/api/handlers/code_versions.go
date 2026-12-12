@@ -111,12 +111,27 @@ func (h *Handlers) DeployCodeFromGit(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		RepoURL string `json:"repo_url"`
 		Ref     string `json:"ref"`
+		// Credential names a kitchen secret holding an access token for a private repository (Pro).
+		Credential string `json:"credential,omitempty"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&req); err != nil || req.RepoURL == "" {
 		respondError(w, http.StatusBadRequest, `body must be {"repo_url": "https://...", "ref": "main"}`)
 		return
 	}
-	code, commit, err := codeversion.FromRepo(r.Context(), h.CodeCloner, req.RepoURL, req.Ref)
+	ctx := r.Context()
+	if req.Credential != "" {
+		if h.CodeRepoToken == nil {
+			respondError(w, http.StatusUnprocessableEntity, "private repositories are an AgentOven Pro feature; the community edition clones public repositories only")
+			return
+		}
+		tok, err := h.CodeRepoToken(ctx, agent.Kitchen, req.Credential)
+		if err != nil {
+			respondError(w, http.StatusBadRequest, "the repository credential could not be read: "+err.Error())
+			return
+		}
+		ctx = codeversion.WithToken(ctx, tok)
+	}
+	code, commit, err := codeversion.FromRepo(ctx, h.CodeCloner, req.RepoURL, req.Ref)
 	if err != nil {
 		status := http.StatusBadRequest
 		if !errors.Is(err, codeversion.ErrRepo) && !errors.Is(err, codeversion.ErrTooLarge) && !errors.Is(err, codeversion.ErrEmpty) &&

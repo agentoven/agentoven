@@ -5,7 +5,6 @@
 package handlers
 
 import (
-	"github.com/agentoven/agentoven/control-plane/internal/worker"
 	"bufio"
 	"bytes"
 	"context"
@@ -15,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/agentoven/agentoven/control-plane/internal/codeversion"
+	"github.com/agentoven/agentoven/control-plane/internal/worker"
 	"io"
 	"net"
 	"net/http"
@@ -126,6 +126,8 @@ type Handlers struct {
 	CodeStore          *codeversion.Store
 	CodeCloner         codeversion.Cloner
 	CodeSecretsAllowed bool
+	// CodeRepoToken reads the access token a private repository deploy names (Pro); nil refuses private repositories.
+	CodeRepoToken func(ctx context.Context, kitchen, ref string) (string, error)
 	// Workers runs agents whose code is deployed as versions, one step at a time (ADR-0064 part 7); nil: none.
 	Workers *worker.Dispatcher
 

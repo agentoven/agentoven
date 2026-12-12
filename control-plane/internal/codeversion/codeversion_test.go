@@ -235,3 +235,32 @@ func TestGitCloneOfAPublicRepository(t *testing.T) {
 		}
 	}
 }
+
+// A private repository's token reaches git as an HTTP header through its environment, never in its arguments.
+func TestATokenReachesGitOnlyThroughItsEnvironment(t *testing.T) {
+	bin := t.TempDir()
+	log := filepath.Join(bin, "calls.log")
+	fake := "#!/bin/sh\necho \"ARGS: $*\" >> " + log + "\nenv | grep GIT_CONFIG >> " + log + "\ncase \"$*\" in *fetch*) exit 1;; esac\nexit 0\n"
+	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(fake), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	ctx := WithToken(context.Background(), "ghp_TOPSECRET")
+	if _, err := GitClone(ctx, "https://github.com/acme/private", "main", t.TempDir()); err == nil {
+		t.Fatal("the fake fetch fails")
+	}
+	raw, _ := os.ReadFile(log)
+	got := string(raw)
+	if strings.Contains(got, "ghp_TOPSECRET") {
+		t.Fatalf("the token appeared in plain text: %s", got)
+	}
+	want := "GIT_CONFIG_VALUE_0=Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2hwX1RPUFNFQ1JFVA=="
+	if !strings.Contains(got, want) {
+		t.Fatalf("the header was not given to git: %s", got)
+	}
+	for _, line := range strings.Split(got, "\n") {
+		if strings.HasPrefix(line, "ARGS:") && strings.Contains(line, "eC1hY2Nlc3M") {
+			t.Fatalf("the credential reached git's arguments: %s", line)
+		}
+	}
+}

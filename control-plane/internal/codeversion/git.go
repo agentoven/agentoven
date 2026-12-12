@@ -3,6 +3,7 @@ package codeversion
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"net/url"
@@ -16,6 +17,20 @@ import (
 // Cloner fetches a repository at a ref into dir and returns the commit it resolved to. The default clones with
 // git; tests give their own.
 type Cloner func(ctx context.Context, repoURL, ref, dir string) (commit string, err error)
+
+type tokenKey struct{}
+
+// WithToken carries an access token for the next clone (a private repository, Pro). It reaches git as an HTTP
+// header through its environment, never in the address, the arguments or an error.
+func WithToken(ctx context.Context, token string) context.Context {
+	return context.WithValue(ctx, tokenKey{}, token)
+}
+
+// TokenFrom is the access token WithToken set, if any.
+func TokenFrom(ctx context.Context) string {
+	t, _ := ctx.Value(tokenKey{}).(string)
+	return t
+}
 
 // ErrRepo is a repository that cannot be used as a code source.
 var ErrRepo = errors.New("the repository cannot be used")
@@ -59,6 +74,10 @@ func GitClone(ctx context.Context, repoURL, ref, dir string) (string, error) {
 	env := []string{
 		"PATH=" + os.Getenv("PATH"), "HOME=" + home, "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null",
 		"GIT_TERMINAL_PROMPT=0", "GIT_ASKPASS=/bin/false", "SSH_ASKPASS=/bin/false", "GIT_ALLOW_PROTOCOL=https",
+	}
+	if tok := TokenFrom(ctx); tok != "" {
+		basic := base64.StdEncoding.EncodeToString([]byte("x-access-token:" + tok))
+		env = append(env, "GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=http.extraHeader", "GIT_CONFIG_VALUE_0=Authorization: Basic "+basic)
 	}
 	for _, k := range []string{"HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR"} {
 		if v := os.Getenv(k); v != "" {
