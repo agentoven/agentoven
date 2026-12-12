@@ -3701,6 +3701,12 @@ func (h *Handlers) A2AAgentEndpoint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// An agent whose code is deployed as versions runs on a worker the control plane drives (ADR-0064 part 7).
+	if h.Workers.Runs(agent) {
+		h.a2aOnWorker(w, r, agent)
+		return
+	}
+
 	// One engine for native agents (ADR-0064 Phase 1): an agent with no code of its own is run by the control
 	// plane's loop here, as /a2a and /invoke run it; it has no process to proxy to.
 	if agent.RunsOnControlPlaneLoop() {

@@ -246,3 +246,43 @@ def run(text):
 		}
 	}
 }
+
+// A worker agent over A2A (how recipe steps reach it): a gated call answers input-required, the decision
+// continues the run, and tasks/get returns the answer.
+func TestAWorkerAgentAnswersA2A(t *testing.T) {
+	w := newWorkerRig(t, replayAgent)
+	w.h.Executor.SetToolApprovalPolicy(gate{"echo": true})
+	a2a := func(body string) map[string]interface{} {
+		rec := call(w.h.A2AAgentEndpoint, "/agents/coder/a2a", body, map[string]string{"agentName": "coder"})
+		var out map[string]interface{}
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return out
+	}
+	state := func(out map[string]interface{}) string {
+		res, _ := out["result"].(map[string]interface{})
+		st, _ := res["status"].(map[string]interface{})
+		s, _ := st["state"].(string)
+		return s
+	}
+	out := a2a(`{"jsonrpc":"2.0","id":1,"method":"tasks/send","params":{"message":{"role":"user","parts":[{"type":"text","text":"refund"}]}}}`)
+	if state(out) != "input-required" {
+		t.Fatalf("send: %v", out)
+	}
+	id := out["result"].(map[string]interface{})["id"].(string)
+	if _, _, err := w.h.Executor.ResumeFor(context.Background(), "default", "coder", id, &executor.ResumeDecision{Approved: true}); !errors.Is(err, executor.ErrHostedDecisionRecorded) {
+		t.Fatal(err)
+	}
+	waitDone(t, w.h.Executor, id)
+	got := a2a(`{"jsonrpc":"2.0","id":2,"method":"tasks/get","params":{"id":"` + id + `"}}`)
+	if state(got) != "completed" || !strings.Contains(mustJSON(got), "model says hi | done") {
+		t.Fatalf("get: %v", got)
+	}
+	if e := a2a(`{"jsonrpc":"2.0","id":3,"method":"message/stream","params":{}}`); e["error"] == nil {
+		t.Fatalf("an older method is refused: %v", e)
+	}
+}
+
+func mustJSON(v interface{}) string {
+	b, _ := json.Marshal(v)
+	return string(b)
+}

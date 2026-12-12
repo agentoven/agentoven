@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/rs/zerolog/log"
 
@@ -103,4 +104,137 @@ func (h *Handlers) RunHeartbeat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// a2aOnWorker answers /agents/{name}/a2a for an agent run by workers: tasks/send starts a run and answers with
+// its first step (completed, input-required while a person decides, or failed); tasks/get reads the run;
+// tasks/cancel ends it. Recipe steps reach agents this way, so a recipe can use a framework agent.
+func (h *Handlers) a2aOnWorker(w http.ResponseWriter, r *http.Request, agent *models.Agent) {
+	var rpc struct {
+		Method string          `json:"method"`
+		Params json.RawMessage `json:"params"`
+		ID     interface{}     `json:"id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&rpc); err != nil {
+		a2aRPCError(w, nil, -32700, "Parse error", err.Error())
+		return
+	}
+	var p struct {
+		ID      string `json:"id"`
+		Message struct {
+			Parts []struct {
+				Type string          `json:"type"`
+				Kind string          `json:"kind"`
+				Text string          `json:"text"`
+				Data json.RawMessage `json:"data"`
+			} `json:"parts"`
+		} `json:"message"`
+		SessionID string `json:"sessionId"`
+	}
+	_ = json.Unmarshal(rpc.Params, &p)
+	switch rpc.Method {
+	case "tasks/send":
+		var texts []string
+		for _, part := range p.Message.Parts {
+			switch t := part.Type + part.Kind; {
+			case t == "" || t == "text" || t == "texttext":
+				texts = append(texts, part.Text)
+			case strings.Contains(t, "data"):
+				texts = append(texts, string(part.Data))
+			default:
+				a2aRPCError(w, rpc.ID, -32602, "this agent runs its own code and takes text and data parts only", nil)
+				return
+			}
+		}
+		text := strings.Join(texts, "\n")
+		gr, err := h.guardrailsFor(r.Context(), agent, agent.Guardrails)
+		if err != nil {
+			a2aRPCError(w, rpc.ID, -32004, "The guardrail policy for this agent could not be applied, so the agent was not run", nil)
+			return
+		}
+		if h.Guardrails != nil && len(gr) > 0 {
+			if eval, gErr := h.Guardrails.EvaluateInput(r.Context(), gr, text); gErr == nil && !eval.Passed {
+				a2aRPCError(w, rpc.ID, -32001, "Input blocked by guardrails", eval.Results)
+				return
+			} else if gErr == nil {
+				text = eval.Apply(text)
+			}
+		}
+		resolved := agent.ResolvedConfig
+		if resolved == nil && h.Resolver != nil {
+			if resolved, err = h.Resolver.Resolve(r.Context(), agent); err != nil {
+				a2aRPCError(w, rpc.ID, -32003, "the agent's ingredients could not be resolved", err.Error())
+				return
+			}
+		}
+		runID, out, err := h.Workers.Start(r.Context(), agent, resolved, text, p.SessionID)
+		if err != nil {
+			a2aRPCError(w, rpc.ID, -32003, "the agent's run could not start", err.Error())
+			return
+		}
+		a2aResult(w, rpc.ID, h.workerTask(r, agent, gr, runID, out.Status, out.Output, out.Error))
+	case "tasks/get":
+		js, err := h.Executor.RunState(r.Context(), agent.Kitchen, p.ID)
+		if err != nil || js.Header.Worker == nil || js.Header.Agent == nil || js.Header.Agent.Name != agent.Name {
+			a2aRPCError(w, rpc.ID, -32001, "Task not found", p.ID)
+			return
+		}
+		gr, _ := h.guardrailsFor(r.Context(), agent, agent.Guardrails)
+		status, output, failure := worker.StepFailed, "", js.FinalErr
+		switch {
+		case js.Status == "paused":
+			status = worker.StepPaused
+		case js.Status == "running":
+			status = "working"
+		case js.Outcome == "completed":
+			status, output = worker.StepCompleted, js.FinalContent
+		case js.Outcome == "cancelled":
+			status = "canceled"
+		}
+		a2aResult(w, rpc.ID, h.workerTask(r, agent, gr, p.ID, status, output, failure))
+	case "tasks/cancel":
+		js, err := h.Executor.RunState(r.Context(), agent.Kitchen, p.ID)
+		if err != nil || js.Header.Worker == nil || js.Header.Agent == nil || js.Header.Agent.Name != agent.Name {
+			a2aRPCError(w, rpc.ID, -32001, "Task not found", p.ID)
+			return
+		}
+		if js.Status != "done" {
+			_ = h.Executor.FinishWorkerRun(r.Context(), p.ID, "cancelled", "", errors.New("cancelled by the caller"))
+		}
+		a2aResult(w, rpc.ID, map[string]interface{}{"id": p.ID, "status": map[string]string{"state": "canceled"}})
+	default:
+		a2aRPCError(w, rpc.ID, -32601, "Method not found: this agent's worker answers tasks/send, tasks/get and tasks/cancel (A2A 1.0: SendMessage, GetTask, CancelTask)", rpc.Method)
+	}
+}
+
+// workerTask is an A2A task for a worker run, with the output guardrails applied to a completed answer.
+func (h *Handlers) workerTask(r *http.Request, agent *models.Agent, gr []models.Guardrail, runID, status, output, failure string) map[string]interface{} {
+	state := map[string]string{worker.StepCompleted: "completed", worker.StepPaused: "input-required", "working": "working", "canceled": "canceled"}[status]
+	if state == "" {
+		state = "failed"
+	}
+	taskStatus := map[string]interface{}{"state": state}
+	task := map[string]interface{}{"id": runID, "status": taskStatus, "metadata": map[string]interface{}{"agent": agent.Name, "run_id": runID}}
+	text := func(s string) []map[string]string { return []map[string]string{{"type": "text", "text": s}} }
+	switch state {
+	case "completed":
+		if h.Guardrails != nil && len(gr) > 0 {
+			if eval, gErr := h.Guardrails.EvaluateOutput(r.Context(), gr, output); gErr == nil && !eval.Passed {
+				taskStatus["state"] = "failed"
+				taskStatus["message"] = map[string]interface{}{"role": "agent", "parts": text("Output blocked by guardrails")}
+				return task
+			} else if gErr == nil {
+				output = eval.Apply(output)
+			}
+		}
+		task["artifacts"] = []map[string]interface{}{{"parts": text(output)}}
+	case "input-required":
+		taskStatus["message"] = map[string]interface{}{"role": "agent", "parts": text("a tool call needs a person's approval; the task continues once somebody decides")}
+	case "failed":
+		if failure == "" {
+			failure = "the step failed"
+		}
+		taskStatus["message"] = map[string]interface{}{"role": "agent", "parts": text(failure)}
+	}
+	return task
 }
