@@ -2061,9 +2061,11 @@ class AgentOvenClient(TaskMethods):
         """The agent's variables."""
         return (self._get(f"/api/v1/agents/{_seg(agent)}/variables") or {}).get("variables", {}) or {}
 
-    def set_variables(self, agent: str, variables: dict[str, str]) -> None:
-        """Replace the agent's variables. The community edition takes plain values only."""
-        self._put(f"/api/v1/agents/{_seg(agent)}/variables", dict(variables))
+    def set_variables(self, agent: str, variables: dict[str, str]) -> list[str]:
+        """Replace the agent's variables and return the server's warnings. The community edition takes plain values
+        only, stores them in plain text, and warns about one that looks like a credential."""
+        out = self._put(f"/api/v1/agents/{_seg(agent)}/variables", dict(variables)) or {}
+        return list(out.get("warnings") or [])
 
     # ── Prompt store ──────────────────────────────────────────────────────
 

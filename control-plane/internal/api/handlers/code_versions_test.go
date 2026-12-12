@@ -186,3 +186,13 @@ func TestAPrivateRepositoryNeedsACredentialSource(t *testing.T) {
 		t.Fatalf("community: %d %s", w.Code, w.Body)
 	}
 }
+
+// The community edition stores a credential-looking variable, and says it is plain text and that secrets are Pro.
+func TestACredentialLookingVariableIsStoredWithAWarning(t *testing.T) {
+	c := newCodeRig(t, "default")
+	w, out := c.raw("PUT", "/api/v1/agents/lg/variables", []byte(`{"DB_PASSWORD":"hunter2","ORDERS_URL":"https://o"}`))
+	warn, _ := out["warnings"].([]interface{})
+	if w.Code != 200 || len(warn) != 1 || !strings.Contains(warn[0].(string), "DB_PASSWORD looks like a credential") || !strings.Contains(warn[0].(string), "Pro") {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+}

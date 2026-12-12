@@ -923,16 +923,23 @@ impl AgentOvenClient {
         Ok(serde_json::from_value(v["variables"].clone()).unwrap_or_default())
     }
 
-    /// Replace the agent's variables.
+    /// Replace the agent's variables. Returns the server's warnings (a credential stored as a plain variable).
     pub async fn set_variables(
         &self,
         agent: &str,
         vars: &std::collections::BTreeMap<String, String>,
-    ) -> anyhow::Result<()> {
+    ) -> anyhow::Result<Vec<String>> {
         let url = self.url(&format!("/api/v1/agents/{}/variables", seg(agent)));
-        self.send_checked(self.authed_request(self.http.put(url)).json(vars))
+        let resp = self
+            .send_checked(self.authed_request(self.http.put(url)).json(vars))
             .await?;
-        Ok(())
+        let v: serde_json::Value = resp.json().await.unwrap_or_default();
+        Ok(v["warnings"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|w| w.as_str().map(str::to_string))
+            .collect())
     }
 
     // ── Kitchen Operations ───────────────────────────────────

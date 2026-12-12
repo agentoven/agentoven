@@ -261,7 +261,10 @@ pub async fn execute_vars(cmd: VarsCommands) -> anyhow::Result<()> {
                     .ok_or_else(|| anyhow::anyhow!("{p}: give NAME=value"))?;
                 vars.insert(k.to_string(), v.to_string());
             }
-            client.set_variables(&agent, &vars).await?;
+            let warnings = client.set_variables(&agent, &vars).await?;
+            for w in &warnings {
+                println!("  {} {}", "⚠".yellow(), w);
+            }
             println!(
                 "\n  {} Variables of {} saved.\n",
                 "✓".green().bold(),
@@ -273,7 +276,10 @@ pub async fn execute_vars(cmd: VarsCommands) -> anyhow::Result<()> {
             for n in names {
                 vars.remove(&n);
             }
-            client.set_variables(&agent, &vars).await?;
+            let warnings = client.set_variables(&agent, &vars).await?;
+            for w in &warnings {
+                println!("  {} {}", "⚠".yellow(), w);
+            }
             println!(
                 "\n  {} Variables of {} saved.\n",
                 "✓".green().bold(),

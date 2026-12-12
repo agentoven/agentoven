@@ -1,16 +1,14 @@
 package process
 
 import (
+	"github.com/agentoven/agentoven/control-plane/pkg/contracts"
 	"sync"
 	"time"
 )
 
 // LogEntry represents a single line of agent output.
-type LogEntry struct {
-	Timestamp time.Time `json:"timestamp"`
-	Stream    string    `json:"stream"` // "stdout" or "stderr"
-	Line      string    `json:"line"`
-}
+// LogEntry is one line a process wrote.
+type LogEntry = contracts.ProcessLogLine
 
 // LogBuffer is a thread-safe ring buffer that stores the last N log entries
 // and supports real-time streaming to subscribers.

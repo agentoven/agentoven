@@ -584,9 +584,10 @@ export class ProClient {
     return r?.variables ?? {};
   }
 
-  /** Replace the agent's variables (plain values on the community edition). */
-  async setVariables(agent: string, variables: Record<string, string>): Promise<void> {
-    await this.put(`/api/v1/agents/${seg(agent)}/variables`, variables);
+  /** Replace the agent's variables and return the server's warnings (plain values on the community edition). */
+  async setVariables(agent: string, variables: Record<string, string>): Promise<string[]> {
+    const r = await this.put<{ warnings?: string[] }>(`/api/v1/agents/${seg(agent)}/variables`, variables);
+    return r?.warnings ?? [];
   }
 
   // ── Prompt store ───────────────────────────────────────────────────────────

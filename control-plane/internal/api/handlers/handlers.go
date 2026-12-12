@@ -390,6 +390,9 @@ func (h *Handlers) RegisterAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !h.underAgentLimit(w, r) {
+		return
+	}
 	sealed, err := h.sealAgentSecrets(r.Context(), &req)
 	if err != nil {
 		h.dropCredentials(r.Context(), kitchen, sealed, nil)
@@ -2024,6 +2027,9 @@ func (h *Handlers) CreateProvider(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := h.checkVaultRef(r.Context(), req.Kitchen, req.SecretRef); err != nil {
 		respondError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if !h.underProviderLimit(w, r) {
 		return
 	}
 	// A key pasted into the form goes to the vault (when there is one) and only a reference is stored.

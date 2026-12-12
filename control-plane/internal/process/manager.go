@@ -12,8 +12,7 @@ package process
 //	BakeAgent handler
 //	    └─► ProcessManager.Start(agent)
 //	            ├─► LocalExecutor   (Python subprocess)
-//	            ├─► DockerExecutor  (docker run)
-//	            └─► K8sExecutor     (kubectl apply)
+//	            └─► ModeExecutor    (docker, k8s: installed by Pro with RegisterExecutor)
 //	                    └─► ProcessInfo{port, endpoint, pid/container/pod}
 
 import (
@@ -88,11 +87,12 @@ func processKey(kitchen, agentName string) string {
 // Manager orchestrates agent process lifecycles across execution modes.
 // It implements contracts.AgentProcessExecutor.
 type Manager struct {
-	mu              sync.RWMutex
-	processes       map[string]*models.ProcessInfo // key: kitchen/agentName
-	local           *LocalExecutor
-	docker          *DockerExecutor
-	k8s             *K8sExecutor
+	mu        sync.RWMutex
+	processes map[string]*models.ProcessInfo // key: kitchen/agentName
+	local     *LocalExecutor
+	// modes are the executors of the other execution modes (Docker, Kubernetes), installed by an edition that has
+	// them (Pro). The community edition has none: an agent in such a mode is refused at start.
+	modes           map[models.ExecutionMode]contracts.ModeExecutor
 	ports           *portAllocator
 	controlPlaneURL string       // injected for AGENTOVEN_CONTROL_PLANE_URL env var
 	a2aSecret       []byte       // key each pod's own A2A token is derived from (pkg/a2aauth)
@@ -108,10 +108,25 @@ func NewManager() *Manager {
 	return &Manager{
 		processes: make(map[string]*models.ProcessInfo),
 		local:     NewLocalExecutor(),
-		docker:    NewDockerExecutor(),
-		k8s:       NewK8sExecutor(),
+		modes:     map[models.ExecutionMode]contracts.ModeExecutor{},
 		ports:     ports,
 	}
+}
+
+// RegisterExecutor installs the executor of an execution mode other than local (Pro: docker, k8s).
+func (m *Manager) RegisterExecutor(mode models.ExecutionMode, e contracts.ModeExecutor) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.modes[mode] = e
+}
+
+func (m *Manager) executor(mode models.ExecutionMode) (contracts.ModeExecutor, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if e := m.modes[mode]; e != nil {
+		return e, nil
+	}
+	return nil, fmt.Errorf("execution mode %q: %w", mode, contracts.ErrExecModeIsPro)
 }
 
 // SetControlPlaneURL configures the URL injected as AGENTOVEN_CONTROL_PLANE_URL
@@ -261,10 +276,11 @@ func (m *Manager) Start(ctx context.Context, agent *models.Agent) (*models.Proce
 	switch mode {
 	case models.ExecModeLocal:
 		err = m.local.Start(ctx, agent, info, env)
-	case models.ExecModeDocker:
-		err = m.docker.Start(ctx, agent, info, env)
-	case models.ExecModeK8s:
-		err = m.k8s.Start(ctx, agent, info, env)
+	case models.ExecModeDocker, models.ExecModeK8s:
+		var e contracts.ModeExecutor
+		if e, err = m.executor(mode); err == nil {
+			err = e.Start(ctx, agent, info, env)
+		}
 	default:
 		m.ports.Release(port)
 		return nil, fmt.Errorf("unknown execution mode: %s", mode)
@@ -361,10 +377,11 @@ func (m *Manager) Stop(ctx context.Context, kitchen, agentName string) error {
 	switch info.Mode {
 	case models.ExecModeLocal:
 		err = m.local.Stop(ctx, info)
-	case models.ExecModeDocker:
-		err = m.docker.Stop(ctx, info)
-	case models.ExecModeK8s:
-		err = m.k8s.Stop(ctx, info)
+	case models.ExecModeDocker, models.ExecModeK8s:
+		var e contracts.ModeExecutor
+		if e, err = m.executor(info.Mode); err == nil {
+			err = e.Stop(ctx, info)
+		}
 	}
 
 	m.ports.Release(info.Port)
@@ -475,14 +492,22 @@ func (m *Manager) GetK8sRecentLogs(ctx context.Context, kitchen, agentName strin
 		podName = info.PodName
 	}
 	if podName == "" {
-		resolvedPod, err := m.k8s.FindPodForAgent(ctx, kitchen, agentName)
+		pods, err := m.podLogs()
+		if err != nil {
+			return nil, err
+		}
+		resolvedPod, err := pods.FindPodForAgent(ctx, kitchen, agentName)
 		if err != nil {
 			return nil, fmt.Errorf("agent process not found")
 		}
 		podName = resolvedPod
 	}
 
-	return m.k8s.RecentLogs(ctx, podName, tailLines)
+	pods, err := m.podLogs()
+	if err != nil {
+		return nil, err
+	}
+	return pods.RecentLogs(ctx, podName, tailLines)
 }
 
 // SubscribeK8sLogs returns a channel of live pod logs for a k8s-managed agent.
@@ -501,14 +526,22 @@ func (m *Manager) SubscribeK8sLogs(ctx context.Context, kitchen, agentName strin
 		podName = info.PodName
 	}
 	if podName == "" {
-		resolvedPod, err := m.k8s.FindPodForAgent(ctx, kitchen, agentName)
+		pods, err := m.podLogs()
+		if err != nil {
+			return nil, err
+		}
+		resolvedPod, err := pods.FindPodForAgent(ctx, kitchen, agentName)
 		if err != nil {
 			return nil, fmt.Errorf("agent process not found")
 		}
 		podName = resolvedPod
 	}
 
-	return m.k8s.StreamLogs(ctx, podName, tailLines)
+	pods, err := m.podLogs()
+	if err != nil {
+		return nil, err
+	}
+	return pods.StreamLogs(ctx, podName, tailLines)
 }
 
 // providerKey reads the key of the provider agent runs on, from the provider, now.
@@ -667,4 +700,16 @@ func toolsForProcess(agent *models.Agent) []models.ResolvedTool {
 		out[i] = t
 	}
 	return out
+}
+
+func (m *Manager) podLogs() (contracts.PodLogSource, error) {
+	e, err := m.executor(models.ExecModeK8s)
+	if err != nil {
+		return nil, err
+	}
+	p, ok := e.(contracts.PodLogSource)
+	if !ok {
+		return nil, fmt.Errorf("the kubernetes executor has no pod logs")
+	}
+	return p, nil
 }

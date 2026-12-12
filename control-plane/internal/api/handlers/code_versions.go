@@ -7,6 +7,8 @@ import (
 	"github.com/agentoven/agentoven/control-plane/internal/worker"
 	"net/http"
 	"path/filepath"
+	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -323,7 +325,13 @@ func (h *Handlers) PutAgentVariables(w http.ResponseWriter, r *http.Request) {
 			names = append(names, k)
 		}
 		log.Info().Str("agent", agent.Name).Str("names", strings.Join(names, ",")).Msg("Agent variables set")
-		respondJSON(w, http.StatusOK, map[string]interface{}{"variables": vars})
+		out := map[string]interface{}{"variables": vars}
+		if !h.CodeSecretsAllowed {
+			if warn := credentialWarnings(vars); len(warn) > 0 {
+				out["warnings"] = warn
+			}
+		}
+		respondJSON(w, http.StatusOK, out)
 	}
 }
 
@@ -350,5 +358,20 @@ func (h *Handlers) runsWaitingOnCode(ctx context.Context, agent *models.Agent) m
 		}
 		out[js.Header.Spec.CodeVersion]++
 	}
+	return out
+}
+
+var credentialName = regexp.MustCompile(`(?i)(PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY|CREDENTIAL|_KEY$|^KEY_)`)
+
+// credentialWarnings names the variables that look like credentials: the community edition keeps variables in plain
+// text and does not redact them, so a credential stored as one is readable by anyone who can read the server's files.
+func credentialWarnings(vars map[string]string) []string {
+	var out []string
+	for k, v := range vars {
+		if v != "" && credentialName.MatchString(k) {
+			out = append(out, k+" looks like a credential. Variables are stored in plain text on the server and are not redacted from replies or traces; encrypted, versioned and redacted secrets are an AgentOven Pro feature (contact agentoven@techdwarfs.com, https://agentoven.dev/pricing).")
+		}
+	}
+	sort.Strings(out)
 	return out
 }
