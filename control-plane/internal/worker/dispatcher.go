@@ -430,7 +430,13 @@ func (d *Dispatcher) environment(ctx context.Context, js *executor.JournalState,
 	raw, _ := json.Marshal(tools)
 	env["AGENTOVEN_TOOLS_JSON"] = string(raw)
 
-	if err := d.modelEnv(ctx, agent, js.Header.Resolved, env); err != nil {
+	if js.Header.Worker.Check {
+		// The replay check: a scripted model on the control plane answers, so the check costs nothing and its
+		// answers are the same every time.
+		env["AGENTOVEN_MODEL_BASE_URL"] = env["AGENTOVEN_URL"] + "/api/v1/internal/runs/" + js.Header.TraceID + "/scripted-model"
+		env["AGENTOVEN_MODEL_API_KEY"] = token
+		env["AGENTOVEN_MODEL_NAME"] = "scripted"
+	} else if err := d.modelEnv(ctx, agent, js.Header.Resolved, env); err != nil {
 		return nil, err
 	}
 
@@ -540,4 +546,88 @@ func BaseURL(kind, endpoint string) (string, error) {
 		return endpoint, nil
 	}
 	return "", fmt.Errorf("%w: %s", ErrUnsupported, kind)
+}
+
+// ReplayFramework reports whether a framework is resumed by replay (and so needs the deploy-time check).
+func ReplayFramework(framework string) bool {
+	switch strings.ToLower(framework) {
+	case "langgraph", "langchain", "deepagents":
+		return false
+	}
+	return true
+}
+
+// CheckPauseSafety is the deploy-time replay check (ADR-0064 part 4.7): it runs version n of the agent's code twice
+// on one run, against a scripted model and with tool calls recorded but never run. The second run must ask exactly
+// what the first asked (every call answered from the record); if it asks something new, a pause of this code cannot
+// be resumed by replay, and the version is marked "cannot pause safely". The verdict is stored on the version.
+func (d *Dispatcher) CheckPauseSafety(ctx context.Context, agent *models.Agent, resolved *models.ResolvedIngredients, n int) (bool, string, error) {
+	d.init()
+	cs, err := d.CodeStore()
+	if err != nil {
+		return false, "", err
+	}
+	v, err := cs.Get(agent.Kitchen, agent.Name, n)
+	if err != nil {
+		return false, "", err
+	}
+	if v.Manifest.Entry == "" {
+		return false, "", ErrNoEntry
+	}
+	ej, ok := d.Exec.Effects()
+	if !ok {
+		return false, "", fmt.Errorf("this journal cannot hold a worker's run record")
+	}
+	spec := models.BuildRunSpec(agent, resolved, "", v.Digest, nil, time.Now())
+	runID := "check-" + uuid.New().String()
+	if err := d.Exec.StartWorkerCheck(ctx, runID, agent, resolved, spec, "AgentOven replay check"); err != nil {
+		return false, "", err
+	}
+	defer func() {
+		_ = d.Exec.FinishWorkerRun(context.WithoutCancel(ctx), runID, executor.OutcomeCompleted, "replay check", nil)
+	}()
+
+	verdict := func(safe bool, note string) (bool, string, error) {
+		if err := cs.SetPauseCheck(agent.Kitchen, agent.Name, n, safe, note); err != nil {
+			return safe, note, err
+		}
+		log.Info().Str("agent", agent.Name).Int("version", n).Bool("pause_safe", safe).Str("note", note).Msg("worker: replay check")
+		return safe, note, nil
+	}
+	first := d.stepOnce(ctx, runID)
+	if first.Status != StepCompleted {
+		return verdict(false, "the code did not complete against the scripted model: "+first.Error)
+	}
+	before, _ := ej.ListEffects(ctx, runID)
+	second := d.stepOnce(ctx, runID)
+	if second.Status != StepCompleted {
+		return verdict(false, "the code did not complete when run again: "+second.Error)
+	}
+	after, _ := ej.ListEffects(ctx, runID)
+	if len(after) != len(before) {
+		return verdict(false, fmt.Sprintf("run again, the code made %d calls it had not made the first time (a time, a random value or an order that changes between runs); a pause cannot be resumed by replay", len(after)-len(before)))
+	}
+	if first.Output != second.Output {
+		return verdict(false, "run again with the same answers, the code gave a different result")
+	}
+	return verdict(true, fmt.Sprintf("run twice: the second run was answered from the record (%d calls)", len(after)))
+}
+
+// stepOnce runs one step of a run without recording its outcome on the run (the replay check records its own).
+func (d *Dispatcher) stepOnce(ctx context.Context, runID string) Outcome {
+	d.mu.Lock()
+	if d.running[runID] {
+		d.mu.Unlock()
+		return Outcome{Status: StepFailed, Error: ErrBusy.Error()}
+	}
+	d.running[runID], d.outcomes[runID], d.beats[runID] = true, nil, time.Now()
+	d.mu.Unlock()
+	defer func() {
+		d.mu.Lock()
+		delete(d.running, runID)
+		delete(d.outcomes, runID)
+		delete(d.beats, runID)
+		d.mu.Unlock()
+	}()
+	return d.runOnce(ctx, runID, nil)
 }

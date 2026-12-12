@@ -119,9 +119,13 @@ def tools():
     """The run's tools. Each is called through the control plane, which applies approvals, guardrails and the audit,
     and runs each call at most once. For LangGraph, LangChain and Deep Agents code they are LangChain tools;
     otherwise plain callables (ToolSpec)."""
-    if os.environ.get("AGENTOVEN_FRAMEWORK", "").lower() in ("langgraph", "langchain", "deepagents"):
+    framework = os.environ.get("AGENTOVEN_FRAMEWORK", "").lower()
+    if framework in ("langgraph", "langchain", "deepagents"):
         from .adapters.langchain_model import langchain_tools
         return langchain_tools()
+    if framework == "crewai":
+        from .adapters.crewai import crew_tools
+        return crew_tools()
     return tool_specs()
 
 
@@ -183,9 +187,13 @@ def call_model(messages, tools=None, position=None, **params):
 def model(**params):
     """The run's model, ready for the framework the code uses: a LangChain chat model for LangGraph, LangChain and
     Deep Agents code, else a plain callable taking OpenAI-style messages and returning the reply message."""
-    if os.environ.get("AGENTOVEN_FRAMEWORK", "").lower() in ("langgraph", "langchain", "deepagents"):
+    framework = os.environ.get("AGENTOVEN_FRAMEWORK", "").lower()
+    if framework in ("langgraph", "langchain", "deepagents"):
         from .adapters.langchain_model import chat_model
         return chat_model(**params)
+    if framework == "crewai":
+        from .adapters.crewai import crew_llm
+        return crew_llm(**params)
     return lambda messages, tools=None: call_model(messages, tools, **params)
 
 

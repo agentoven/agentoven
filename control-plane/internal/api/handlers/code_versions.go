@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/agentoven/agentoven/control-plane/internal/worker"
 	"net/http"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/rs/zerolog/log"
@@ -145,11 +147,29 @@ func (h *Handlers) addCodeVersion(w http.ResponseWriter, r *http.Request, agent 
 	if !created {
 		status = http.StatusOK // the same code as the latest version
 	}
+	// A new version of code that is resumed by replay is checked in the background: run twice against a scripted
+	// model, the second run must ask what the first asked (ADR-0064 part 4.7).
+	if created && h.Workers != nil && stored.Manifest.Entry != "" && worker.ReplayFramework(frameworkOf(agent, stored)) {
+		go func(a models.Agent, n int) {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+			defer cancel()
+			if _, _, err := h.Workers.CheckPauseSafety(ctx, &a, a.ResolvedConfig, n); err != nil {
+				log.Warn().Err(err).Str("agent", a.Name).Int("version", n).Msg("replay check could not run")
+			}
+		}(*agent, stored.Number)
+	}
 	vars, _ := cs.Variables(agent.Kitchen, agent.Name)
 	respondJSON(w, status, map[string]interface{}{
 		"version": stored, "created": created,
 		"missing_variables": codeversion.MissingRequired(stored.Manifest, vars),
 	})
+}
+
+func frameworkOf(agent *models.Agent, v codeversion.Version) string {
+	if v.Manifest.Framework != "" {
+		return v.Manifest.Framework
+	}
+	return string(agent.Runtime)
 }
 
 type codeVersionView struct {

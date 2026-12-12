@@ -23,6 +23,9 @@ import (
 type WorkerRun struct {
 	CodeVersion string `json:"code_version,omitempty"`
 	Framework   string `json:"framework,omitempty"`
+	// Check marks the deploy-time replay check (ADR-0064 part 4.7): a scripted model answers, and tool calls are
+	// recorded with a stand-in result and never run.
+	Check bool `json:"check,omitempty"`
 }
 
 // WorkerDecision is a person's decision on a worker run's paused tool calls.
@@ -45,13 +48,22 @@ func (e *Executor) SetWorkerResumer(fn func(kitchen, traceID string)) { e.worker
 
 // StartWorkerRun journals a new worker run of agent with its pinned spec and returns its id.
 func (e *Executor) StartWorkerRun(ctx context.Context, traceID string, agent *models.Agent, resolved *models.ResolvedIngredients, spec *models.RunSpec, input, sessionID string) error {
+	return e.startWorkerRun(ctx, traceID, agent, resolved, spec, input, sessionID, false)
+}
+
+// StartWorkerCheck journals a deploy-time replay check of agent's code (ADR-0064 part 4.7).
+func (e *Executor) StartWorkerCheck(ctx context.Context, traceID string, agent *models.Agent, resolved *models.ResolvedIngredients, spec *models.RunSpec, input string) error {
+	return e.startWorkerRun(ctx, traceID, agent, resolved, spec, input, "", true)
+}
+
+func (e *Executor) startWorkerRun(ctx context.Context, traceID string, agent *models.Agent, resolved *models.ResolvedIngredients, spec *models.RunSpec, input, sessionID string, check bool) error {
 	if e.journal == nil {
 		return fmt.Errorf("executor: a worker run needs a journal")
 	}
 	if _, ok := e.journal.(EffectJournal); !ok {
 		return fmt.Errorf("executor: this journal cannot hold a worker's run record")
 	}
-	w := &WorkerRun{Framework: string(agent.Runtime)}
+	w := &WorkerRun{Framework: string(agent.Runtime), Check: check}
 	if spec != nil {
 		w.CodeVersion = spec.CodeVersion
 	}
@@ -172,6 +184,11 @@ func (e *Executor) workerToolCall(ctx context.Context, req HostedToolRequest, tc
 			e.recordToolEffect(ctx, ej, req.Run, key, *req.Position, tc.Name, rawArgs, res, false)
 			return HostedToolOutcome{Result: res, Kind: "outcome_unknown"}
 		}
+	}
+	if js.Header.Worker.Check {
+		res := ToolResult{ToolCallID: req.CallID, Name: tc.Name, Content: "(replay check: the tool was not run)"}
+		e.recordToolEffect(ctx, ej, req.Run, key, *req.Position, tc.Name, rawArgs, res, idempotent)
+		return HostedToolOutcome{Result: res, Approval: "not_required"}
 	}
 	runCtx := ctx
 	if len(gated) > 0 {

@@ -106,6 +106,7 @@ func newWorkerRig(t *testing.T, code string) *workerRig {
 		rt.Get("/state/{name}", r.h.GetRunState)
 		rt.Post("/outcome", r.h.ReportRunOutcome)
 		rt.Post("/heartbeat", r.h.RunHeartbeat)
+		rt.Post("/scripted-model/chat/completions", r.h.ScriptedModel)
 	})
 	srv := httptest.NewServer(m)
 	t.Cleanup(srv.Close)
@@ -297,3 +298,36 @@ func mustCode(t *testing.T, files map[string]string) *codeversion.Code {
 }
 
 func codeVersionFor(source string) codeversion.Version { return codeversion.Version{Source: source} }
+
+// The deploy-time replay check (ADR-0064 part 4.7): code that asks the same things when run again can pause safely;
+// code that puts the wall-clock time in its prompt cannot. Neither check calls the real model or runs a tool.
+func TestTheReplayCheckFindsCodeThatCannotPauseSafely(t *testing.T) {
+	w := newWorkerRig(t, replayAgent)
+	ag, _ := w.s.GetAgent(context.Background(), "default", "coder")
+	safe, note, err := w.runs.CheckPauseSafety(context.Background(), ag, ag.ResolvedConfig, 1)
+	if err != nil || !safe {
+		t.Fatalf("deterministic code: %v %s %v", safe, note, err)
+	}
+	cs, _ := w.h.CodeVersions()
+	clock := mustCode(t, map[string]string{"agentoven.yaml": "entry: agent:run\nframework: custom\n", "agent.py": `
+import time
+import agentoven_runtime as ao
+def run(text):
+    return ao.call_model([{"role": "user", "content": "the time is %f" % time.time()}]).get("content", "")
+`})
+	v, _, err := cs.Add("default", "coder", clock, codeVersionFor("upload"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	safe, note, err = w.runs.CheckPauseSafety(context.Background(), ag, ag.ResolvedConfig, v.Number)
+	if err != nil || safe || !strings.Contains(note, "had not made the first time") {
+		t.Fatalf("code with the wall clock in its prompt: %v %s %v", safe, note, err)
+	}
+	stored, _ := cs.Get("default", "coder", v.Number)
+	if stored.PauseSafe == nil || *stored.PauseSafe {
+		t.Fatalf("the verdict is stored on the version: %+v", stored)
+	}
+	if atomic.LoadInt32(w.modelCalls) != 0 || atomic.LoadInt32(w.calls) != 0 {
+		t.Fatalf("the check called the real model (%d) or ran a tool (%d)", *w.modelCalls, *w.calls)
+	}
+}

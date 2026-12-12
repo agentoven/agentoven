@@ -26,6 +26,10 @@ type Version struct {
 	Manifest Manifest  `json:"manifest"`
 	Created  time.Time `json:"created_at"`
 	By       string    `json:"created_by,omitempty"`
+	// PauseSafe is the deploy-time replay check's verdict (ADR-0064 part 4.7): nil until it ran; false means the
+	// code asked something different when run again, so a pause cannot be resumed by replay ("cannot pause safely").
+	PauseSafe  *bool  `json:"pause_safe,omitempty"`
+	PauseCheck string `json:"pause_check,omitempty"`
 }
 
 // agentIndex is everything kept for one agent's code: its versions, the one new runs use, and its variables.
@@ -141,6 +145,27 @@ func (s *Store) Add(kitchen, agent string, code *Code, v Version) (Version, bool
 		ix.Current = v.Number
 	}
 	return v, true, s.save(dir, ix)
+}
+
+// SetPauseCheck records the replay check's verdict on version n.
+func (s *Store) SetPauseCheck(kitchen, agent string, n int, safe bool, note string) error {
+	dir, err := s.dir(kitchen, agent)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ix, err := s.load(dir)
+	if err != nil {
+		return err
+	}
+	for i := range ix.Versions {
+		if ix.Versions[i].Number == n {
+			ix.Versions[i].PauseSafe, ix.Versions[i].PauseCheck = &safe, note
+			return s.save(dir, ix)
+		}
+	}
+	return ErrNoVersion
 }
 
 // List returns an agent's versions, oldest first, and the number of the current one (0 when there is none).

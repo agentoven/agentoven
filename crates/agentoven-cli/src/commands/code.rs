@@ -190,6 +190,11 @@ pub async fn execute_code(cmd: CodeCommands) -> anyhow::Result<()> {
                     " ".to_string()
                 };
                 let created = v["created_at"].as_str().unwrap_or("");
+                let pause = match v["pause_safe"].as_bool() {
+                    Some(false) => format!(" {}", "cannot pause safely".red()),
+                    Some(true) => String::new(),
+                    None => String::new(),
+                };
                 let origin = v["commit"]
                     .as_str()
                     .map(|c| {
@@ -207,7 +212,7 @@ pub async fn execute_code(cmd: CodeCommands) -> anyhow::Result<()> {
                     v["source"].as_str().unwrap_or(""),
                     v["runs_waiting"].as_u64().unwrap_or(0),
                     &created[..19.min(created.len())],
-                    origin.dimmed()
+                    format!("{}{}", origin.dimmed(), pause)
                 );
             }
             println!();

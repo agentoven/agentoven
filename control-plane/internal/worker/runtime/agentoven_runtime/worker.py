@@ -54,6 +54,10 @@ def main():
     with open(os.environ["AGENTOVEN_JOB_FILE"]) as f:
         job = json.load(f)
     os.environ.setdefault("AGENTOVEN_INPUT", job.get("input", ""))
+    if (os.environ.get("AGENTOVEN_FRAMEWORK") or "").lower() == "crewai":
+        # CrewAI sends telemetry unless told not to; set before the agent's code imports it.
+        os.environ.setdefault("CREWAI_DISABLE_TELEMETRY", "true")
+        os.environ.setdefault("OTEL_SDK_DISABLED", "true")
     client = Client()
     beat = Heartbeat(client)
     beat.start()

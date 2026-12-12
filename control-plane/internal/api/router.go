@@ -95,6 +95,7 @@ func NewRouter(cfg *config.Config, h *handlers.Handlers, rh *handlers.RAGHandler
 			r.Post("/effects/lookup", h.LookupRunEffect)
 			r.Post("/outcome", h.ReportRunOutcome)
 			r.Post("/heartbeat", h.RunHeartbeat)
+			r.Post("/scripted-model/chat/completions", h.ScriptedModel)
 			r.Put("/state/{name}", h.PutRunState)
 			r.Get("/state/{name}", h.GetRunState)
 		})

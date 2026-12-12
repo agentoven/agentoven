@@ -238,3 +238,25 @@ func (h *Handlers) workerTask(r *http.Request, agent *models.Agent, gr []models.
 	}
 	return task
 }
+
+// ScriptedModel answers the model calls of a deploy-time replay check (ADR-0064 part 4.7) with a fixed reply, so
+// the check costs nothing and gives the same answers every time. Only a check run's token opens it.
+//
+//	POST /api/v1/internal/runs/{runId}/scripted-model/chat/completions
+func (h *Handlers) ScriptedModel(w http.ResponseWriter, r *http.Request) {
+	_, runID, ok := h.runRecordAccess(w, r)
+	if !ok {
+		return
+	}
+	js, err := h.Executor.Journal().Load(r.Context(), runID)
+	if err != nil || js.Header.Worker == nil || !js.Header.Worker.Check {
+		respondError(w, http.StatusNotFound, "only a replay check has a scripted model")
+		return
+	}
+	respondJSON(w, http.StatusOK, map[string]interface{}{
+		"id": "scripted", "object": "chat.completion", "model": "scripted",
+		"choices": []map[string]interface{}{{"index": 0, "finish_reason": "stop",
+			"message": map[string]interface{}{"role": "assistant", "content": "This is the AgentOven replay check's scripted answer."}}},
+		"usage": map[string]int{"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
+	})
+}
