@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Changed: the `docker` and `k8s` execution modes are no longer in the community edition.** An agent's own process runs locally or as a worker; a server started with an agent in either mode (or `AGENTOVEN_DEFAULT_EXEC_MODE=docker|k8s`) refuses to start it with a message saying the mode is an AgentOven Pro feature. The executors moved out of this repository; `contracts.ModeExecutor` and `Manager.RegisterExecutor` are how an edition provides them.
 - **The community plan limits are enforced:** at most 10 agents and 2 model providers across the installation; creating more is refused (403 `plan_limit`) with a message saying how to get more. They were reported by `/api/v1/info` and never checked.
 - Setting a variable whose name looks like a credential (`*_PASSWORD`, `*_TOKEN`, `*_KEY`, `*SECRET*` and the like) is accepted with a warning: variables are stored in plain text and not redacted. The CLI prints it; the SDKs' `set_variables` / `setVariables` return it.
+- **Fixed: an approval and an expiry of the same pause could both win.** A decision sent while another caller had just claimed the pause (the run was briefly "running") carried the run on without a claim, so the run could be expired and also run. A decision is now refused unless the run is paused.
 
 ---
 

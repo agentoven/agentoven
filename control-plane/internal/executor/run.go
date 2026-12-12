@@ -361,6 +361,12 @@ func (e *Executor) resume(ctx context.Context, kitchen, traceID string, decision
 		return "", nil, fmt.Errorf("executor: run %s was being resumed when it stopped, and whether its approved tool calls already ran is unknown, so it is not resumed automatically", traceID)
 	}
 
+	// A decision answers a pause. A run that is running (another caller claimed its pause a moment ago, or it is
+	// being carried on after a restart) is not waiting for one: carrying it on here as well would run it twice, and
+	// an expiry and an approval of the same pause could both win.
+	if decision != nil && js.Status != RunPaused {
+		return "", nil, fmt.Errorf("executor: run %s is not waiting for a decision (it is already being resumed or has been ended)", traceID)
+	}
 	budgetPaused := js.Status == RunPaused && js.BudgetPause != nil
 	stallPaused := js.Status == RunPaused && js.StallPause != nil
 	var ext *models.BudgetExtension

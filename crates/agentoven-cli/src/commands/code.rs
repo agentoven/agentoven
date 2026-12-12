@@ -212,7 +212,7 @@ pub async fn execute_code(cmd: CodeCommands) -> anyhow::Result<()> {
                     v["source"].as_str().unwrap_or(""),
                     v["runs_waiting"].as_u64().unwrap_or(0),
                     &created[..19.min(created.len())],
-                    format!("{}{}", origin.dimmed(), pause)
+                    origin.dimmed().to_string() + &pause
                 );
             }
             println!();
