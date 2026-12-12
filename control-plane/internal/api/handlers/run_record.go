@@ -98,6 +98,16 @@ func (h *Handlers) RecordRunEffect(w http.ResponseWriter, r *http.Request) {
 	if len(req.Args) > 0 {
 		digest = executor.EffectArgsDigest(req.Args)
 	}
+	if h.Workers != nil && len(req.Response) > 0 {
+		// A secret given to the step never reaches the run record, which traces and replay read (Pro).
+		if red := h.Workers.Redact(runID, string(req.Response)); red != string(req.Response) {
+			if b, err := json.Marshal(red); err == nil && !json.Valid([]byte(red)) {
+				req.Response = b
+			} else {
+				req.Response = json.RawMessage(red)
+			}
+		}
+	}
 	e := executor.Effect{Position: req.Position, Kind: req.Kind, Name: req.Name, ArgsDigest: digest,
 		Status: req.Status, Response: req.Response, Idempotent: req.Idempotent}
 	if req.Usage != nil {

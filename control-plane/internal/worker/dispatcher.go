@@ -2,9 +2,12 @@ package worker
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -75,6 +78,11 @@ type Dispatcher struct {
 	Gateway          ModelGateway
 	// DenyRead is the server's data folder, which a sandboxed worker may not read.
 	DenyRead string
+	// Secrets resolves a variable's secret reference when a step starts (Pro, ADR-0064 part 6). nil: the community
+	// edition, where a value that names a secret is refused.
+	Secrets func(ctx context.Context, kitchen, ref string) (string, error)
+
+	injected map[string][]string // run -> the secret values given to its step in flight, for redaction
 
 	mu       sync.Mutex
 	outcomes map[string]*Outcome
@@ -88,6 +96,7 @@ func (d *Dispatcher) init() {
 	defer d.mu.Unlock()
 	if d.outcomes == nil {
 		d.outcomes, d.beats, d.running = map[string]*Outcome{}, map[string]time.Time{}, map[string]bool{}
+		d.injected = map[string][]string{}
 	}
 }
 
@@ -172,6 +181,7 @@ func (d *Dispatcher) Report(runID string, out Outcome) error {
 		return fmt.Errorf("no step of run %s is running here", runID)
 	}
 	o := out
+	o.Output, o.Error = redactValues(o.Output, d.injected[runID]), redactValues(o.Error, d.injected[runID])
 	d.outcomes[runID] = &o
 	d.beats[runID] = time.Now()
 	return nil
@@ -202,6 +212,7 @@ func (d *Dispatcher) step(ctx context.Context, runID string, decision *executor.
 		delete(d.running, runID)
 		delete(d.outcomes, runID)
 		delete(d.beats, runID)
+		delete(d.injected, runID)
 		d.mu.Unlock()
 	}()
 
@@ -459,7 +470,21 @@ func (d *Dispatcher) environment(ctx context.Context, js *executor.JournalState,
 			continue
 		}
 		if codeversion.IsSecretRef(val) {
-			return nil, fmt.Errorf("variable %s names a secret; secrets are resolved by AgentOven Pro", dv.Name)
+			if d.Secrets == nil {
+				return nil, fmt.Errorf("variable %s names a secret; secrets are resolved by AgentOven Pro", dv.Name)
+			}
+			ref := val
+			if strings.HasPrefix(ref, "secret://") {
+				ref = "vault://" + strings.TrimPrefix(ref, "secret://") // secret://name is the kitchen's named secret
+			}
+			resolved, err := d.Secrets(ctx, agent.Kitchen, ref)
+			if err != nil {
+				return nil, fmt.Errorf("variable %s: the secret could not be read: %w", dv.Name, err)
+			}
+			val = resolved
+			d.mu.Lock()
+			d.injected[js.Header.TraceID] = append(d.injected[js.Header.TraceID], resolved)
+			d.mu.Unlock()
 		}
 		if strings.HasPrefix(dv.Name, "AGENTOVEN_") || dv.Name == "PYTHONPATH" || dv.Name == "PATH" || dv.Name == "HOME" {
 			return nil, fmt.Errorf("variable %s would replace a setting of the runtime", dv.Name)
@@ -627,7 +652,36 @@ func (d *Dispatcher) stepOnce(ctx context.Context, runID string) Outcome {
 		delete(d.running, runID)
 		delete(d.outcomes, runID)
 		delete(d.beats, runID)
+		delete(d.injected, runID)
 		d.mu.Unlock()
 	}()
 	return d.runOnce(ctx, runID, nil)
+}
+
+// Redact replaces, in s, every secret value given to the run's step in flight, and its common encodings (Pro,
+// ADR-0064 part 6.1). It cannot see a value the agent's code transformed first.
+func (d *Dispatcher) Redact(runID, s string) string {
+	if d == nil {
+		return s
+	}
+	d.init()
+	d.mu.Lock()
+	vals := append([]string(nil), d.injected[runID]...)
+	d.mu.Unlock()
+	return redactValues(s, vals)
+}
+
+func redactValues(s string, vals []string) string {
+	for _, v := range vals {
+		if len(v) < 4 {
+			continue // too short to tell from ordinary text
+		}
+		for _, form := range []string{v, base64.StdEncoding.EncodeToString([]byte(v)), base64.RawURLEncoding.EncodeToString([]byte(v)),
+			hex.EncodeToString([]byte(v)), url.QueryEscape(v)} {
+			if len(form) >= 4 {
+				s = strings.ReplaceAll(s, form, "[REDACTED]")
+			}
+		}
+	}
+	return s
 }

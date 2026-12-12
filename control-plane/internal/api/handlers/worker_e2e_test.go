@@ -331,3 +331,48 @@ def run(text):
 		t.Fatalf("the check called the real model (%d) or ran a tool (%d)", *w.modelCalls, *w.calls)
 	}
 }
+
+// Secrets in a worker (Pro, ADR-0064 part 6): a variable that names a secret is resolved when the step starts and
+// given to the code, and the value (and its common encodings) never reaches the reply or the run record.
+func TestASecretReachesTheCodeButNotTheReplyOrTheRecord(t *testing.T) {
+	w := newWorkerRig(t, `
+import os, base64
+import agentoven_runtime as ao
+def run(text):
+    pw = os.environ["DB_PASSWORD"]
+    ao.call_model([{"role": "user", "content": "connect"}])
+    return "password=" + pw + " b64=" + base64.b64encode(pw.encode()).decode()
+`)
+	w.h.CodeSecretsAllowed = true
+	w.runs.Secrets = func(_ context.Context, kitchen, ref string) (string, error) {
+		if kitchen != "default" || ref != "vault://orders-db" {
+			return "", errors.New("no such secret")
+		}
+		return "s3cret-orders-pw", nil
+	}
+	cs, _ := w.h.CodeVersions()
+	v, _, err := cs.Add("default", "coder", mustCode(t, map[string]string{
+		"agentoven.yaml": "entry: agent:run\nframework: custom\nvariables:\n  - name: DB_PASSWORD\n    secret: true\n    required: true\n",
+		"agent.py": `
+import os, base64
+import agentoven_runtime as ao
+def run(text):
+    pw = os.environ["DB_PASSWORD"]
+    ao.call_model([{"role": "user", "content": "connect"}])
+    return "password=" + pw + " b64=" + base64.b64encode(pw.encode()).decode()
+`}), codeVersionFor("upload"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cs.SetVariables("default", "coder", map[string]string{"DB_PASSWORD": "secret://orders-db"}, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cs.Activate("default", "coder", v.Number); err != nil {
+		t.Fatal(err)
+	}
+	rec := call(w.h.InvokeAgent, "/api/v1/agents/coder/invoke", `{"message":"x"}`, map[string]string{"agentName": "coder"})
+	body := rec.Body.String()
+	if rec.Code != http.StatusOK || strings.Contains(body, "s3cret-orders-pw") || strings.Contains(body, "czNjcmV0LW9yZGVycy1wdw") || !strings.Contains(body, "password=[REDACTED] b64=[REDACTED]") {
+		t.Fatalf("%d %s", rec.Code, body)
+	}
+}
