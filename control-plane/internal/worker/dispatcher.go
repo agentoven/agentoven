@@ -473,7 +473,7 @@ func (d *Dispatcher) environment(ctx context.Context, js *executor.JournalState,
 			if d.Secrets == nil {
 				return nil, fmt.Errorf("variable %s names a secret; secrets are resolved by AgentOven Pro", dv.Name)
 			}
-			ref := val
+			ref, val0 := val, val
 			if strings.HasPrefix(ref, "secret://") {
 				ref = "vault://" + strings.TrimPrefix(ref, "secret://") // secret://name is the kitchen's named secret
 			}
@@ -482,6 +482,11 @@ func (d *Dispatcher) environment(ctx context.Context, js *executor.JournalState,
 				return nil, fmt.Errorf("variable %s: the secret could not be read: %w", dv.Name, err)
 			}
 			val = resolved
+			// Every use is logged: which agent, run, version and variable, and the reference; never the value.
+			d.Exec.AuditRun(ctx, agent.Kitchen, "secret.used", map[string]interface{}{
+				"agent": agent.Name, "run": js.Header.TraceID, "trace_id": js.Header.TraceID, "variable": dv.Name,
+				"ref": val0, "code_version": v.Digest,
+			})
 			d.mu.Lock()
 			d.injected[js.Header.TraceID] = append(d.injected[js.Header.TraceID], resolved)
 			d.mu.Unlock()
