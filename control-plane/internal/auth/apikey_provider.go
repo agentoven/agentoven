@@ -75,6 +75,13 @@ func (p *APIKeyProvider) Authenticate(_ context.Context, r *http.Request) (*cont
 
 	// Validate the key
 	if !p.validateKey(apiKey) {
+		// A bearer token is shared ground: OIDC tokens, dashboard tokens and the model gateway's
+		// agent tokens all arrive as "Authorization: Bearer". One that is not ours is left to the
+		// providers after this one (an unrecognised token still ends up unauthenticated). A value
+		// sent as X-API-Key or api_key can only be an API key, so a wrong one is refused here.
+		if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+			return nil, nil
+		}
 		return nil, fmt.Errorf("invalid API key")
 	}
 
