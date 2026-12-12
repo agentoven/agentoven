@@ -78,6 +78,9 @@ type Dispatcher struct {
 	Gateway          ModelGateway
 	// DenyRead is the server's data folder, which a sandboxed worker may not read.
 	DenyRead string
+	// EnvVersion says which code version an environment points at (Pro, ADR-0064 part 4.2: promotion moves the
+	// pointer, nothing is rebuilt). nil, or ok=false: the agent's current version.
+	EnvVersion func(ctx context.Context, kitchen, agent, env string) (number int, ok bool, err error)
 	// Secrets resolves a variable's secret reference when a step starts (Pro, ADR-0064 part 6). nil: the community
 	// edition, where a value that names a secret is refused.
 	Secrets func(ctx context.Context, kitchen, ref string) (string, error)
@@ -128,10 +131,30 @@ func (d *Dispatcher) Runs(agent *models.Agent) bool {
 // Start begins a run of agent and runs its first step. It returns when the step ends: completed, paused for a
 // person, or failed. A paused run continues when somebody decides (Continue).
 func (d *Dispatcher) Start(ctx context.Context, agent *models.Agent, resolved *models.ResolvedIngredients, input, sessionID string) (string, Outcome, error) {
+	return d.StartIn(ctx, agent, resolved, input, sessionID, "")
+}
+
+// StartIn is Start for a run in an environment: the run uses the version the environment points at, and keeps it.
+func (d *Dispatcher) StartIn(ctx context.Context, agent *models.Agent, resolved *models.ResolvedIngredients, input, sessionID, env string) (string, Outcome, error) {
 	d.init()
 	v, err := d.CurrentVersion(agent)
 	if err != nil {
 		return "", Outcome{}, err
+	}
+	if env != "" && d.EnvVersion != nil {
+		n, ok, err := d.EnvVersion(ctx, agent.Kitchen, agent.Name, env)
+		if err != nil {
+			return "", Outcome{}, fmt.Errorf("the environment's code version could not be read: %w", err)
+		}
+		if ok {
+			cs, err := d.CodeStore()
+			if err != nil {
+				return "", Outcome{}, err
+			}
+			if v, err = cs.Get(agent.Kitchen, agent.Name, n); err != nil {
+				return "", Outcome{}, fmt.Errorf("environment %s points at code version %d, which is not stored: %w", env, n, err)
+			}
+		}
 	}
 	if v.Manifest.Entry == "" {
 		return "", Outcome{}, ErrNoEntry
@@ -144,7 +167,7 @@ func (d *Dispatcher) Start(ctx context.Context, agent *models.Agent, resolved *m
 			}
 		}
 	}
-	spec := models.BuildRunSpec(agent, resolved, "", v.Digest, names, time.Now())
+	spec := models.BuildRunSpec(agent, resolved, env, v.Digest, names, time.Now())
 	runID := uuid.New().String()
 	if err := d.Exec.StartWorkerRun(ctx, runID, agent, resolved, spec, input, sessionID); err != nil {
 		return "", Outcome{}, err

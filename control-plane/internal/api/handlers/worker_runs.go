@@ -24,7 +24,7 @@ func (h *Handlers) invokeOnWorker(w http.ResponseWriter, r *http.Request, agent 
 			return
 		}
 	}
-	runID, out, err := h.Workers.Start(r.Context(), agent, resolved, message, sessionID)
+	runID, out, err := h.Workers.StartIn(r.Context(), agent, resolved, message, sessionID, strings.TrimSpace(r.Header.Get("X-AO-Environment")))
 	switch {
 	case errors.Is(err, worker.ErrNoEntry):
 		respondError(w, http.StatusUnprocessableEntity, err.Error())
@@ -167,7 +167,7 @@ func (h *Handlers) a2aOnWorker(w http.ResponseWriter, r *http.Request, agent *mo
 				return
 			}
 		}
-		runID, out, err := h.Workers.Start(r.Context(), agent, resolved, text, p.SessionID)
+		runID, out, err := h.Workers.StartIn(r.Context(), agent, resolved, text, p.SessionID, strings.TrimSpace(r.Header.Get("X-AO-Environment")))
 		if err != nil {
 			a2aRPCError(w, rpc.ID, -32003, "the agent's run could not start", err.Error())
 			return

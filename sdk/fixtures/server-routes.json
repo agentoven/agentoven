@@ -251,6 +251,10 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/agents/{agentName}/code/environments"
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/agents/{agentName}/code/{number}"
   },
   {
@@ -2000,6 +2004,10 @@
   {
    "method": "PUT",
    "path": "/api/v1/agents/{agentName}"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/agents/{agentName}/code/environments/{env}"
   },
   {
    "method": "PUT",
