@@ -1471,6 +1471,10 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/internal/runs/{runId}/scripted-model/chat/completions"
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/internal/tool-calls"
   },
   {

@@ -116,6 +116,7 @@ var OtherParamRoutes = map[string]string{
 	"POST /api/v1/internal/runs/{runId}/effects/lookup":                       "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
 	"POST /api/v1/internal/runs/{runId}/outcome":                              "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
 	"POST /api/v1/internal/runs/{runId}/heartbeat":                            "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
+	"POST /api/v1/internal/runs/{runId}/scripted-model/chat/completions":      "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
 }
 
 // Classified reports whether a route with a path parameter has been decided: by id (tested here), by name, or
