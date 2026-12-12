@@ -105,6 +105,11 @@ var OtherParamRoutes = map[string]string{
 	"GET /api/v1/prompts/{promptName}/versions/{version}":                     "looked up by (kitchen, prompt, version)",
 	"GET /api/v1/models/catalog/{modelID}":                                    "the public model catalog, not kitchen data",
 	"POST /api/v1/embeddings/{driver}/embed":                                  "names a driver, not a record",
+	"POST /api/v1/internal/runs/{runId}/effects":                              "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
+	"GET /api/v1/internal/runs/{runId}/effects":                               "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
+	"GET /api/v1/internal/runs/{runId}/effects/{key}":                         "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
+	"PUT /api/v1/internal/runs/{runId}/state/{name}":                          "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
+	"GET /api/v1/internal/runs/{runId}/state/{name}":                          "the run token names the kitchen, agent and run; the handler refuses a token for another run or kitchen: handlers.TestOnlyTheRunsOwnTokenWritesItsRecord",
 }
 
 // Classified reports whether a route with a path parameter has been decided: by id (tested here), by name, or

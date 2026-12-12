@@ -261,5 +261,10 @@ func isAuthPublicPath(path string) bool {
 	if path == "/api/v1/internal/tool-calls" {
 		return true
 	}
+	// A worker writes its run's record with the same run token (ADR-0064 part 8); the handler checks the token is
+	// for that run and accepts nothing else.
+	if strings.HasPrefix(path, "/api/v1/internal/runs/") {
+		return true
+	}
 	return false
 }

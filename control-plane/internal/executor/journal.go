@@ -163,6 +163,9 @@ type JournalHeader struct {
 	// Hosted marks a one-call run that exists only to hold a tool call a hosted agent process asked the control
 	// plane to make, while a person decides (hosted_tools.go). It has no model loop to resume.
 	Hosted *HostedCall `json:"hosted,omitempty"`
+	// Spec is what the run is, pinned when it started (ADR-0064 part 3). A resume runs Agent and Resolved
+	// above, which the spec describes; it is never worked out again.
+	Spec *models.RunSpec `json:"spec,omitempty"`
 }
 
 // journalSchema is the format this binary writes.
@@ -207,6 +210,11 @@ type journalRecord struct {
 	Outcome   string               `json:"outcome,omitempty"`
 	Notes     map[string]string    `json:"notes,omitempty"`
 	Stall     *StallInfo           `json:"stall,omitempty"`
+
+	// worker-written records (ADR-0064 part 8): "effect" and "state"
+	Effect    *Effect         `json:"effect,omitempty"`
+	StateName string          `json:"state_name,omitempty"`
+	State     json.RawMessage `json:"state,omitempty"`
 }
 
 // Run statuses as recorded in the journal and reported by Load/ListUnfinished.

@@ -236,7 +236,7 @@ func (e *Executor) ExecuteMessage(ctx context.Context, agent *models.Agent, user
 			SessionID: st.trace.SessionID, StartedAt: st.start,
 			Budget: budgetPtr(base), ParentTraceID: parentRunID(ctx),
 			Schema: journalSchema, InitialMessages: st.messages, LongRun: st.longRun,
-			StartedBy: startedBy(ctx),
+			StartedBy: startedBy(ctx), Spec: runSpec(agent, resolved, promptVars, st.start),
 		}); err != nil {
 			log.Warn().Err(err).Str("trace_id", st.traceID).Msg("Failed to start journal for run; continuing without durability for this run")
 		}
@@ -276,12 +276,22 @@ func (e *Executor) ExecuteStreamMessage(ctx context.Context, agent *models.Agent
 			SessionID: st.trace.SessionID, StartedAt: st.start,
 			Budget: budgetPtr(base), ParentTraceID: parentRunID(ctx),
 			Schema: journalSchema, InitialMessages: st.messages, LongRun: st.longRun,
-			StartedBy: startedBy(ctx),
+			StartedBy: startedBy(ctx), Spec: runSpec(agent, resolved, promptVars, st.start),
 		}); err != nil {
 			log.Warn().Err(err).Str("trace_id", st.traceID).Msg("Failed to start journal for run; continuing without durability for this run")
 		}
 	}
 	return e.runLoop(ctx, st, thinkingEnabled, loopOpts{onEvent: newEventSink(onEvent), journal: e.journal})
+}
+
+// runSpec pins what a run is when it starts (ADR-0064 part 3). The variables recorded are the names of the
+// prompt variables the run was given, not their values.
+func runSpec(agent *models.Agent, resolved *models.ResolvedIngredients, promptVars map[string]string, at time.Time) *models.RunSpec {
+	names := make([]string, 0, len(promptVars))
+	for k := range promptVars {
+		names = append(names, k)
+	}
+	return models.BuildRunSpec(agent, resolved, "", "", names, at)
 }
 
 func textMessage(text string) models.ChatMessage {
@@ -564,6 +574,12 @@ var ErrNoSuchRun = errors.New("run not found")
 
 // Journal returns the executor's journal, or nil.
 func (e *Executor) Journal() Journal { return e.journal }
+
+// Effects is the journal a worker writes its run's record to, when the configured journal can hold one.
+func (e *Executor) Effects() (EffectJournal, bool) {
+	ej, ok := e.journal.(EffectJournal)
+	return ej, ok && e.journal != nil
+}
 
 // ValidateBudget reports whether a run of agent could start under its budget, without
 // starting one. It is how a request that would be refused (a dollar cap on a model with no

@@ -339,6 +339,8 @@ type runView struct {
 	ContentWithheld bool              `json:"content_withheld,omitempty"`
 	StartedAt       time.Time         `json:"started_at"`
 	Pending         []pendingApproval `json:"pending"`
+	// Spec is what an agent run is, pinned when it started (ADR-0064 part 3): names, versions and digests.
+	Spec *models.RunSpec `json:"spec,omitempty"`
 }
 
 // GetRunStatus says where an agent run or a recipe run stands, what it is waiting for and, once it has
@@ -393,7 +395,7 @@ func (h *Handlers) GetRunStatus(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handlers) agentRunView(r *http.Request, kitchen, runID, agent string, js *executor.JournalState) runView {
 	view := runView{ID: runID, Kind: runKindAgent, Agent: agent, SessionID: js.Header.SessionID,
-		StartedAt: js.Header.StartedAt, Pending: []pendingApproval{}}
+		StartedAt: js.Header.StartedAt, Pending: []pendingApproval{}, Spec: js.Header.Spec}
 	visible := h.canReadTraceContent(r) || startedByCaller(r.Context(), js.Header.StartedBy)
 	switch js.Status {
 	case executor.RunPaused:

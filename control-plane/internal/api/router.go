@@ -87,6 +87,14 @@ func NewRouter(cfg *config.Config, h *handlers.Handlers, rh *handlers.RAGHandler
 		// A hosted agent process asks for a tool call to be run for it (ADR-0044). Public to the auth layer: the
 		// only credential is the run token the control plane gave the process, which the handler checks.
 		r.Post("/internal/tool-calls", h.BrokeredToolCall)
+		// A worker running an agent's own code writes its run's record (ADR-0064 part 8) with the same run token.
+		r.Route("/internal/runs/{runId}", func(r chi.Router) {
+			r.Post("/effects", h.RecordRunEffect)
+			r.Get("/effects", h.ListRunEffects)
+			r.Get("/effects/{key}", h.GetRunEffect)
+			r.Put("/state/{name}", h.PutRunState)
+			r.Get("/state/{name}", h.GetRunState)
+		})
 
 		// Background tasks — long-running agent work that outlives the request that started
 		// it. Every route needs an identity: starting one spends money, and the rest read or
