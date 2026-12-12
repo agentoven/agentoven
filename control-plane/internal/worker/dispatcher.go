@@ -73,6 +73,8 @@ type Dispatcher struct {
 	HeartbeatTimeout time.Duration
 	Keys             ProviderKeys
 	Gateway          ModelGateway
+	// DenyRead is the server's data folder, which a sandboxed worker may not read.
+	DenyRead string
 
 	mu       sync.Mutex
 	outcomes map[string]*Outcome
@@ -304,7 +306,8 @@ func (d *Dispatcher) runOnce(ctx context.Context, runID string, decision *execut
 	if python == "" {
 		python = "python3"
 	}
-	stderr, runErr := d.Host.Run(stepCtx, Job{RunID: runID, Python: python, Dir: scratch, CodeDir: codeDir, Env: env, Timeout: d.StepTimeout})
+	stderr, runErr := d.Host.Run(stepCtx, Job{RunID: runID, Python: python, Dir: scratch, CodeDir: codeDir, Env: env,
+		Timeout: d.StepTimeout, DenyRead: d.DenyRead})
 	d.mu.Lock()
 	reported := d.outcomes[runID]
 	d.outcomes[runID] = nil

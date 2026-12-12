@@ -345,7 +345,7 @@ func buildServer(ctx context.Context, cfg *config.Config, pubCfg *Config, dataSt
 			Exec: h.Executor, Store: dataStore, Broker: h.ToolBroker, CodeStore: h.CodeVersions,
 			Host: &worker.InlineHost{Sandbox: worker.PlatformSandbox()}, ControlPlaneURL: cpURL,
 			CacheDir: filepath.Join(config.DataDir(), "workers"), Python: strings.TrimSpace(os.Getenv("AGENTOVEN_WORKER_PYTHON")),
-			Keys: mr,
+			Keys: mr, DenyRead: config.DataDir(),
 		}
 		if d, err := time.ParseDuration(os.Getenv("AGENTOVEN_WORKER_STEP_TIMEOUT")); err == nil && d > 0 {
 			workers.StepTimeout = d

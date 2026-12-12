@@ -111,7 +111,7 @@ func newWorkerRig(t *testing.T, code string) *workerRig {
 	t.Cleanup(srv.Close)
 
 	d := &worker.Dispatcher{Exec: r.h.Executor, Store: r.s, Broker: r.b, CodeStore: r.h.CodeVersions,
-		Host: &worker.InlineHost{}, ControlPlaneURL: srv.URL, CacheDir: t.TempDir(), Python: python, StepTimeout: time.Minute}
+		Host: &worker.InlineHost{Sandbox: worker.PlatformSandbox()}, ControlPlaneURL: srv.URL, CacheDir: t.TempDir(), Python: python, StepTimeout: time.Minute}
 	r.h.Workers = d
 	r.h.Executor.SetWorkerResumer(d.Continue)
 	return &workerRig{brokerRig: r, srv: srv, modelCalls: &modelCalls, runs: d}

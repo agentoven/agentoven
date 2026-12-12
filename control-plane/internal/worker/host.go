@@ -68,6 +68,9 @@ type Job struct {
 	CodeDir string            // the version's code (read-only)
 	Env     map[string]string // everything the worker is given
 	Timeout time.Duration
+	// DenyRead is a folder the worker must not read (the server's data); its own code, runtime and scratch
+	// folder under it stay readable.
+	DenyRead string
 }
 
 // Host runs a step's worker to its end.

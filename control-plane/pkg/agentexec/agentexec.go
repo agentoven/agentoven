@@ -15,6 +15,7 @@ package agentexec
 
 import (
 	"context"
+	"github.com/agentoven/agentoven/control-plane/internal/worker"
 
 	"github.com/agentoven/agentoven/control-plane/internal/executor"
 	"github.com/agentoven/agentoven/control-plane/internal/router"
@@ -126,3 +127,7 @@ type Runner interface {
 func New(s Store, r *ModelRouter, gw ToolGateway, sess contracts.SessionStore) Runner {
 	return executor.NewExecutor(s, r, gw, sess)
 }
+
+// MaybeRunWorkerSandbox must be called first in a server's main: when the process was started as a worker's
+// sandbox launcher (ADR-0064 part 7.3) it confines itself and execs the worker, and never returns.
+func MaybeRunWorkerSandbox() { worker.MaybeRunSandboxLauncher() }

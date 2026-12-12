@@ -15,6 +15,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/agentoven/agentoven/control-plane/internal/worker"
 	"net/http"
 	"os"
 	"os/signal"
@@ -28,6 +29,7 @@ import (
 )
 
 func main() {
+	worker.MaybeRunSandboxLauncher() // a worker's sandbox launcher (ADR-0064 part 7.3) never returns
 	// Setup structured logging
 	zerolog.TimeFieldFormat = zerolog.TimeFormatUnix
 	log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.RFC3339})
