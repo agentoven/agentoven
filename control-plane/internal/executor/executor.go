@@ -1049,6 +1049,9 @@ func describeSchema(schema map[string]interface{}) string {
 	for key := range props {
 		parts = append(parts, key)
 	}
+	// Map order is random: unsorted, the same agent got a different system
+	// prompt on each call, which defeats prompt caching and run comparisons.
+	slices.Sort(parts)
 	if len(parts) > 5 {
 		return fmt.Sprintf("params: %v... (%d total)", parts[:5], len(parts))
 	}
