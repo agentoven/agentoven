@@ -1,5 +1,5 @@
-agentoven 0.10.0: third-party software
-Generated 2026-12-14T00:36:30+00:00 by scripts/sbom/sbom.py.
+agentoven 0.12.0: third-party software
+Generated 2026-12-14T01:27:34+00:00 by scripts/sbom/sbom.py.
 
 Each component below is listed with its licence. The full licence and NOTICE texts that come with the components follow the list. Operating-system and Python packages inside container images carry their own licence texts in the image.
 
@@ -11917,12 +11917,12 @@ Source code of GPL and LGPL packages in the container images
 ==============================================================================
 These operating-system packages are included unmodified, as built by their distribution. Their complete corresponding source code is published by the distribution at the addresses below.
 
-alpine-baselayout 3.7.2-r0 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package alpine-baselayout
-alpine-baselayout-data 3.7.2-r0 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package alpine-baselayout-data
-apk-tools 3.0.9-r0 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package apk-tools
-busybox 1.37.0-r30 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package busybox
-busybox-binsh 1.37.0-r30 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package busybox-binsh
-libapk 3.0.9-r0 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package libapk
-musl-utils 1.2.5-r24 (MIT AND BSD-2-Clause AND GPL-2.0-or-later), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package musl-utils
-scanelf 1.3.8-r2 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package scanelf
-ssl_client 1.37.0-r30 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.9.7-beta: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package ssl_client
+alpine-baselayout 3.7.2-r0 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package alpine-baselayout
+alpine-baselayout-data 3.7.2-r0 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package alpine-baselayout-data
+apk-tools 3.0.9-r0 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package apk-tools
+busybox 1.37.0-r30 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package busybox
+busybox-binsh 1.37.0-r30 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package busybox-binsh
+libapk 3.0.9-r0 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package libapk
+musl-utils 1.2.5-r24 (MIT AND BSD-2-Clause AND GPL-2.0-or-later), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package musl-utils
+scanelf 1.3.8-r2 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package scanelf
+ssl_client 1.37.0-r30 (GPL-2.0-only), image ghcr.io/agentoven/agentoven:0.12.0: https://gitlab.alpinelinux.org/alpine/aports (branch v3.23-stable), package ssl_client
