@@ -25,6 +25,7 @@ import { EmbeddingsPage } from './pages/Embeddings';
 import { VectorStoresPage } from './pages/VectorStores';
 import { RAGPipelinesPage } from './pages/RAGPipelines';
 import { ConnectorsPage } from './pages/Connectors';
+import { LicensesPage } from './pages/Licenses';
 import { CatalogPage } from './pages/Catalog';
 import { PipelineViewPage } from './pages/PipelineView';
 
@@ -63,6 +64,7 @@ function App() {
           <Route path="/vectorstores" element={<VectorStoresPage />} />
           <Route path="/rag" element={<RAGPipelinesPage />} />
           <Route path="/connectors" element={<ConnectorsPage />} />
+          <Route path="/licenses" element={<LicensesPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

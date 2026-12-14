@@ -143,3 +143,9 @@ install-python:
 install-deps:
 	cd control-plane/dashboard && npm install
 	cd sdk/typescript && npm install
+
+# Software bill of materials (CycloneDX) and third-party licence texts; the dashboard shows them under About.
+# Run before a release. Optional: make sbom IMAGE=ghcr.io/agentoven/agentoven:<tag> to include its OS packages.
+.PHONY: sbom
+sbom:
+	scripts/sbom/generate.sh $(IMAGE)

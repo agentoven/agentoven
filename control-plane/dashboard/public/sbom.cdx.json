@@ -1,0 +1,9145 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "serialNumber": "urn:uuid:e827b7b2-04b5-4b69-bdb3-925ddf3d4456",
+ "version": 1,
+ "metadata": {
+  "timestamp": "2026-12-14T00:36:30+00:00",
+  "tools": [
+   {
+    "name": "agentoven scripts/sbom/sbom.py"
+   }
+  ],
+  "component": {
+   "type": "application",
+   "name": "agentoven",
+   "version": "0.10.0"
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "name": "alpine-baselayout",
+   "version": "3.7.2-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/alpine-baselayout@3.7.2-r0",
+   "bom-ref": "pkg:apk/alpine/alpine-baselayout@3.7.2-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "alpine-baselayout-data",
+   "version": "3.7.2-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/alpine-baselayout-data@3.7.2-r0",
+   "bom-ref": "pkg:apk/alpine/alpine-baselayout-data@3.7.2-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "alpine-keys",
+   "version": "2.6-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/alpine-keys@2.6-r0",
+   "bom-ref": "pkg:apk/alpine/alpine-keys@2.6-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "alpine-release",
+   "version": "3.23.8-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/alpine-release@3.23.8-r0",
+   "bom-ref": "pkg:apk/alpine/alpine-release@3.23.8-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "apk-tools",
+   "version": "3.0.9-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/apk-tools@3.0.9-r0",
+   "bom-ref": "pkg:apk/alpine/apk-tools@3.0.9-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "busybox",
+   "version": "1.37.0-r30",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/busybox@1.37.0-r30",
+   "bom-ref": "pkg:apk/alpine/busybox@1.37.0-r30",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "busybox-binsh",
+   "version": "1.37.0-r30",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/busybox-binsh@1.37.0-r30",
+   "bom-ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r30",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ca-certificates",
+   "version": "20261020-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/ca-certificates@20261020-r0",
+   "bom-ref": "pkg:apk/alpine/ca-certificates@20261020-r0",
+   "licenses": [
+    {
+     "expression": "MPL-2.0 AND MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ca-certificates-bundle",
+   "version": "20261020-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/ca-certificates-bundle@20261020-r0",
+   "bom-ref": "pkg:apk/alpine/ca-certificates-bundle@20261020-r0",
+   "licenses": [
+    {
+     "expression": "MPL-2.0 AND MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "libapk",
+   "version": "3.0.9-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/libapk@3.0.9-r0",
+   "bom-ref": "pkg:apk/alpine/libapk@3.0.9-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "libcrypto3",
+   "version": "3.5.9-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/libcrypto3@3.5.9-r0",
+   "bom-ref": "pkg:apk/alpine/libcrypto3@3.5.9-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "libssl3",
+   "version": "3.5.9-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/libssl3@3.5.9-r0",
+   "bom-ref": "pkg:apk/alpine/libssl3@3.5.9-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "musl",
+   "version": "1.2.5-r24",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/musl@1.2.5-r24",
+   "bom-ref": "pkg:apk/alpine/musl@1.2.5-r24",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "musl-utils",
+   "version": "1.2.5-r24",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/musl-utils@1.2.5-r24",
+   "bom-ref": "pkg:apk/alpine/musl-utils@1.2.5-r24",
+   "licenses": [
+    {
+     "expression": "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "scanelf",
+   "version": "1.3.8-r2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/scanelf@1.3.8-r2",
+   "bom-ref": "pkg:apk/alpine/scanelf@1.3.8-r2",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ssl_client",
+   "version": "1.37.0-r30",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/ssl_client@1.37.0-r30",
+   "bom-ref": "pkg:apk/alpine/ssl_client@1.37.0-r30",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tzdata",
+   "version": "2026f-r0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/tzdata@2026f-r0",
+   "bom-ref": "pkg:apk/alpine/tzdata@2026f-r0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Public-Domain"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zlib",
+   "version": "1.3.2-r1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "apk"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "ghcr.io/agentoven/agentoven:0.9.7-beta"
+    }
+   ],
+   "purl": "pkg:apk/alpine/zlib@1.3.2-r1",
+   "bom-ref": "pkg:apk/alpine/zlib@1.3.2-r1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Zlib"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "aho-corasick",
+   "version": "1.1.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/aho-corasick@1.1.4",
+   "bom-ref": "pkg:cargo/aho-corasick@1.1.4",
+   "licenses": [
+    {
+     "expression": "Unlicense OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "android_system_properties",
+   "version": "0.1.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/android_system_properties@0.1.5",
+   "bom-ref": "pkg:cargo/android_system_properties@0.1.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "anstream",
+   "version": "0.6.21",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/anstream@0.6.21",
+   "bom-ref": "pkg:cargo/anstream@0.6.21",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "anstyle",
+   "version": "1.0.13",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/anstyle@1.0.13",
+   "bom-ref": "pkg:cargo/anstyle@1.0.13",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "anstyle-parse",
+   "version": "0.2.7",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/anstyle-parse@0.2.7",
+   "bom-ref": "pkg:cargo/anstyle-parse@0.2.7",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "anstyle-query",
+   "version": "1.1.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/anstyle-query@1.1.5",
+   "bom-ref": "pkg:cargo/anstyle-query@1.1.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "anstyle-wincon",
+   "version": "3.0.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/anstyle-wincon@3.0.11",
+   "bom-ref": "pkg:cargo/anstyle-wincon@3.0.11",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "anyhow",
+   "version": "1.0.101",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/anyhow@1.0.101",
+   "bom-ref": "pkg:cargo/anyhow@1.0.101",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "async-stream",
+   "version": "0.3.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/async-stream@0.3.6",
+   "bom-ref": "pkg:cargo/async-stream@0.3.6",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "async-stream-impl",
+   "version": "0.3.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/async-stream-impl@0.3.6",
+   "bom-ref": "pkg:cargo/async-stream-impl@0.3.6",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "async-trait",
+   "version": "0.1.89",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/async-trait@0.1.89",
+   "bom-ref": "pkg:cargo/async-trait@0.1.89",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "atomic-waker",
+   "version": "1.1.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/atomic-waker@1.1.2",
+   "bom-ref": "pkg:cargo/atomic-waker@1.1.2",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "autocfg",
+   "version": "1.5.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/autocfg@1.5.0",
+   "bom-ref": "pkg:cargo/autocfg@1.5.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "axum",
+   "version": "0.7.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/axum@0.7.9",
+   "bom-ref": "pkg:cargo/axum@0.7.9",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "axum-core",
+   "version": "0.4.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/axum-core@0.4.5",
+   "bom-ref": "pkg:cargo/axum-core@0.4.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "base64",
+   "version": "0.22.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/base64@0.22.1",
+   "bom-ref": "pkg:cargo/base64@0.22.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "bitflags",
+   "version": "2.10.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/bitflags@2.10.0",
+   "bom-ref": "pkg:cargo/bitflags@2.10.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "bumpalo",
+   "version": "3.19.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/bumpalo@3.19.1",
+   "bom-ref": "pkg:cargo/bumpalo@3.19.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "bytecount",
+   "version": "0.6.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/bytecount@0.6.9",
+   "bom-ref": "pkg:cargo/bytecount@0.6.9",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "bytes",
+   "version": "1.11.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/bytes@1.11.1",
+   "bom-ref": "pkg:cargo/bytes@1.11.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "cc",
+   "version": "1.2.56",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/cc@1.2.56",
+   "bom-ref": "pkg:cargo/cc@1.2.56",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "cfg-if",
+   "version": "1.0.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/cfg-if@1.0.4",
+   "bom-ref": "pkg:cargo/cfg-if@1.0.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "cfg_aliases",
+   "version": "0.2.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/cfg_aliases@0.2.1",
+   "bom-ref": "pkg:cargo/cfg_aliases@0.2.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "chrono",
+   "version": "0.4.43",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/chrono@0.4.43",
+   "bom-ref": "pkg:cargo/chrono@0.4.43",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "clap",
+   "version": "4.5.58",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/clap@4.5.58",
+   "bom-ref": "pkg:cargo/clap@4.5.58",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "clap_builder",
+   "version": "4.5.58",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/clap_builder@4.5.58",
+   "bom-ref": "pkg:cargo/clap_builder@4.5.58",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "clap_derive",
+   "version": "4.5.55",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/clap_derive@4.5.55",
+   "bom-ref": "pkg:cargo/clap_derive@4.5.55",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "clap_lex",
+   "version": "1.0.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/clap_lex@1.0.0",
+   "bom-ref": "pkg:cargo/clap_lex@1.0.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "colorchoice",
+   "version": "1.0.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/colorchoice@1.0.4",
+   "bom-ref": "pkg:cargo/colorchoice@1.0.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "colored",
+   "version": "2.2.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/colored@2.2.0",
+   "bom-ref": "pkg:cargo/colored@2.2.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MPL-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "console",
+   "version": "0.15.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/console@0.15.11",
+   "bom-ref": "pkg:cargo/console@0.15.11",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "core-foundation-sys",
+   "version": "0.8.7",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/core-foundation-sys@0.8.7",
+   "bom-ref": "pkg:cargo/core-foundation-sys@0.8.7",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "dialoguer",
+   "version": "0.11.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/dialoguer@0.11.0",
+   "bom-ref": "pkg:cargo/dialoguer@0.11.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "dirs",
+   "version": "5.0.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/dirs@5.0.1",
+   "bom-ref": "pkg:cargo/dirs@5.0.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "dirs-next",
+   "version": "2.0.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/dirs-next@2.0.0",
+   "bom-ref": "pkg:cargo/dirs-next@2.0.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "dirs-sys",
+   "version": "0.4.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/dirs-sys@0.4.1",
+   "bom-ref": "pkg:cargo/dirs-sys@0.4.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "dirs-sys-next",
+   "version": "0.1.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/dirs-sys-next@0.1.2",
+   "bom-ref": "pkg:cargo/dirs-sys-next@0.1.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "displaydoc",
+   "version": "0.2.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/displaydoc@0.2.5",
+   "bom-ref": "pkg:cargo/displaydoc@0.2.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "dyn-clone",
+   "version": "1.0.20",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/dyn-clone@1.0.20",
+   "bom-ref": "pkg:cargo/dyn-clone@1.0.20",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "either",
+   "version": "1.15.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/either@1.15.0",
+   "bom-ref": "pkg:cargo/either@1.15.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "encode_unicode",
+   "version": "1.0.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/encode_unicode@1.0.0",
+   "bom-ref": "pkg:cargo/encode_unicode@1.0.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "equivalent",
+   "version": "1.0.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/equivalent@1.0.2",
+   "bom-ref": "pkg:cargo/equivalent@1.0.2",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "errno",
+   "version": "0.3.14",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/errno@0.3.14",
+   "bom-ref": "pkg:cargo/errno@0.3.14",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "eventsource-stream",
+   "version": "0.2.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/eventsource-stream@0.2.3",
+   "bom-ref": "pkg:cargo/eventsource-stream@0.2.3",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fastrand",
+   "version": "2.3.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/fastrand@2.3.0",
+   "bom-ref": "pkg:cargo/fastrand@2.3.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "find-msvc-tools",
+   "version": "0.1.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/find-msvc-tools@0.1.9",
+   "bom-ref": "pkg:cargo/find-msvc-tools@0.1.9",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fnv",
+   "version": "1.0.7",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/fnv@1.0.7",
+   "bom-ref": "pkg:cargo/fnv@1.0.7",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "foldhash",
+   "version": "0.1.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/foldhash@0.1.5",
+   "bom-ref": "pkg:cargo/foldhash@0.1.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "Zlib"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "form_urlencoded",
+   "version": "1.2.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/form_urlencoded@1.2.2",
+   "bom-ref": "pkg:cargo/form_urlencoded@1.2.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures@0.3.31",
+   "bom-ref": "pkg:cargo/futures@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures-channel",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures-channel@0.3.31",
+   "bom-ref": "pkg:cargo/futures-channel@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures-core",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures-core@0.3.31",
+   "bom-ref": "pkg:cargo/futures-core@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures-executor",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures-executor@0.3.31",
+   "bom-ref": "pkg:cargo/futures-executor@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures-io",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures-io@0.3.31",
+   "bom-ref": "pkg:cargo/futures-io@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures-macro",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures-macro@0.3.31",
+   "bom-ref": "pkg:cargo/futures-macro@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures-sink",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures-sink@0.3.31",
+   "bom-ref": "pkg:cargo/futures-sink@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures-task",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures-task@0.3.31",
+   "bom-ref": "pkg:cargo/futures-task@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "futures-util",
+   "version": "0.3.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/futures-util@0.3.31",
+   "bom-ref": "pkg:cargo/futures-util@0.3.31",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "getrandom",
+   "version": "0.2.17",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/getrandom@0.2.17",
+   "bom-ref": "pkg:cargo/getrandom@0.2.17",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "getrandom",
+   "version": "0.3.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/getrandom@0.3.4",
+   "bom-ref": "pkg:cargo/getrandom@0.3.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "getrandom",
+   "version": "0.4.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/getrandom@0.4.1",
+   "bom-ref": "pkg:cargo/getrandom@0.4.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "glob",
+   "version": "0.3.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/glob@0.3.3",
+   "bom-ref": "pkg:cargo/glob@0.3.3",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "h2",
+   "version": "0.4.13",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/h2@0.4.13",
+   "bom-ref": "pkg:cargo/h2@0.4.13",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "hashbrown",
+   "version": "0.12.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/hashbrown@0.12.3",
+   "bom-ref": "pkg:cargo/hashbrown@0.12.3",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "hashbrown",
+   "version": "0.15.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/hashbrown@0.15.5",
+   "bom-ref": "pkg:cargo/hashbrown@0.15.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "hashbrown",
+   "version": "0.16.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/hashbrown@0.16.1",
+   "bom-ref": "pkg:cargo/hashbrown@0.16.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "heck",
+   "version": "0.4.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/heck@0.4.1",
+   "bom-ref": "pkg:cargo/heck@0.4.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "heck",
+   "version": "0.5.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/heck@0.5.0",
+   "bom-ref": "pkg:cargo/heck@0.5.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "http",
+   "version": "1.4.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/http@1.4.0",
+   "bom-ref": "pkg:cargo/http@1.4.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "http-body",
+   "version": "1.0.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/http-body@1.0.1",
+   "bom-ref": "pkg:cargo/http-body@1.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "http-body-util",
+   "version": "0.1.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/http-body-util@0.1.3",
+   "bom-ref": "pkg:cargo/http-body-util@0.1.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "httparse",
+   "version": "1.10.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/httparse@1.10.1",
+   "bom-ref": "pkg:cargo/httparse@1.10.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "httpdate",
+   "version": "1.0.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/httpdate@1.0.3",
+   "bom-ref": "pkg:cargo/httpdate@1.0.3",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "hyper",
+   "version": "1.8.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/hyper@1.8.1",
+   "bom-ref": "pkg:cargo/hyper@1.8.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "hyper-rustls",
+   "version": "0.27.7",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/hyper-rustls@0.27.7",
+   "bom-ref": "pkg:cargo/hyper-rustls@0.27.7",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR ISC OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "hyper-timeout",
+   "version": "0.5.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/hyper-timeout@0.5.2",
+   "bom-ref": "pkg:cargo/hyper-timeout@0.5.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "hyper-util",
+   "version": "0.1.20",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/hyper-util@0.1.20",
+   "bom-ref": "pkg:cargo/hyper-util@0.1.20",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "iana-time-zone",
+   "version": "0.1.65",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/iana-time-zone@0.1.65",
+   "bom-ref": "pkg:cargo/iana-time-zone@0.1.65",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "iana-time-zone-haiku",
+   "version": "0.1.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/iana-time-zone-haiku@0.1.2",
+   "bom-ref": "pkg:cargo/iana-time-zone-haiku@0.1.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "icu_collections",
+   "version": "2.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/icu_collections@2.1.1",
+   "bom-ref": "pkg:cargo/icu_collections@2.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "icu_locale_core",
+   "version": "2.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/icu_locale_core@2.1.1",
+   "bom-ref": "pkg:cargo/icu_locale_core@2.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "icu_normalizer",
+   "version": "2.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/icu_normalizer@2.1.1",
+   "bom-ref": "pkg:cargo/icu_normalizer@2.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "icu_normalizer_data",
+   "version": "2.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/icu_normalizer_data@2.1.1",
+   "bom-ref": "pkg:cargo/icu_normalizer_data@2.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "icu_properties",
+   "version": "2.1.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/icu_properties@2.1.2",
+   "bom-ref": "pkg:cargo/icu_properties@2.1.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "icu_properties_data",
+   "version": "2.1.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/icu_properties_data@2.1.2",
+   "bom-ref": "pkg:cargo/icu_properties_data@2.1.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "icu_provider",
+   "version": "2.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/icu_provider@2.1.1",
+   "bom-ref": "pkg:cargo/icu_provider@2.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "id-arena",
+   "version": "2.3.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/id-arena@2.3.0",
+   "bom-ref": "pkg:cargo/id-arena@2.3.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "idna",
+   "version": "1.1.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/idna@1.1.0",
+   "bom-ref": "pkg:cargo/idna@1.1.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "idna_adapter",
+   "version": "1.2.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/idna_adapter@1.2.1",
+   "bom-ref": "pkg:cargo/idna_adapter@1.2.1",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "indexmap",
+   "version": "1.9.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/indexmap@1.9.3",
+   "bom-ref": "pkg:cargo/indexmap@1.9.3",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "indexmap",
+   "version": "2.13.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/indexmap@2.13.0",
+   "bom-ref": "pkg:cargo/indexmap@2.13.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "indicatif",
+   "version": "0.17.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/indicatif@0.17.11",
+   "bom-ref": "pkg:cargo/indicatif@0.17.11",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "indoc",
+   "version": "2.0.7",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/indoc@2.0.7",
+   "bom-ref": "pkg:cargo/indoc@2.0.7",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ipnet",
+   "version": "2.11.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/ipnet@2.11.0",
+   "bom-ref": "pkg:cargo/ipnet@2.11.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "iri-string",
+   "version": "0.7.10",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/iri-string@0.7.10",
+   "bom-ref": "pkg:cargo/iri-string@0.7.10",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "is_terminal_polyfill",
+   "version": "1.70.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/is_terminal_polyfill@1.70.2",
+   "bom-ref": "pkg:cargo/is_terminal_polyfill@1.70.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "itertools",
+   "version": "0.14.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/itertools@0.14.0",
+   "bom-ref": "pkg:cargo/itertools@0.14.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "itoa",
+   "version": "1.0.17",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/itoa@1.0.17",
+   "bom-ref": "pkg:cargo/itoa@1.0.17",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "js-sys",
+   "version": "0.3.85",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/js-sys@0.3.85",
+   "bom-ref": "pkg:cargo/js-sys@0.3.85",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "lazy_static",
+   "version": "1.5.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/lazy_static@1.5.0",
+   "bom-ref": "pkg:cargo/lazy_static@1.5.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "leb128fmt",
+   "version": "0.1.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/leb128fmt@0.1.0",
+   "bom-ref": "pkg:cargo/leb128fmt@0.1.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "libc",
+   "version": "0.2.182",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/libc@0.2.182",
+   "bom-ref": "pkg:cargo/libc@0.2.182",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "libredox",
+   "version": "0.1.12",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/libredox@0.1.12",
+   "bom-ref": "pkg:cargo/libredox@0.1.12",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "linux-raw-sys",
+   "version": "0.11.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/linux-raw-sys@0.11.0",
+   "bom-ref": "pkg:cargo/linux-raw-sys@0.11.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "litemap",
+   "version": "0.8.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/litemap@0.8.1",
+   "bom-ref": "pkg:cargo/litemap@0.8.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "lock_api",
+   "version": "0.4.14",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/lock_api@0.4.14",
+   "bom-ref": "pkg:cargo/lock_api@0.4.14",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "log",
+   "version": "0.4.29",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/log@0.4.29",
+   "bom-ref": "pkg:cargo/log@0.4.29",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "lru-slab",
+   "version": "0.1.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/lru-slab@0.1.2",
+   "bom-ref": "pkg:cargo/lru-slab@0.1.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0 OR Zlib"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "matchers",
+   "version": "0.2.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/matchers@0.2.0",
+   "bom-ref": "pkg:cargo/matchers@0.2.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "matchit",
+   "version": "0.7.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/matchit@0.7.3",
+   "bom-ref": "pkg:cargo/matchit@0.7.3",
+   "licenses": [
+    {
+     "expression": "MIT AND BSD-3-Clause"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "memchr",
+   "version": "2.8.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/memchr@2.8.0",
+   "bom-ref": "pkg:cargo/memchr@2.8.0",
+   "licenses": [
+    {
+     "expression": "Unlicense OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "memoffset",
+   "version": "0.9.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/memoffset@0.9.1",
+   "bom-ref": "pkg:cargo/memoffset@0.9.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "mime",
+   "version": "0.3.17",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/mime@0.3.17",
+   "bom-ref": "pkg:cargo/mime@0.3.17",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "minimal-lexical",
+   "version": "0.2.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/minimal-lexical@0.2.1",
+   "bom-ref": "pkg:cargo/minimal-lexical@0.2.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "mio",
+   "version": "1.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/mio@1.1.1",
+   "bom-ref": "pkg:cargo/mio@1.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "nom",
+   "version": "7.1.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/nom@7.1.3",
+   "bom-ref": "pkg:cargo/nom@7.1.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "nu-ansi-term",
+   "version": "0.50.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/nu-ansi-term@0.50.3",
+   "bom-ref": "pkg:cargo/nu-ansi-term@0.50.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "num-traits",
+   "version": "0.2.19",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/num-traits@0.2.19",
+   "bom-ref": "pkg:cargo/num-traits@0.2.19",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "number_prefix",
+   "version": "0.4.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/number_prefix@0.4.0",
+   "bom-ref": "pkg:cargo/number_prefix@0.4.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "once_cell",
+   "version": "1.21.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/once_cell@1.21.3",
+   "bom-ref": "pkg:cargo/once_cell@1.21.3",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "once_cell_polyfill",
+   "version": "1.70.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/once_cell_polyfill@1.70.2",
+   "bom-ref": "pkg:cargo/once_cell_polyfill@1.70.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "opentelemetry",
+   "version": "0.27.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/opentelemetry@0.27.1",
+   "bom-ref": "pkg:cargo/opentelemetry@0.27.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "opentelemetry-otlp",
+   "version": "0.27.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/opentelemetry-otlp@0.27.0",
+   "bom-ref": "pkg:cargo/opentelemetry-otlp@0.27.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "opentelemetry-proto",
+   "version": "0.27.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/opentelemetry-proto@0.27.0",
+   "bom-ref": "pkg:cargo/opentelemetry-proto@0.27.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "opentelemetry_sdk",
+   "version": "0.27.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/opentelemetry_sdk@0.27.1",
+   "bom-ref": "pkg:cargo/opentelemetry_sdk@0.27.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "option-ext",
+   "version": "0.2.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/option-ext@0.2.0",
+   "bom-ref": "pkg:cargo/option-ext@0.2.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MPL-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "papergrid",
+   "version": "0.12.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/papergrid@0.12.0",
+   "bom-ref": "pkg:cargo/papergrid@0.12.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "parking_lot",
+   "version": "0.12.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/parking_lot@0.12.5",
+   "bom-ref": "pkg:cargo/parking_lot@0.12.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "parking_lot_core",
+   "version": "0.9.12",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/parking_lot_core@0.9.12",
+   "bom-ref": "pkg:cargo/parking_lot_core@0.9.12",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "percent-encoding",
+   "version": "2.3.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/percent-encoding@2.3.2",
+   "bom-ref": "pkg:cargo/percent-encoding@2.3.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pin-project",
+   "version": "1.1.10",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pin-project@1.1.10",
+   "bom-ref": "pkg:cargo/pin-project@1.1.10",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pin-project-internal",
+   "version": "1.1.10",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pin-project-internal@1.1.10",
+   "bom-ref": "pkg:cargo/pin-project-internal@1.1.10",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pin-project-lite",
+   "version": "0.2.16",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pin-project-lite@0.2.16",
+   "bom-ref": "pkg:cargo/pin-project-lite@0.2.16",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pin-utils",
+   "version": "0.1.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pin-utils@0.1.0",
+   "bom-ref": "pkg:cargo/pin-utils@0.1.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "portable-atomic",
+   "version": "1.13.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/portable-atomic@1.13.1",
+   "bom-ref": "pkg:cargo/portable-atomic@1.13.1",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "potential_utf",
+   "version": "0.1.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/potential_utf@0.1.4",
+   "bom-ref": "pkg:cargo/potential_utf@0.1.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ppv-lite86",
+   "version": "0.2.21",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/ppv-lite86@0.2.21",
+   "bom-ref": "pkg:cargo/ppv-lite86@0.2.21",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "prettyplease",
+   "version": "0.2.37",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/prettyplease@0.2.37",
+   "bom-ref": "pkg:cargo/prettyplease@0.2.37",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "proc-macro-error",
+   "version": "1.0.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/proc-macro-error@1.0.4",
+   "bom-ref": "pkg:cargo/proc-macro-error@1.0.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "proc-macro-error-attr",
+   "version": "1.0.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/proc-macro-error-attr@1.0.4",
+   "bom-ref": "pkg:cargo/proc-macro-error-attr@1.0.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "proc-macro2",
+   "version": "1.0.106",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/proc-macro2@1.0.106",
+   "bom-ref": "pkg:cargo/proc-macro2@1.0.106",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "prost",
+   "version": "0.13.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/prost@0.13.5",
+   "bom-ref": "pkg:cargo/prost@0.13.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "prost-derive",
+   "version": "0.13.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/prost-derive@0.13.5",
+   "bom-ref": "pkg:cargo/prost-derive@0.13.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pyo3",
+   "version": "0.22.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pyo3@0.22.6",
+   "bom-ref": "pkg:cargo/pyo3@0.22.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pyo3-build-config",
+   "version": "0.22.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pyo3-build-config@0.22.6",
+   "bom-ref": "pkg:cargo/pyo3-build-config@0.22.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pyo3-ffi",
+   "version": "0.22.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pyo3-ffi@0.22.6",
+   "bom-ref": "pkg:cargo/pyo3-ffi@0.22.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pyo3-macros",
+   "version": "0.22.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pyo3-macros@0.22.6",
+   "bom-ref": "pkg:cargo/pyo3-macros@0.22.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pyo3-macros-backend",
+   "version": "0.22.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/pyo3-macros-backend@0.22.6",
+   "bom-ref": "pkg:cargo/pyo3-macros-backend@0.22.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "quinn",
+   "version": "0.11.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/quinn@0.11.11",
+   "bom-ref": "pkg:cargo/quinn@0.11.11",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "quinn-proto",
+   "version": "0.11.15",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/quinn-proto@0.11.15",
+   "bom-ref": "pkg:cargo/quinn-proto@0.11.15",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "quinn-udp",
+   "version": "0.5.14",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/quinn-udp@0.5.14",
+   "bom-ref": "pkg:cargo/quinn-udp@0.5.14",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "quote",
+   "version": "1.0.44",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/quote@1.0.44",
+   "bom-ref": "pkg:cargo/quote@1.0.44",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "r-efi",
+   "version": "5.3.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/r-efi@5.3.0",
+   "bom-ref": "pkg:cargo/r-efi@5.3.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0 OR LGPL-2.1-or-later"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rand",
+   "version": "0.8.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rand@0.8.5",
+   "bom-ref": "pkg:cargo/rand@0.8.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rand",
+   "version": "0.9.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rand@0.9.4",
+   "bom-ref": "pkg:cargo/rand@0.9.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rand_chacha",
+   "version": "0.3.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rand_chacha@0.3.1",
+   "bom-ref": "pkg:cargo/rand_chacha@0.3.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rand_chacha",
+   "version": "0.9.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rand_chacha@0.9.0",
+   "bom-ref": "pkg:cargo/rand_chacha@0.9.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rand_core",
+   "version": "0.6.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rand_core@0.6.4",
+   "bom-ref": "pkg:cargo/rand_core@0.6.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rand_core",
+   "version": "0.9.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rand_core@0.9.5",
+   "bom-ref": "pkg:cargo/rand_core@0.9.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "redox_syscall",
+   "version": "0.5.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/redox_syscall@0.5.18",
+   "bom-ref": "pkg:cargo/redox_syscall@0.5.18",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "redox_users",
+   "version": "0.4.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/redox_users@0.4.6",
+   "bom-ref": "pkg:cargo/redox_users@0.4.6",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "regex-automata",
+   "version": "0.4.14",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/regex-automata@0.4.14",
+   "bom-ref": "pkg:cargo/regex-automata@0.4.14",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "regex-syntax",
+   "version": "0.8.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/regex-syntax@0.8.9",
+   "bom-ref": "pkg:cargo/regex-syntax@0.8.9",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "reqwest",
+   "version": "0.12.28",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/reqwest@0.12.28",
+   "bom-ref": "pkg:cargo/reqwest@0.12.28",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ring",
+   "version": "0.17.14",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/ring@0.17.14",
+   "bom-ref": "pkg:cargo/ring@0.17.14",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 AND ISC"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rustc-hash",
+   "version": "2.1.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rustc-hash@2.1.2",
+   "bom-ref": "pkg:cargo/rustc-hash@2.1.2",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rustix",
+   "version": "1.1.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rustix@1.1.3",
+   "bom-ref": "pkg:cargo/rustix@1.1.3",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rustls",
+   "version": "0.23.36",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rustls@0.23.36",
+   "bom-ref": "pkg:cargo/rustls@0.23.36",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR ISC OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rustls-pki-types",
+   "version": "1.14.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rustls-pki-types@1.14.0",
+   "bom-ref": "pkg:cargo/rustls-pki-types@1.14.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rustls-webpki",
+   "version": "0.103.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rustls-webpki@0.103.9",
+   "bom-ref": "pkg:cargo/rustls-webpki@0.103.9",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rustversion",
+   "version": "1.0.22",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/rustversion@1.0.22",
+   "bom-ref": "pkg:cargo/rustversion@1.0.22",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ryu",
+   "version": "1.0.23",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/ryu@1.0.23",
+   "bom-ref": "pkg:cargo/ryu@1.0.23",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR BSL-1.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "schemars",
+   "version": "0.8.22",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/schemars@0.8.22",
+   "bom-ref": "pkg:cargo/schemars@0.8.22",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "schemars_derive",
+   "version": "0.8.22",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/schemars_derive@0.8.22",
+   "bom-ref": "pkg:cargo/schemars_derive@0.8.22",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "scopeguard",
+   "version": "1.2.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/scopeguard@1.2.0",
+   "bom-ref": "pkg:cargo/scopeguard@1.2.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "semver",
+   "version": "1.0.27",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/semver@1.0.27",
+   "bom-ref": "pkg:cargo/semver@1.0.27",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "serde",
+   "version": "1.0.228",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/serde@1.0.228",
+   "bom-ref": "pkg:cargo/serde@1.0.228",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "serde_core",
+   "version": "1.0.228",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/serde_core@1.0.228",
+   "bom-ref": "pkg:cargo/serde_core@1.0.228",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "serde_derive",
+   "version": "1.0.228",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/serde_derive@1.0.228",
+   "bom-ref": "pkg:cargo/serde_derive@1.0.228",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "serde_derive_internals",
+   "version": "0.29.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/serde_derive_internals@0.29.1",
+   "bom-ref": "pkg:cargo/serde_derive_internals@0.29.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "serde_json",
+   "version": "1.0.149",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/serde_json@1.0.149",
+   "bom-ref": "pkg:cargo/serde_json@1.0.149",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "serde_spanned",
+   "version": "0.6.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/serde_spanned@0.6.9",
+   "bom-ref": "pkg:cargo/serde_spanned@0.6.9",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "serde_urlencoded",
+   "version": "0.7.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/serde_urlencoded@0.7.1",
+   "bom-ref": "pkg:cargo/serde_urlencoded@0.7.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "serde_yaml",
+   "version": "0.9.34+deprecated",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/serde_yaml@0.9.34+deprecated",
+   "bom-ref": "pkg:cargo/serde_yaml@0.9.34+deprecated",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "sharded-slab",
+   "version": "0.1.7",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/sharded-slab@0.1.7",
+   "bom-ref": "pkg:cargo/sharded-slab@0.1.7",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "shell-words",
+   "version": "1.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/shell-words@1.1.1",
+   "bom-ref": "pkg:cargo/shell-words@1.1.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "shlex",
+   "version": "1.3.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/shlex@1.3.0",
+   "bom-ref": "pkg:cargo/shlex@1.3.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "signal-hook-registry",
+   "version": "1.4.8",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/signal-hook-registry@1.4.8",
+   "bom-ref": "pkg:cargo/signal-hook-registry@1.4.8",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "slab",
+   "version": "0.4.12",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/slab@0.4.12",
+   "bom-ref": "pkg:cargo/slab@0.4.12",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "smallvec",
+   "version": "1.15.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/smallvec@1.15.1",
+   "bom-ref": "pkg:cargo/smallvec@1.15.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "socket2",
+   "version": "0.5.10",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/socket2@0.5.10",
+   "bom-ref": "pkg:cargo/socket2@0.5.10",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "socket2",
+   "version": "0.6.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/socket2@0.6.2",
+   "bom-ref": "pkg:cargo/socket2@0.6.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "stable_deref_trait",
+   "version": "1.2.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/stable_deref_trait@1.2.1",
+   "bom-ref": "pkg:cargo/stable_deref_trait@1.2.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "strsim",
+   "version": "0.11.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/strsim@0.11.1",
+   "bom-ref": "pkg:cargo/strsim@0.11.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "subtle",
+   "version": "2.6.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/subtle@2.6.1",
+   "bom-ref": "pkg:cargo/subtle@2.6.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "syn",
+   "version": "1.0.109",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/syn@1.0.109",
+   "bom-ref": "pkg:cargo/syn@1.0.109",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "syn",
+   "version": "2.0.115",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/syn@2.0.115",
+   "bom-ref": "pkg:cargo/syn@2.0.115",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "sync_wrapper",
+   "version": "1.0.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/sync_wrapper@1.0.2",
+   "bom-ref": "pkg:cargo/sync_wrapper@1.0.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "synstructure",
+   "version": "0.13.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/synstructure@0.13.2",
+   "bom-ref": "pkg:cargo/synstructure@0.13.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tabled",
+   "version": "0.16.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tabled@0.16.0",
+   "bom-ref": "pkg:cargo/tabled@0.16.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tabled_derive",
+   "version": "0.8.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tabled_derive@0.8.0",
+   "bom-ref": "pkg:cargo/tabled_derive@0.8.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "target-lexicon",
+   "version": "0.12.16",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/target-lexicon@0.12.16",
+   "bom-ref": "pkg:cargo/target-lexicon@0.12.16",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tempfile",
+   "version": "3.25.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tempfile@3.25.0",
+   "bom-ref": "pkg:cargo/tempfile@3.25.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "thiserror",
+   "version": "1.0.69",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/thiserror@1.0.69",
+   "bom-ref": "pkg:cargo/thiserror@1.0.69",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "thiserror",
+   "version": "2.0.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/thiserror@2.0.18",
+   "bom-ref": "pkg:cargo/thiserror@2.0.18",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "thiserror-impl",
+   "version": "1.0.69",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/thiserror-impl@1.0.69",
+   "bom-ref": "pkg:cargo/thiserror-impl@1.0.69",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "thiserror-impl",
+   "version": "2.0.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/thiserror-impl@2.0.18",
+   "bom-ref": "pkg:cargo/thiserror-impl@2.0.18",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "thread_local",
+   "version": "1.1.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/thread_local@1.1.9",
+   "bom-ref": "pkg:cargo/thread_local@1.1.9",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tinystr",
+   "version": "0.8.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tinystr@0.8.2",
+   "bom-ref": "pkg:cargo/tinystr@0.8.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tinyvec",
+   "version": "1.11.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tinyvec@1.11.0",
+   "bom-ref": "pkg:cargo/tinyvec@1.11.0",
+   "licenses": [
+    {
+     "expression": "Zlib OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tinyvec_macros",
+   "version": "0.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tinyvec_macros@0.1.1",
+   "bom-ref": "pkg:cargo/tinyvec_macros@0.1.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0 OR Zlib"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tokio",
+   "version": "1.49.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tokio@1.49.0",
+   "bom-ref": "pkg:cargo/tokio@1.49.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tokio-macros",
+   "version": "2.6.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tokio-macros@2.6.0",
+   "bom-ref": "pkg:cargo/tokio-macros@2.6.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tokio-rustls",
+   "version": "0.26.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tokio-rustls@0.26.4",
+   "bom-ref": "pkg:cargo/tokio-rustls@0.26.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tokio-stream",
+   "version": "0.1.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tokio-stream@0.1.18",
+   "bom-ref": "pkg:cargo/tokio-stream@0.1.18",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tokio-util",
+   "version": "0.7.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tokio-util@0.7.18",
+   "bom-ref": "pkg:cargo/tokio-util@0.7.18",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "toml",
+   "version": "0.8.23",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/toml@0.8.23",
+   "bom-ref": "pkg:cargo/toml@0.8.23",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "toml_datetime",
+   "version": "0.6.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/toml_datetime@0.6.11",
+   "bom-ref": "pkg:cargo/toml_datetime@0.6.11",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "toml_edit",
+   "version": "0.22.27",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/toml_edit@0.22.27",
+   "bom-ref": "pkg:cargo/toml_edit@0.22.27",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "toml_write",
+   "version": "0.1.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/toml_write@0.1.2",
+   "bom-ref": "pkg:cargo/toml_write@0.1.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tonic",
+   "version": "0.12.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tonic@0.12.3",
+   "bom-ref": "pkg:cargo/tonic@0.12.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tower",
+   "version": "0.4.13",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tower@0.4.13",
+   "bom-ref": "pkg:cargo/tower@0.4.13",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tower",
+   "version": "0.5.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tower@0.5.3",
+   "bom-ref": "pkg:cargo/tower@0.5.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tower-http",
+   "version": "0.6.8",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tower-http@0.6.8",
+   "bom-ref": "pkg:cargo/tower-http@0.6.8",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tower-layer",
+   "version": "0.3.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tower-layer@0.3.3",
+   "bom-ref": "pkg:cargo/tower-layer@0.3.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tower-service",
+   "version": "0.3.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tower-service@0.3.3",
+   "bom-ref": "pkg:cargo/tower-service@0.3.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tracing",
+   "version": "0.1.44",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tracing@0.1.44",
+   "bom-ref": "pkg:cargo/tracing@0.1.44",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tracing-attributes",
+   "version": "0.1.31",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tracing-attributes@0.1.31",
+   "bom-ref": "pkg:cargo/tracing-attributes@0.1.31",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tracing-core",
+   "version": "0.1.36",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tracing-core@0.1.36",
+   "bom-ref": "pkg:cargo/tracing-core@0.1.36",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tracing-log",
+   "version": "0.2.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tracing-log@0.2.0",
+   "bom-ref": "pkg:cargo/tracing-log@0.2.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tracing-opentelemetry",
+   "version": "0.28.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tracing-opentelemetry@0.28.0",
+   "bom-ref": "pkg:cargo/tracing-opentelemetry@0.28.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tracing-serde",
+   "version": "0.2.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tracing-serde@0.2.0",
+   "bom-ref": "pkg:cargo/tracing-serde@0.2.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tracing-subscriber",
+   "version": "0.3.22",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/tracing-subscriber@0.3.22",
+   "bom-ref": "pkg:cargo/tracing-subscriber@0.3.22",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "try-lock",
+   "version": "0.2.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/try-lock@0.2.5",
+   "bom-ref": "pkg:cargo/try-lock@0.2.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "unicode-ident",
+   "version": "1.0.23",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/unicode-ident@1.0.23",
+   "bom-ref": "pkg:cargo/unicode-ident@1.0.23",
+   "licenses": [
+    {
+     "expression": "(MIT OR Apache-2.0) AND Unicode-3.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "unicode-width",
+   "version": "0.1.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/unicode-width@0.1.11",
+   "bom-ref": "pkg:cargo/unicode-width@0.1.11",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "unicode-width",
+   "version": "0.2.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/unicode-width@0.2.2",
+   "bom-ref": "pkg:cargo/unicode-width@0.2.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "unicode-xid",
+   "version": "0.2.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/unicode-xid@0.2.6",
+   "bom-ref": "pkg:cargo/unicode-xid@0.2.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "unindent",
+   "version": "0.2.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/unindent@0.2.4",
+   "bom-ref": "pkg:cargo/unindent@0.2.4",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "unsafe-libyaml",
+   "version": "0.2.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/unsafe-libyaml@0.2.11",
+   "bom-ref": "pkg:cargo/unsafe-libyaml@0.2.11",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "untrusted",
+   "version": "0.9.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/untrusted@0.9.0",
+   "bom-ref": "pkg:cargo/untrusted@0.9.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "url",
+   "version": "2.5.8",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/url@2.5.8",
+   "bom-ref": "pkg:cargo/url@2.5.8",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "utf8_iter",
+   "version": "1.0.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/utf8_iter@1.0.4",
+   "bom-ref": "pkg:cargo/utf8_iter@1.0.4",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "utf8parse",
+   "version": "0.2.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/utf8parse@0.2.2",
+   "bom-ref": "pkg:cargo/utf8parse@0.2.2",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "uuid",
+   "version": "1.20.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/uuid@1.20.0",
+   "bom-ref": "pkg:cargo/uuid@1.20.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "valuable",
+   "version": "0.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/valuable@0.1.1",
+   "bom-ref": "pkg:cargo/valuable@0.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "version_check",
+   "version": "0.9.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/version_check@0.9.5",
+   "bom-ref": "pkg:cargo/version_check@0.9.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "want",
+   "version": "0.3.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/want@0.3.1",
+   "bom-ref": "pkg:cargo/want@0.3.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasi",
+   "version": "0.11.1+wasi-snapshot-preview1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasi@0.11.1+wasi-snapshot-preview1",
+   "bom-ref": "pkg:cargo/wasi@0.11.1+wasi-snapshot-preview1",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasip2",
+   "version": "1.0.2+wasi-0.2.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasip2@1.0.2+wasi-0.2.9",
+   "bom-ref": "pkg:cargo/wasip2@1.0.2+wasi-0.2.9",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasip3",
+   "version": "0.4.0+wasi-0.3.0-rc-2026-01-06",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasip3@0.4.0+wasi-0.3.0-rc-2026-01-06",
+   "bom-ref": "pkg:cargo/wasip3@0.4.0+wasi-0.3.0-rc-2026-01-06",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasm-bindgen",
+   "version": "0.2.108",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasm-bindgen@0.2.108",
+   "bom-ref": "pkg:cargo/wasm-bindgen@0.2.108",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasm-bindgen-futures",
+   "version": "0.4.58",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasm-bindgen-futures@0.4.58",
+   "bom-ref": "pkg:cargo/wasm-bindgen-futures@0.4.58",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasm-bindgen-macro",
+   "version": "0.2.108",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasm-bindgen-macro@0.2.108",
+   "bom-ref": "pkg:cargo/wasm-bindgen-macro@0.2.108",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasm-bindgen-macro-support",
+   "version": "0.2.108",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.108",
+   "bom-ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.108",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasm-bindgen-shared",
+   "version": "0.2.108",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasm-bindgen-shared@0.2.108",
+   "bom-ref": "pkg:cargo/wasm-bindgen-shared@0.2.108",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasm-encoder",
+   "version": "0.244.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasm-encoder@0.244.0",
+   "bom-ref": "pkg:cargo/wasm-encoder@0.244.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasm-metadata",
+   "version": "0.244.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasm-metadata@0.244.0",
+   "bom-ref": "pkg:cargo/wasm-metadata@0.244.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasm-streams",
+   "version": "0.4.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasm-streams@0.4.2",
+   "bom-ref": "pkg:cargo/wasm-streams@0.4.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wasmparser",
+   "version": "0.244.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wasmparser@0.244.0",
+   "bom-ref": "pkg:cargo/wasmparser@0.244.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "web-sys",
+   "version": "0.3.85",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/web-sys@0.3.85",
+   "bom-ref": "pkg:cargo/web-sys@0.3.85",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "web-time",
+   "version": "1.1.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/web-time@1.1.0",
+   "bom-ref": "pkg:cargo/web-time@1.1.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "webpki-roots",
+   "version": "1.0.8",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/webpki-roots@1.0.8",
+   "bom-ref": "pkg:cargo/webpki-roots@1.0.8",
+   "licenses": [
+    {
+     "license": {
+      "id": "CDLA-Permissive-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "winapi",
+   "version": "0.3.9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/winapi@0.3.9",
+   "bom-ref": "pkg:cargo/winapi@0.3.9",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "winapi-i686-pc-windows-gnu",
+   "version": "0.4.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/winapi-i686-pc-windows-gnu@0.4.0",
+   "bom-ref": "pkg:cargo/winapi-i686-pc-windows-gnu@0.4.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "winapi-x86_64-pc-windows-gnu",
+   "version": "0.4.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/winapi-x86_64-pc-windows-gnu@0.4.0",
+   "bom-ref": "pkg:cargo/winapi-x86_64-pc-windows-gnu@0.4.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-core",
+   "version": "0.62.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-core@0.62.2",
+   "bom-ref": "pkg:cargo/windows-core@0.62.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-implement",
+   "version": "0.60.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-implement@0.60.2",
+   "bom-ref": "pkg:cargo/windows-implement@0.60.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-interface",
+   "version": "0.59.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-interface@0.59.3",
+   "bom-ref": "pkg:cargo/windows-interface@0.59.3",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-link",
+   "version": "0.2.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-link@0.2.1",
+   "bom-ref": "pkg:cargo/windows-link@0.2.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-result",
+   "version": "0.4.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-result@0.4.1",
+   "bom-ref": "pkg:cargo/windows-result@0.4.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-strings",
+   "version": "0.5.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-strings@0.5.1",
+   "bom-ref": "pkg:cargo/windows-strings@0.5.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-sys",
+   "version": "0.48.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-sys@0.48.0",
+   "bom-ref": "pkg:cargo/windows-sys@0.48.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-sys",
+   "version": "0.52.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-sys@0.52.0",
+   "bom-ref": "pkg:cargo/windows-sys@0.52.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-sys",
+   "version": "0.59.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-sys@0.59.0",
+   "bom-ref": "pkg:cargo/windows-sys@0.59.0",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-sys",
+   "version": "0.60.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-sys@0.60.2",
+   "bom-ref": "pkg:cargo/windows-sys@0.60.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-sys",
+   "version": "0.61.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-sys@0.61.2",
+   "bom-ref": "pkg:cargo/windows-sys@0.61.2",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-targets",
+   "version": "0.48.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-targets@0.48.5",
+   "bom-ref": "pkg:cargo/windows-targets@0.48.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-targets",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-targets@0.52.6",
+   "bom-ref": "pkg:cargo/windows-targets@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows-targets",
+   "version": "0.53.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows-targets@0.53.5",
+   "bom-ref": "pkg:cargo/windows-targets@0.53.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_aarch64_gnullvm",
+   "version": "0.48.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_aarch64_gnullvm@0.48.5",
+   "bom-ref": "pkg:cargo/windows_aarch64_gnullvm@0.48.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_aarch64_gnullvm",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_aarch64_gnullvm@0.52.6",
+   "bom-ref": "pkg:cargo/windows_aarch64_gnullvm@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_aarch64_gnullvm",
+   "version": "0.53.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_aarch64_gnullvm@0.53.1",
+   "bom-ref": "pkg:cargo/windows_aarch64_gnullvm@0.53.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_aarch64_msvc",
+   "version": "0.48.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_aarch64_msvc@0.48.5",
+   "bom-ref": "pkg:cargo/windows_aarch64_msvc@0.48.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_aarch64_msvc",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_aarch64_msvc@0.52.6",
+   "bom-ref": "pkg:cargo/windows_aarch64_msvc@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_aarch64_msvc",
+   "version": "0.53.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_aarch64_msvc@0.53.1",
+   "bom-ref": "pkg:cargo/windows_aarch64_msvc@0.53.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_i686_gnu",
+   "version": "0.48.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_i686_gnu@0.48.5",
+   "bom-ref": "pkg:cargo/windows_i686_gnu@0.48.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_i686_gnu",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_i686_gnu@0.52.6",
+   "bom-ref": "pkg:cargo/windows_i686_gnu@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_i686_gnu",
+   "version": "0.53.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_i686_gnu@0.53.1",
+   "bom-ref": "pkg:cargo/windows_i686_gnu@0.53.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_i686_gnullvm",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_i686_gnullvm@0.52.6",
+   "bom-ref": "pkg:cargo/windows_i686_gnullvm@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_i686_gnullvm",
+   "version": "0.53.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_i686_gnullvm@0.53.1",
+   "bom-ref": "pkg:cargo/windows_i686_gnullvm@0.53.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_i686_msvc",
+   "version": "0.48.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_i686_msvc@0.48.5",
+   "bom-ref": "pkg:cargo/windows_i686_msvc@0.48.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_i686_msvc",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_i686_msvc@0.52.6",
+   "bom-ref": "pkg:cargo/windows_i686_msvc@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_i686_msvc",
+   "version": "0.53.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_i686_msvc@0.53.1",
+   "bom-ref": "pkg:cargo/windows_i686_msvc@0.53.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_gnu",
+   "version": "0.48.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_gnu@0.48.5",
+   "bom-ref": "pkg:cargo/windows_x86_64_gnu@0.48.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_gnu",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_gnu@0.52.6",
+   "bom-ref": "pkg:cargo/windows_x86_64_gnu@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_gnu",
+   "version": "0.53.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_gnu@0.53.1",
+   "bom-ref": "pkg:cargo/windows_x86_64_gnu@0.53.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_gnullvm",
+   "version": "0.48.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_gnullvm@0.48.5",
+   "bom-ref": "pkg:cargo/windows_x86_64_gnullvm@0.48.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_gnullvm",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_gnullvm@0.52.6",
+   "bom-ref": "pkg:cargo/windows_x86_64_gnullvm@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_gnullvm",
+   "version": "0.53.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_gnullvm@0.53.1",
+   "bom-ref": "pkg:cargo/windows_x86_64_gnullvm@0.53.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_msvc",
+   "version": "0.48.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_msvc@0.48.5",
+   "bom-ref": "pkg:cargo/windows_x86_64_msvc@0.48.5",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_msvc",
+   "version": "0.52.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_msvc@0.52.6",
+   "bom-ref": "pkg:cargo/windows_x86_64_msvc@0.52.6",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "windows_x86_64_msvc",
+   "version": "0.53.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/windows_x86_64_msvc@0.53.1",
+   "bom-ref": "pkg:cargo/windows_x86_64_msvc@0.53.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "winnow",
+   "version": "0.7.14",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/winnow@0.7.14",
+   "bom-ref": "pkg:cargo/winnow@0.7.14",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wit-bindgen",
+   "version": "0.51.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wit-bindgen@0.51.0",
+   "bom-ref": "pkg:cargo/wit-bindgen@0.51.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wit-bindgen-core",
+   "version": "0.51.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wit-bindgen-core@0.51.0",
+   "bom-ref": "pkg:cargo/wit-bindgen-core@0.51.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wit-bindgen-rust",
+   "version": "0.51.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wit-bindgen-rust@0.51.0",
+   "bom-ref": "pkg:cargo/wit-bindgen-rust@0.51.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wit-bindgen-rust-macro",
+   "version": "0.51.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wit-bindgen-rust-macro@0.51.0",
+   "bom-ref": "pkg:cargo/wit-bindgen-rust-macro@0.51.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wit-component",
+   "version": "0.244.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wit-component@0.244.0",
+   "bom-ref": "pkg:cargo/wit-component@0.244.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "wit-parser",
+   "version": "0.244.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/wit-parser@0.244.0",
+   "bom-ref": "pkg:cargo/wit-parser@0.244.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "writeable",
+   "version": "0.6.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/writeable@0.6.2",
+   "bom-ref": "pkg:cargo/writeable@0.6.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "yoke",
+   "version": "0.8.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/yoke@0.8.1",
+   "bom-ref": "pkg:cargo/yoke@0.8.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "yoke-derive",
+   "version": "0.8.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/yoke-derive@0.8.1",
+   "bom-ref": "pkg:cargo/yoke-derive@0.8.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zerocopy",
+   "version": "0.8.39",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zerocopy@0.8.39",
+   "bom-ref": "pkg:cargo/zerocopy@0.8.39",
+   "licenses": [
+    {
+     "expression": "BSD-2-Clause OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zerocopy-derive",
+   "version": "0.8.39",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zerocopy-derive@0.8.39",
+   "bom-ref": "pkg:cargo/zerocopy-derive@0.8.39",
+   "licenses": [
+    {
+     "expression": "BSD-2-Clause OR Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zerofrom",
+   "version": "0.1.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zerofrom@0.1.6",
+   "bom-ref": "pkg:cargo/zerofrom@0.1.6",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zerofrom-derive",
+   "version": "0.1.6",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zerofrom-derive@0.1.6",
+   "bom-ref": "pkg:cargo/zerofrom-derive@0.1.6",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zeroize",
+   "version": "1.8.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zeroize@1.8.2",
+   "bom-ref": "pkg:cargo/zeroize@1.8.2",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR MIT"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zerotrie",
+   "version": "0.2.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zerotrie@0.2.3",
+   "bom-ref": "pkg:cargo/zerotrie@0.2.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zerovec",
+   "version": "0.11.5",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zerovec@0.11.5",
+   "bom-ref": "pkg:cargo/zerovec@0.11.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zerovec-derive",
+   "version": "0.11.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zerovec-derive@0.11.2",
+   "bom-ref": "pkg:cargo/zerovec-derive@0.11.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Unicode-3.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zmij",
+   "version": "1.0.21",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "cargo"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "cli-and-python-sdk"
+    }
+   ],
+   "purl": "pkg:cargo/zmij@1.0.21",
+   "bom-ref": "pkg:cargo/zmij@1.0.21",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/cenkalti/backoff/v4",
+   "version": "v4.3.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/cenkalti/backoff/v4@v4.3.0",
+   "bom-ref": "pkg:golang/github.com/cenkalti/backoff/v4@v4.3.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/coder/websocket",
+   "version": "v1.8.15",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/coder/websocket@v1.8.15",
+   "bom-ref": "pkg:golang/github.com/coder/websocket@v1.8.15",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/expr-lang/expr",
+   "version": "v1.17.8",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/expr-lang/expr@v1.17.8",
+   "bom-ref": "pkg:golang/github.com/expr-lang/expr@v1.17.8",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/go-chi/chi/v5",
+   "version": "v5.1.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/go-chi/chi/v5@v5.1.0",
+   "bom-ref": "pkg:golang/github.com/go-chi/chi/v5@v5.1.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/go-chi/cors",
+   "version": "v1.2.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/go-chi/cors@v1.2.1",
+   "bom-ref": "pkg:golang/github.com/go-chi/cors@v1.2.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/go-logr/logr",
+   "version": "v1.4.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/go-logr/logr@v1.4.2",
+   "bom-ref": "pkg:golang/github.com/go-logr/logr@v1.4.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/go-logr/stdr",
+   "version": "v1.2.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/go-logr/stdr@v1.2.2",
+   "bom-ref": "pkg:golang/github.com/go-logr/stdr@v1.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/google/jsonschema-go",
+   "version": "v0.4.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/google/jsonschema-go@v0.4.3",
+   "bom-ref": "pkg:golang/github.com/google/jsonschema-go@v0.4.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/google/uuid",
+   "version": "v1.6.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/google/uuid@v1.6.0",
+   "bom-ref": "pkg:golang/github.com/google/uuid@v1.6.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/grpc-ecosystem/grpc-gateway/v2",
+   "version": "v2.22.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/grpc-ecosystem/grpc-gateway/v2@v2.22.0",
+   "bom-ref": "pkg:golang/github.com/grpc-ecosystem/grpc-gateway/v2@v2.22.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/jackc/pgpassfile",
+   "version": "v1.0.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/jackc/pgpassfile@v1.0.0",
+   "bom-ref": "pkg:golang/github.com/jackc/pgpassfile@v1.0.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/jackc/pgservicefile",
+   "version": "v0.0.0-20240606120523-5a60cdf6a761",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+   "bom-ref": "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/jackc/pgx/v5",
+   "version": "v5.8.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/jackc/pgx/v5@v5.8.0",
+   "bom-ref": "pkg:golang/github.com/jackc/pgx/v5@v5.8.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/jackc/puddle/v2",
+   "version": "v2.2.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/jackc/puddle/v2@v2.2.2",
+   "bom-ref": "pkg:golang/github.com/jackc/puddle/v2@v2.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/ledongthuc/pdf",
+   "version": "v0.0.0-20260907135840-6c8c28e0e8a0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/ledongthuc/pdf@v0.0.0-20260907135840-6c8c28e0e8a0",
+   "bom-ref": "pkg:golang/github.com/ledongthuc/pdf@v0.0.0-20260907135840-6c8c28e0e8a0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/mattn/go-colorable",
+   "version": "v0.1.13",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/mattn/go-colorable@v0.1.13",
+   "bom-ref": "pkg:golang/github.com/mattn/go-colorable@v0.1.13",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/mattn/go-isatty",
+   "version": "v0.0.19",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/mattn/go-isatty@v0.0.19",
+   "bom-ref": "pkg:golang/github.com/mattn/go-isatty@v0.0.19",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/modelcontextprotocol/go-sdk",
+   "version": "v1.8.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/modelcontextprotocol/go-sdk@v1.8.0",
+   "bom-ref": "pkg:golang/github.com/modelcontextprotocol/go-sdk@v1.8.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/rs/zerolog",
+   "version": "v1.33.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/rs/zerolog@v1.33.0",
+   "bom-ref": "pkg:golang/github.com/rs/zerolog@v1.33.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/segmentio/asm",
+   "version": "v1.1.3",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/segmentio/asm@v1.1.3",
+   "bom-ref": "pkg:golang/github.com/segmentio/asm@v1.1.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/segmentio/encoding",
+   "version": "v0.5.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/segmentio/encoding@v0.5.4",
+   "bom-ref": "pkg:golang/github.com/segmentio/encoding@v0.5.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "github.com/yosida95/uritemplate/v3",
+   "version": "v3.0.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/github.com/yosida95/uritemplate/v3@v3.0.2",
+   "bom-ref": "pkg:golang/github.com/yosida95/uritemplate/v3@v3.0.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go (standard library)",
+   "version": "1.27.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/stdlib@1.27.2",
+   "bom-ref": "pkg:golang/stdlib@1.27.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/otel",
+   "version": "v1.31.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/otel@v1.31.0",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/otel@v1.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc",
+   "version": "v1.31.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.31.0",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace",
+   "version": "v1.31.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.31.0",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc",
+   "version": "v1.31.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.31.0",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/otel/metric",
+   "version": "v1.31.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/otel/metric@v1.31.0",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/otel/metric@v1.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/otel/sdk",
+   "version": "v1.31.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.31.0",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/otel/sdk/metric",
+   "version": "v1.31.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/otel/sdk/metric@v1.31.0",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/otel/sdk/metric@v1.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/otel/trace",
+   "version": "v1.31.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/otel/trace@v1.31.0",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/otel/trace@v1.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "go.opentelemetry.io/proto/otlp",
+   "version": "v1.3.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/go.opentelemetry.io/proto/otlp@v1.3.1",
+   "bom-ref": "pkg:golang/go.opentelemetry.io/proto/otlp@v1.3.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "golang.org/x/net",
+   "version": "v0.55.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/golang.org/x/net@v0.55.0",
+   "bom-ref": "pkg:golang/golang.org/x/net@v0.55.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "golang.org/x/oauth2",
+   "version": "v0.35.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/golang.org/x/oauth2@v0.35.0",
+   "bom-ref": "pkg:golang/golang.org/x/oauth2@v0.35.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "golang.org/x/sync",
+   "version": "v0.21.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/golang.org/x/sync@v0.21.0",
+   "bom-ref": "pkg:golang/golang.org/x/sync@v0.21.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "golang.org/x/sys",
+   "version": "v0.46.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/golang.org/x/sys@v0.46.0",
+   "bom-ref": "pkg:golang/golang.org/x/sys@v0.46.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "golang.org/x/text",
+   "version": "v0.38.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/golang.org/x/text@v0.38.0",
+   "bom-ref": "pkg:golang/golang.org/x/text@v0.38.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "golang.org/x/time",
+   "version": "v0.15.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/golang.org/x/time@v0.15.0",
+   "bom-ref": "pkg:golang/golang.org/x/time@v0.15.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "google.golang.org/genproto/googleapis/api",
+   "version": "v0.0.0-20241007155032-5fefd90f89a9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20241007155032-5fefd90f89a9",
+   "bom-ref": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20241007155032-5fefd90f89a9",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "google.golang.org/genproto/googleapis/rpc",
+   "version": "v0.0.0-20241007155032-5fefd90f89a9",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20241007155032-5fefd90f89a9",
+   "bom-ref": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20241007155032-5fefd90f89a9",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "google.golang.org/grpc",
+   "version": "v1.67.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/google.golang.org/grpc@v1.67.1",
+   "bom-ref": "pkg:golang/google.golang.org/grpc@v1.67.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "google.golang.org/protobuf",
+   "version": "v1.36.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/google.golang.org/protobuf@v1.36.11",
+   "bom-ref": "pkg:golang/google.golang.org/protobuf@v1.36.11",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "gopkg.in/yaml.v3",
+   "version": "v3.0.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "golang"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "agentoven-server"
+    }
+   ],
+   "purl": "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
+   "bom-ref": "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "@tailwindcss/node",
+   "version": "4.1.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/%40tailwindcss/node@4.1.18",
+   "bom-ref": "pkg:npm/%40tailwindcss/node@4.1.18",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "@tailwindcss/oxide",
+   "version": "4.1.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/%40tailwindcss/oxide@4.1.18",
+   "bom-ref": "pkg:npm/%40tailwindcss/oxide@4.1.18",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "@tailwindcss/oxide-darwin-arm64",
+   "version": "4.1.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/%40tailwindcss/oxide-darwin-arm64@4.1.18",
+   "bom-ref": "pkg:npm/%40tailwindcss/oxide-darwin-arm64@4.1.18",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "@tailwindcss/vite",
+   "version": "4.1.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/%40tailwindcss/vite@4.1.18",
+   "bom-ref": "pkg:npm/%40tailwindcss/vite@4.1.18",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "cookie",
+   "version": "1.1.1",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/cookie@1.1.1",
+   "bom-ref": "pkg:npm/cookie@1.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "enhanced-resolve",
+   "version": "5.19.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/enhanced-resolve@5.19.0",
+   "bom-ref": "pkg:npm/enhanced-resolve@5.19.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "graceful-fs",
+   "version": "4.2.11",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/graceful-fs@4.2.11",
+   "bom-ref": "pkg:npm/graceful-fs@4.2.11",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "lucide-react",
+   "version": "0.564.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/lucide-react@0.564.0",
+   "bom-ref": "pkg:npm/lucide-react@0.564.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "magic-string",
+   "version": "0.30.21",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/magic-string@0.30.21",
+   "bom-ref": "pkg:npm/magic-string@0.30.21",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "react",
+   "version": "19.2.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/react@19.2.4",
+   "bom-ref": "pkg:npm/react@19.2.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "react-dom",
+   "version": "19.2.4",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/react-dom@19.2.4",
+   "bom-ref": "pkg:npm/react-dom@19.2.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "react-router",
+   "version": "7.13.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/react-router@7.13.0",
+   "bom-ref": "pkg:npm/react-router@7.13.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "react-router-dom",
+   "version": "7.13.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/react-router-dom@7.13.0",
+   "bom-ref": "pkg:npm/react-router-dom@7.13.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "scheduler",
+   "version": "0.27.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/scheduler@0.27.0",
+   "bom-ref": "pkg:npm/scheduler@0.27.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "set-cookie-parser",
+   "version": "2.7.2",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/set-cookie-parser@2.7.2",
+   "bom-ref": "pkg:npm/set-cookie-parser@2.7.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tailwindcss",
+   "version": "4.1.18",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/tailwindcss@4.1.18",
+   "bom-ref": "pkg:npm/tailwindcss@4.1.18",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tapable",
+   "version": "2.3.0",
+   "properties": [
+    {
+     "name": "agentoven:ecosystem",
+     "value": "npm"
+    },
+    {
+     "name": "agentoven:part",
+     "value": "dashboard"
+    }
+   ],
+   "purl": "pkg:npm/tapable@2.3.0",
+   "bom-ref": "pkg:npm/tapable@2.3.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  }
+ ]
+}

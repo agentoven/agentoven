@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Bot, BookOpen, Cpu, Wrench, Activity, FileText, Search, Plug, Sparkles, GitBranch, Hammer,
+  LayoutDashboard, Bot, BookOpen, Cpu, Wrench, Activity, FileText, Search, Plug, Sparkles, GitBranch, Hammer, Info, Scale,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -58,6 +58,10 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     id: 'observe', label: 'Observe', icon: Activity,
     groups: [{ items: [{ to: '/traces', label: 'Traces', icon: Activity }] }],
+  },
+  {
+    id: 'about', label: 'About', icon: Info,
+    groups: [{ items: [{ to: '/licenses', label: 'Open-source licences', icon: Scale }] }],
   },
 ];
 
