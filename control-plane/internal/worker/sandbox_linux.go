@@ -21,6 +21,15 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// landlockRulesetAttr is the kernel's struct landlock_ruleset_attr, up to the fields this sandbox sets. It is
+// declared here rather than taken from golang.org/x/sys, whose field names changed between releases
+// (Access_fs in v0.46, Handled_access_fs in v0.49): a module that requires the newer x/sys would otherwise
+// fail to compile this package. The size passed to the kernel says how many fields are present.
+type landlockRulesetAttr struct {
+	handledAccessFS  uint64
+	handledAccessNet uint64
+}
+
 // Linux confines an inline worker from a launcher in the server's own binary (ADR-0064 part 7.3): the server
 // starts itself with a hidden argument; the launcher, between its start and the exec of Python, sets resource
 // limits and no-new-privileges, applies a Landlock ruleset (files: read and execute the system and the worker's
@@ -186,11 +195,11 @@ func applyLandlock(cfg sandboxConfig) (string, error) {
 	if abi >= 5 {
 		fs |= unix.LANDLOCK_ACCESS_FS_IOCTL_DEV
 	}
-	attr := unix.LandlockRulesetAttr{Access_fs: fs}
+	attr := landlockRulesetAttr{handledAccessFS: fs}
 	size := uintptr(8)
 	netOn := abi >= 4 && len(cfg.Ports) > 0
 	if netOn {
-		attr.Access_net = unix.LANDLOCK_ACCESS_NET_CONNECT_TCP
+		attr.handledAccessNet = unix.LANDLOCK_ACCESS_NET_CONNECT_TCP
 		size = 16
 	}
 	fd, _, e := unix.Syscall(unix.SYS_LANDLOCK_CREATE_RULESET, uintptr(unsafe.Pointer(&attr)), size, 0)
